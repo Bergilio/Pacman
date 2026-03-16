@@ -1,0 +1,19 @@
+{
+  "env": {
+    "minix.include": "C:/Users/jgonc/Desktop/LCOM/shared/.minix-src/include"
+  },
+  "configurations": [{
+    "name": "Minix",
+    "compilerPath": "",
+    "cStandard": "c11",
+    "defines": ["__minix", "_MINIX", "_NETBSD_SOURCE", "__i386__"],
+    "includePath": ["C:/Users/jgonc/Desktop/LCOM/shared", "${env:minix.include}"],
+    "browse": {
+      "path": ["C:/Users/jgonc/Desktop/LCOM/shared", "${env:minix.include}"],
+      "limitSymbolsToIncludedHeaders": false,
+      "databaseFilename": ""
+    }
+  }],
+  "version": 4
+}
+
