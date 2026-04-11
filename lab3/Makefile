@@ -1,33 +1,30 @@
 # name of the program (Minix service)
-PROG=lab3
+PROG = lab3
 
-# source code files to be compiled
+# source code files
 SRCS = lab3.c
 
 # compilation flags
-CFLAGS += -pedantic -DLAB3
+CFLAGS += -pedantic -DLAB3 -I../lab2
 
-# library dependencies
-DPADD += ${LIBLCF} ${LIB_NAME}
-LDADD += -llcf -L.
-LDADD += -lkbc
+# libraries
+DPADD += ${LIBLCF} ${LIB_NAME} ${LIBTIMER}
+LDADD += -llcf ${LIB_NAME} -L../lab2 -ltimer
 
-# library name
+# keyboard library
 LIB_NAME = libkbc.a
 
-# library source files
 LIB_SRCS = kbc.c utils.c
 
-# object files
 LIB_OBJS = ${LIB_SRCS:.c=.o}
 
-# files to clean
+# files to remove when cleaning
 CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
 
-# build library first
-all: lib
+# build keyboard library first
+all: ${LIB_NAME}
 
-lib: ${LIB_OBJS}
+${LIB_NAME}: ${LIB_OBJS}
 	ar rcs ${LIB_NAME} ${LIB_OBJS}
 
 .include <minix.lcom.mk>

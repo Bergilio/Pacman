@@ -122,9 +122,61 @@ int(kbd_test_poll)() {
   return 0;
 }
 
-int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+extern int counter;
 
-  return 1;
+int(kbd_test_timed_scan)(uint8_t n) {
+  int ipc_status, r;
+  message msg;
+  uint8_t kbd_irq, timer_irq;
+  kbd_subscribe_int(&kbd_irq);
+  timer_subscribe_int(&timer_irq);
+  uint8_t bytes[2];
+  uint8_t size = 1;
+  bool make;
+  bool done = false;
+  scancode = 0;
+  scancode_ready = false;
+  counter = 0;
+  while (!done) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      printf("driver_receive failed with: %d", r);
+      continue;
+    }
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          if (msg.m_notify.interrupts & BIT(kbd_irq)) {
+            kbc_ih();
+            if (scancode_ready) {
+              counter = 0;
+              if (scancode == 0xE0) {
+                bytes[0] = scancode;
+                size = 2;
+              }
+              else {
+                if (size == 2)
+                  bytes[1] = scancode;
+                else
+                  bytes[0] = scancode;
+                make = !(scancode & BIT(7));
+                kbd_print_scancode(make, size, bytes);
+                if (scancode == ESC_BREAK)
+                  done = true;
+                size = 1;
+              }
+              scancode_ready = false;
+            }
+          }
+          if (msg.m_notify.interrupts & BIT(timer_irq)) {
+            timer_int_handler();
+            if (counter >= n * 60)
+              done = true;
+          }
+          break;
+      }
+    }
+  }
+  kbd_unsubscribe_int();
+  timer_unsubscribe_int();
+  return 0;
 }
