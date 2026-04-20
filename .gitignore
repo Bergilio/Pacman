@@ -1,0 +1,14 @@
+# Compilação
+*.o
+*.d
+*.a
+lab1
+lab2
+io_experiment
+
+# Logs do LCF
+trace.txt
+output.txt
+
+# Editor
+.vscode/
