@@ -26,24 +26,15 @@ void (mouse_ih)() {
 
     if (util_sys_inb(KBC_STATUS_REG, &status) != 0)
         return;
-
-    // verificar se há byte disponível E se é do rato
     if ((status & KBC_OBF) && (status & KBC_AUX)) {
-
-        // verificar erros de comunicação
         if (status & (KBC_PAR_ERR | KBC_TO_ERR))
             return;
-
         if (util_sys_inb(KBC_OUT_BUF, &data) != 0)
             return;
-
-        // sincronização do primeiro byte do packet
         if (byte_index == 0 && !(data & BIT(3)))
             return;
-
         packet_bytes[byte_index] = data;
         byte_index++;
-
         if (byte_index == 3) {
             packet_ready = true;
             byte_index = 0;
@@ -65,8 +56,6 @@ int mouse_write_command(uint8_t cmd) {
     uint8_t response;
 
     while (1) {
-
-        // esperar IBF vazio
         do {
             if (util_sys_inb(KBC_STATUS_REG, &status) != 0)
                 return 1;
@@ -83,13 +72,11 @@ int mouse_write_command(uint8_t cmd) {
         if (sys_outb(KBC_OUT_BUF, cmd) != 0)
             return 1;
 
-        // esperar resposta
         do {
             if (util_sys_inb(KBC_STATUS_REG, &status) != 0)
                 return 1;
         } while (!(status & KBC_OBF));
 
-        // garantir que é resposta do rato
         if (!(status & KBC_AUX))
             continue;
 
