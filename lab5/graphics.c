@@ -37,8 +37,11 @@ void *(vg_init)(uint16_t mode) {
     /* Map memory */
     video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
 
-    if(video_mem == MAP_FAILED)
-    panic("couldn't map video memory");
+    if(video_mem == MAP_FAILED){ 
+        panic("couldn't map video memory");
+    }
+    if (new_mode(mode) != 0)
+        return NULL;
     return video_mem;
 }
 
@@ -54,15 +57,31 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
 
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
     for (int i = 0; i < len; i++) {
-        vg_draw_pixel(x + i, y, color);
+        if (vg_draw_pixel(x + i, y, color) != 0) {
+            return 1;
+        }
     }
     return 0;
 }
 
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
     for (int i = 0; i < height; i++) {
-        vg_draw_hline(x, y + i, width, color);
+        if (vg_draw_hline(x, y + i, width, color) != 0) {
+            return 1;
+        }
     }
 
+    return 0;
+}
+
+int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
+    for (int i = 0; i < img.height; i++) {
+        for (int j = 0; j < img.width; j++) {
+            uint32_t color = img.bytes[i * img.width + j];
+            if (vg_draw_pixel(x + j, y + i, color) != 0) {
+                return 1;
+            }
+        }
+    }
     return 0;
 }
