@@ -1,6 +1,8 @@
 #include <lcom/lcf.h>
-#include "i8042.h"
 #include <lcom/lab3.h>
+
+#include "i8042.h"
+#include "kbc.h"
 
 
 uint8_t scancode;

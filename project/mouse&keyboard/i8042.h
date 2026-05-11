@@ -4,6 +4,7 @@
 #include <lcom/lcf.h>
 
 #define MOUSE_IRQ 12
+#define KBD_IRQ 1
 
 #define KBC_STATUS_REG 0x64
 #define KBC_CMD_REG    0x64
@@ -19,6 +20,8 @@
 
 #define ENABLE_DATA_REPORT  0xF4
 #define DISABLE_DATA_REPORT 0xF5
+
+#define ESC_BREAK 0x81
 
 #define MOUSE_ACK 0xFA
 
