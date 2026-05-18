@@ -88,12 +88,12 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 }
 
 int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
+    uint32_t *pixels = (uint32_t *) img.bytes;
     for (int i = 0; i < img.height; i++) {
         for (int j = 0; j < img.width; j++) {
-            uint32_t color = img.bytes[i * img.width + j];
-            if (vg_draw_pixel(x + j, y + i, color) != 0) {
+            uint32_t color = pixels[i * img.width + j];
+            if (vg_draw_pixel(x + j, y + i, color) != 0)
                 return 1;
-            }
         }
     }
     return 0;
