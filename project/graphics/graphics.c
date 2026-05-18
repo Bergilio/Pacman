@@ -14,8 +14,10 @@ int new_mode(uint16_t mode) {
 }
 
 static char *video_mem;
+static char *back_buffer;
 static vbe_mode_info_t vmi;
 static unsigned bytes_per_pixel;
+static unsigned vram_size;
 
 void *(vg_init)(uint16_t mode) {
     if (vbe_get_mode_info(mode, &vmi) != 0)
@@ -24,7 +26,7 @@ void *(vg_init)(uint16_t mode) {
     bytes_per_pixel = (vmi.BitsPerPixel + 7) / 8;
 
     unsigned int vram_base = vmi.PhysBasePtr;
-    unsigned int vram_size = vmi.XResolution * vmi.YResolution * bytes_per_pixel;
+    vram_size = vmi.XResolution * vmi.YResolution * bytes_per_pixel;
 
     struct minix_mem_range mr;
     mr.mr_base = vram_base;
@@ -32,17 +34,28 @@ void *(vg_init)(uint16_t mode) {
 
     int r;
     if (OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mr)))
-    panic("sys_privctl (ADD_MEM) failed: %d\n", r);
+        panic("sys_privctl (ADD_MEM) failed: %d\n", r);
 
-    /* Map memory */
     video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
-
-    if(video_mem == MAP_FAILED){ 
+    if (video_mem == MAP_FAILED)
         panic("couldn't map video memory");
-    }
+
+    back_buffer = malloc(vram_size);
+    if (back_buffer == NULL)
+        panic("couldn't allocate back buffer");
+    memset(back_buffer, 0, vram_size);
+
     if (new_mode(mode) != 0)
         return NULL;
     return video_mem;
+}
+
+void (vg_clear)(void) {
+    memset(back_buffer, 0, vram_size);
+}
+
+void (vg_flip)(void) {
+    memcpy(video_mem, back_buffer, vram_size);
 }
 
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
@@ -50,7 +63,7 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
         return 1;
     uint32_t index = (y * vmi.XResolution + x) * bytes_per_pixel;
     for (unsigned i = 0; i < bytes_per_pixel; i++) {
-        video_mem[index + i] = (color >> (8 * i)) & 0xFF;
+        back_buffer[index + i] = (color >> (8 * i)) & 0xFF;
     }
     return 0;
 }

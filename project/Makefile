@@ -1,20 +1,23 @@
 PROG = proj
 
-SRCS = main.c utils.c
+SRCS = main.c utils.c game.c
 
-CFLAGS += -pedantic -Igraphics
+CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard"
 
 RM = rm -f
 
 DPADD += ${LIBLCF}
-LDADD += graphics.o kbc.o -llcf
+LDADD += graphics.o kbc.o timer.o -llcf
 
 .include <minix.lcom.mk>
 
-${PROG}: graphics.o kbc.o
+${PROG}: graphics.o kbc.o timer.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
 
 kbc.o: mouse&keyboard/kbc.c mouse&keyboard/kbc.h mouse&keyboard/i8042.h
-	${CC} ${CFLAGS} -I"mouse&keyboard" -c "mouse&keyboard/kbc.c" -o kbc.o
+	${CC} ${CFLAGS} -c "mouse&keyboard/kbc.c" -o kbc.o
+
+timer.o: timer/timer.c timer/timer.h timer/i8254.h
+	${CC} ${CFLAGS} -c timer/timer.c -o timer.o
