@@ -4,7 +4,9 @@
 #include "mouse&keyboard/i8042.h"
 #include "mouse&keyboard/kbc.h"
 #include "timer/timer.h"
-#include "game.h"
+#include "model/model.h"
+#include "view/view.h"
+#include "controller/controller.h"
 
 int (main)(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -38,8 +40,9 @@ int (proj_main_loop)(int argc, char *argv[]) {
   scancode  = 0;
   scancode_ready = false;
 
-  game_init();
-  game_render();
+  model_init();
+  view_init();
+  view_draw_game();
 
   while (!exit_game) {
     if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
@@ -52,13 +55,13 @@ int (proj_main_loop)(int argc, char *argv[]) {
         case HARDWARE:
           if (msg.m_notify.interrupts & timer_irq) {
             timer_int_handler();
-            game_update();
-            game_render();
+            controller_update_game();
+            view_draw_game();
           }
           if (msg.m_notify.interrupts & kbd_irq) {
             kbc_ih();
             if (scancode_ready) {
-              game_handle_input(scancode);
+              controller_handle_kbd(scancode);
               scancode_ready = false;
             }
           }

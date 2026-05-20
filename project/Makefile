@@ -1,8 +1,8 @@
 PROG = proj
 
-SRCS = main.c utils.c game.c
+SRCS = main.c utils.c model/model.c view/view.c controller/controller.c
 
-CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard"
+CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard" -Imodel -Iview -Icontroller
 
 RM = rm -f
 
