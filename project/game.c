@@ -107,17 +107,49 @@ void game_handle_input(uint8_t sc) {
     }
 }
 
+/* ── collision ─────────────────────────────────────────────────── */
+
+// Returns true if pixel position (px, py) falls inside a wall or gate tile
+static bool is_wall(int16_t px, int16_t py) {
+    // Map is drawn at pixel (176, 12). Each tile is 16x16.
+    int col = (px - 176) / 16;
+    int row = (py - 12)  / 16;
+    if (col < 0 || col >= 28 || row < 0 || row >= 36) return true; // out of bounds = wall
+    char cell = initial_map[row][col];
+    return (cell == '#' || cell == '=');
+}
+
+// Returns true if Pac-Man's bounding box at (nx, ny) overlaps any wall tile
+// We test all 4 corners, shrunk by 1px inward to allow tight corridor movement
+static bool collides_with_wall(int16_t nx, int16_t ny) {
+    int16_t margin = 1;
+    return is_wall(nx + margin,              ny + margin)              ||
+           is_wall(nx + PAC_SIZE - 1 - margin, ny + margin)              ||
+           is_wall(nx + margin,              ny + PAC_SIZE - 1 - margin) ||
+           is_wall(nx + PAC_SIZE - 1 - margin, ny + PAC_SIZE - 1 - margin);
+}
+
 /* ── update ─────────────────────────────────────────────────────── */
 
 void game_update(void) {
+    int16_t next_x, next_y;
+    int pac_col, pac_row;
     switch (current_state) {
         case STATE_PLAYING:
+            // Compute next position
+            next_x = pac_x;
+            next_y = pac_y;
             switch (dir) {
-                case DIR_UP:    pac_y--; break;
-                case DIR_DOWN:  pac_y++; break;
-                case DIR_LEFT:  pac_x--; break;
-                case DIR_RIGHT: pac_x++; break;
+                case DIR_UP:    next_y--; break;
+                case DIR_DOWN:  next_y++; break;
+                case DIR_LEFT:  next_x--; break;
+                case DIR_RIGHT: next_x++; break;
                 default: break;
+            }
+            // Only move if next position does not collide with a wall
+            if (!collides_with_wall(next_x, next_y)) {
+                pac_x = next_x;
+                pac_y = next_y;
             }
             if (dir != DIR_NONE) {
                 animation_tick++;
@@ -128,8 +160,8 @@ void game_update(void) {
             if (pac_y > SCREEN_H - PAC_SIZE) pac_y = SCREEN_H - PAC_SIZE;
 
             // Check if Pac-Man eats a pellet
-            int pac_col = (pac_x - 176 + 8) / 16;
-            int pac_row = (pac_y - 12 + 8) / 16;
+            pac_col = (pac_x - 176 + 8) / 16;
+            pac_row = (pac_y - 12 + 8) / 16;
             if (pac_col >= 0 && pac_col < 28 && pac_row >= 0 && pac_row < 36) {
                 if (game_map[pac_row][pac_col] == '.' || game_map[pac_row][pac_col] == 'o') {
                     game_map[pac_row][pac_col] = ' ';
