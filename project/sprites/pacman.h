@@ -89,4 +89,27 @@ static const char *pacman_down_xpm[] = {
     "                ",
 };
 
+// Full Pac-Man circle (closed mouth state for animation)
+static const char *pacman_closed_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "Y c #FFFF00",
+    "      YYYY      ",
+    "    YYYYYYYY    ",
+    "   YYYYYYYYYY   ",
+    "  YYYYYYYYYYYY  ",
+    "  YYYYYYYYYYYY  ",
+    " YYYYYYYYYYYYYY ",
+    " YYYYYYYYYYYYYY ",
+    " YYYYYYYYYYYYYY ",
+    " YYYYYYYYYYYYYY ",
+    " YYYYYYYYYYYYYY ",
+    "  YYYYYYYYYYYY  ",
+    "  YYYYYYYYYYYY  ",
+    "  YYYYYYYYYYYY  ",
+    "   YYYYYYYYYY   ",
+    "    YYYYYYYY    ",
+    "      YYYY      ",
+};
+
 #endif
