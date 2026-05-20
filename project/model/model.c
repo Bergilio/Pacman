@@ -16,23 +16,28 @@ void model_init(void) {
     model.pacman.y = row_to_pixel(25);
     model.pacman.dir = DIR_NONE;
     model.pacman.next_dir = DIR_NONE;
+    model.pacman.last_dir = DIR_RIGHT;
 
     // Ghost default starting positions
     model.blinky.x = col_to_pixel(13) + 8; // Col 13.5 (above ghost house, open corridor)
     model.blinky.y = row_to_pixel(13);      // Row 13
     model.blinky.dir = DIR_LEFT;
+    model.blinky.last_dir = DIR_LEFT;
     
     model.pinky.x = col_to_pixel(13) + 8;  // Col 13.5 (inside ghost house)
     model.pinky.y = row_to_pixel(16);       // Row 16
     model.pinky.dir = DIR_UP;
+    model.pinky.last_dir = DIR_UP;
     
     model.inky.x = col_to_pixel(11) + 8;   // Col 11.5 (inside ghost house, left)
     model.inky.y = row_to_pixel(16);       // Row 16
     model.inky.dir = DIR_UP;
+    model.inky.last_dir = DIR_UP;
     
     model.clyde.x = col_to_pixel(15) + 8;  // Col 15.5 (inside ghost house, right)
     model.clyde.y = row_to_pixel(16);       // Row 16
     model.clyde.dir = DIR_UP;
+    model.clyde.last_dir = DIR_UP;
 
     // Copy initial map layout
     memcpy(model.map, initial_map, sizeof(initial_map));

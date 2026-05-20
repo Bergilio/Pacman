@@ -39,14 +39,13 @@ void view_init(void) {
 }
 
 static xpm_image_t *current_pac_img(void) {
-    if (model.pacman.dir == DIR_NONE) {
-        return &img_right; // Default open mouth right when idle
-    }
+    Direction dir = (model.pacman.dir != DIR_NONE) ? model.pacman.dir : model.pacman.last_dir;
+
     // Alternate open and closed mouth every 8 frames
     if ((model.animation_tick / 8) % 2 == 0) {
         return &img_closed;
     }
-    switch (model.pacman.dir) {
+    switch (dir) {
         case DIR_LEFT:  return &img_left;
         case DIR_UP:    return &img_up;
         case DIR_DOWN:  return &img_down;

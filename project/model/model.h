@@ -22,6 +22,7 @@ typedef struct {
     int16_t x, y;
     Direction dir;
     Direction next_dir;
+    Direction last_dir;
 } Entity;
 
 typedef struct {

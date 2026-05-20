@@ -71,6 +71,8 @@ void controller_update_game(void) {
                     }
                     if (!model_is_wall_tile(next_row, next_col)) {
                         model.pacman.dir = model.pacman.next_dir;
+                    } else if (model.pacman.dir == DIR_NONE) {
+                        model.pacman.last_dir = model.pacman.next_dir;
                     }
                 }
 
@@ -93,6 +95,7 @@ void controller_update_game(void) {
 
             // 3. Update position if moving
             if (model.pacman.dir != DIR_NONE) {
+                model.pacman.last_dir = model.pacman.dir;
                 switch (model.pacman.dir) {
                     case DIR_UP:    model.pacman.y--; break;
                     case DIR_DOWN:  model.pacman.y++; break;
@@ -100,8 +103,8 @@ void controller_update_game(void) {
                     case DIR_RIGHT: model.pacman.x++; break;
                     default: break;
                 }
-                model.animation_tick++;
             }
+            model.animation_tick++;
 
             // Map-boundaries safety clamps
             if (model.pacman.x < 0) model.pacman.x = 0;
