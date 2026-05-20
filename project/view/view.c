@@ -61,18 +61,18 @@ void view_draw_game(void) {
     switch (model.state) {
         case STATE_PLAYING:
             vg_clear();
-            draw_xpm(img_map, 176, 12);
+            draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
 
             // Draw pellets from model state
             for (r = 0; r < 36; r++) {
                 for (c = 0; c < 28; c++) {
                     cell = model.map[r][c];
                     if (cell == '.') {
-                        draw_xpm(img_pellet_small, 176 + c * 16, 12 + r * 16);
+                        draw_xpm(img_pellet_small, col_to_pixel(c), row_to_pixel(r));
                     } else if (cell == 'o') {
                         // Flashing energizer (visible 50% of the time, toggles every 15 ticks)
                         if ((model.animation_tick / 15) % 2 == 0) {
-                            draw_xpm(img_pellet_large, 176 + c * 16, 12 + r * 16);
+                            draw_xpm(img_pellet_large, col_to_pixel(c), row_to_pixel(r));
                         }
                     }
                 }

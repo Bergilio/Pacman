@@ -12,41 +12,58 @@ void model_init(void) {
     model.lives = 3;
 
     // Center Pac-Man on the bottom corridor (row 25, col 13.5)
-    model.pacman.x = 176 + 13 * 16 + 8; // 392
-    model.pacman.y = 12 + 25 * 16;      // 412
+    model.pacman.x = col_to_pixel(13) + 8;
+    model.pacman.y = row_to_pixel(25);
     model.pacman.dir = DIR_NONE;
+    model.pacman.next_dir = DIR_NONE;
 
     // Ghost default starting positions
-    model.blinky.x = 176 + 13 * 16 + 8; // 392 (above ghost house, open corridor)
-    model.blinky.y = 12 + 13 * 16;      // 220
+    model.blinky.x = col_to_pixel(13) + 8; // Col 13.5 (above ghost house, open corridor)
+    model.blinky.y = row_to_pixel(13);      // Row 13
     model.blinky.dir = DIR_LEFT;
     
-    model.pinky.x = 176 + 13 * 16 + 8;  // 392 (inside ghost house)
-    model.pinky.y = 12 + 16 * 16;       // 268
+    model.pinky.x = col_to_pixel(13) + 8;  // Col 13.5 (inside ghost house)
+    model.pinky.y = row_to_pixel(16);       // Row 16
     model.pinky.dir = DIR_UP;
     
-    model.inky.x = 176 + 11 * 16 + 8;   // 360 (inside ghost house, left)
-    model.inky.y = 12 + 16 * 16;        // 268
+    model.inky.x = col_to_pixel(11) + 8;   // Col 11.5 (inside ghost house, left)
+    model.inky.y = row_to_pixel(16);       // Row 16
     model.inky.dir = DIR_UP;
     
-    model.clyde.x = 176 + 15 * 16 + 8;  // 424 (inside ghost house, right)
-    model.clyde.y = 12 + 16 * 16;       // 268
+    model.clyde.x = col_to_pixel(15) + 8;  // Col 15.5 (inside ghost house, right)
+    model.clyde.y = row_to_pixel(16);       // Row 16
     model.clyde.dir = DIR_UP;
 
     // Copy initial map layout
     memcpy(model.map, initial_map, sizeof(initial_map));
 }
 
-bool model_is_wall(int16_t px, int16_t py) {
-    int col, row;
-    // Map is drawn at pixel (176, 12). Each tile is 16x16.
-    col = (px - 176) / 16;
-    row = (py - 12)  / 16;
+int16_t col_to_pixel(int col) {
+    return MAP_X_OFFSET + col * TILE_SIZE;
+}
+
+int16_t row_to_pixel(int row) {
+    return MAP_Y_OFFSET + row * TILE_SIZE;
+}
+
+int pixel_to_col(int16_t x) {
+    return (x - MAP_X_OFFSET) / TILE_SIZE;
+}
+
+int pixel_to_row(int16_t y) {
+    return (y - MAP_Y_OFFSET) / TILE_SIZE;
+}
+
+bool model_is_wall_tile(int row, int col) {
     if (col < 0 || col >= 28 || row < 0 || row >= 36) return true; // out of bounds = wall
     
     // Check initial_map from sprites/map.h
     char cell = initial_map[row][col];
     return (cell == '#' || cell == '=');
+}
+
+bool model_is_wall(int16_t px, int16_t py) {
+    return model_is_wall_tile(pixel_to_row(py), pixel_to_col(px));
 }
 
 bool model_collides_with_wall(int16_t nx, int16_t ny) {

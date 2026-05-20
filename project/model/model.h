@@ -21,6 +21,7 @@ typedef enum {
 typedef struct {
     int16_t x, y;
     Direction dir;
+    Direction next_dir;
 } Entity;
 
 typedef struct {
@@ -40,10 +41,20 @@ typedef struct {
 #define SCREEN_H  600
 #define PAC_SIZE  16
 
+#define MAP_X_OFFSET 176
+#define MAP_Y_OFFSET 12
+#define TILE_SIZE    16
+
 extern GameModel model;
 
 void model_init(void);
 bool model_is_wall(int16_t px, int16_t py);
+bool model_is_wall_tile(int row, int col);
 bool model_collides_with_wall(int16_t nx, int16_t ny);
+
+int16_t col_to_pixel(int col);
+int16_t row_to_pixel(int row);
+int pixel_to_col(int16_t x);
+int pixel_to_row(int16_t y);
 
 #endif

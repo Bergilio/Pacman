@@ -23,6 +23,12 @@
 
 #define ESC_BREAK 0x81
 
+#define W_MAKE    0x11
+#define A_MAKE    0x1E
+#define S_MAKE    0x1F
+#define D_MAKE    0x20
+#define ESC_MAKE  0x01
+
 #define MOUSE_ACK 0xFA
 
 #define DELAY_US 20000
