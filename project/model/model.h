@@ -53,6 +53,13 @@ bool model_is_wall(int16_t px, int16_t py);
 bool model_is_wall_tile(int row, int col);
 bool model_collides_with_wall(int16_t nx, int16_t ny);
 
+bool entity_is_at_decision_point(const Entity *entity);
+bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door);
+void entity_update_position(Entity *entity);
+
+char model_get_tile(int row, int col);
+void model_set_tile(int row, int col, char val);
+
 int16_t col_to_pixel(int col);
 int16_t row_to_pixel(int row);
 int pixel_to_col(int16_t x);

@@ -45,31 +45,10 @@ void controller_update_game(void) {
             }
 
             // 2. Determine if Pac-Man is at a decision point (grid alignment)
-            bool is_decision_point = false;
-            if (model.pacman.dir == DIR_NONE) {
-                is_decision_point = true;
-            } else if (model.pacman.dir == DIR_LEFT || model.pacman.dir == DIR_RIGHT) {
-                is_decision_point = ((model.pacman.x - MAP_X_OFFSET) % TILE_SIZE == 0);
-            } else if (model.pacman.dir == DIR_UP || model.pacman.dir == DIR_DOWN) {
-                is_decision_point = ((model.pacman.y - MAP_Y_OFFSET) % TILE_SIZE == 0);
-            }
-
-            if (is_decision_point) {
-                int col = pixel_to_col(model.pacman.x + 8);
-                int row = pixel_to_row(model.pacman.y + 8);
-
+            if (entity_is_at_decision_point(&model.pacman)) {
                 // Try to turn in the requested next_dir
                 if (model.pacman.next_dir != DIR_NONE) {
-                    int next_col = col;
-                    int next_row = row;
-                    switch (model.pacman.next_dir) {
-                        case DIR_UP:    next_row--; break;
-                        case DIR_DOWN:  next_row++; break;
-                        case DIR_LEFT:  next_col--; break;
-                        case DIR_RIGHT: next_col++; break;
-                        default: break;
-                    }
-                    if (!model_is_wall_tile(next_row, next_col)) {
+                    if (entity_can_move(&model.pacman, model.pacman.next_dir, false)) {
                         model.pacman.dir = model.pacman.next_dir;
                     } else if (model.pacman.dir == DIR_NONE) {
                         model.pacman.last_dir = model.pacman.next_dir;
@@ -78,32 +57,14 @@ void controller_update_game(void) {
 
                 // Check if path in current dir is open, otherwise stop
                 if (model.pacman.dir != DIR_NONE) {
-                    int next_col = col;
-                    int next_row = row;
-                    switch (model.pacman.dir) {
-                        case DIR_UP:    next_row--; break;
-                        case DIR_DOWN:  next_row++; break;
-                        case DIR_LEFT:  next_col--; break;
-                        case DIR_RIGHT: next_col++; break;
-                        default: break;
-                    }
-                    if (model_is_wall_tile(next_row, next_col)) {
+                    if (!entity_can_move(&model.pacman, model.pacman.dir, false)) {
                         model.pacman.dir = DIR_NONE;
                     }
                 }
             }
 
             // 3. Update position if moving
-            if (model.pacman.dir != DIR_NONE) {
-                model.pacman.last_dir = model.pacman.dir;
-                switch (model.pacman.dir) {
-                    case DIR_UP:    model.pacman.y--; break;
-                    case DIR_DOWN:  model.pacman.y++; break;
-                    case DIR_LEFT:  model.pacman.x--; break;
-                    case DIR_RIGHT: model.pacman.x++; break;
-                    default: break;
-                }
-            }
+            entity_update_position(&model.pacman);
             model.animation_tick++;
 
             // Map-boundaries safety clamps
@@ -116,11 +77,9 @@ void controller_update_game(void) {
             pac_col = pixel_to_col(model.pacman.x + 8);
             pac_row = pixel_to_row(model.pacman.y + 8);
 
-            if (pac_col >= 0 && pac_col < 28 && pac_row >= 0 && pac_row < 36) {
-                char cell = model.map[pac_row][pac_col];
-                if (cell == '.' || cell == 'o') {
-                    model.map[pac_row][pac_col] = ' ';
-                }
+            char cell = model_get_tile(pac_row, pac_col);
+            if (cell == '.' || cell == 'o') {
+                model_set_tile(pac_row, pac_col, ' ');
             }
             break;
 
