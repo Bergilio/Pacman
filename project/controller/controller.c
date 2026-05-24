@@ -178,6 +178,16 @@ void controller_update_game(void) {
                     model.ghosts_scared = true;
                     model.scared_timer = 0;
                 }
+
+                if (cell == '.' || cell == 'o') {
+                    bool pellets_remaining = false;
+                    for (int r = 0; r < 36 && !pellets_remaining; r++)
+                        for (int c = 0; c < 28 && !pellets_remaining; c++)
+                            if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
+                                pellets_remaining = true;
+                    if (!pellets_remaining)
+                        model.state = STATE_WIN;
+                }
             }
             break;
 

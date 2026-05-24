@@ -216,3 +216,8 @@ void model_set_tile(int row, int col, char val) {
     if (col >= 0 && col < 28 && row >= 0 && row < 36)
         model.map[row][col] = val;
 }
+
+char model_get_tile(int row, int col) {
+    if (col < 0 || col >= 28 || row < 0 || row >= 36) return 0;
+    return model.map[row][col];
+}
