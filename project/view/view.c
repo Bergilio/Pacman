@@ -20,7 +20,6 @@ static xpm_image_t img_inky[4];
 static xpm_image_t img_clyde[4];
 static xpm_image_t img_scared_blue;
 static xpm_image_t img_scared_white;
-static xpm_image_t img_eyes[4];
 
 static xpm_image_t img_pellet_small;
 static xpm_image_t img_pellet_large;
@@ -30,39 +29,34 @@ static xpm_image_t letter_lives[5];
 
 void view_init(void) {
     xpm_load((xpm_map_t) pacman_right_xpm, XPM_8_8_8_8, &img_right);
-    xpm_load((xpm_map_t) pacman_left_xpm,  XPM_8_8_8_8, &img_left);
-    xpm_load((xpm_map_t) pacman_up_xpm,    XPM_8_8_8_8, &img_up);
-    xpm_load((xpm_map_t) pacman_down_xpm,  XPM_8_8_8_8, &img_down);
+    xpm_load((xpm_map_t) pacman_left_xpm, XPM_8_8_8_8, &img_left);
+    xpm_load((xpm_map_t) pacman_up_xpm, XPM_8_8_8_8, &img_up);
+    xpm_load((xpm_map_t) pacman_down_xpm, XPM_8_8_8_8, &img_down);
     xpm_load((xpm_map_t) pacman_closed_xpm, XPM_8_8_8_8, &img_closed);
-    xpm_load((xpm_map_t) map_xpm,          XPM_8_8_8_8, &img_map);
+    xpm_load((xpm_map_t) map_xpm, XPM_8_8_8_8, &img_map);
     
-    xpm_load((xpm_map_t) ghost_red_right_xpm,    XPM_8_8_8_8, &img_blinky[0]);
-    xpm_load((xpm_map_t) ghost_red_left_xpm,     XPM_8_8_8_8, &img_blinky[1]);
-    xpm_load((xpm_map_t) ghost_red_up_xpm,       XPM_8_8_8_8, &img_blinky[2]);
-    xpm_load((xpm_map_t) ghost_red_down_xpm,     XPM_8_8_8_8, &img_blinky[3]);
+    xpm_load((xpm_map_t) ghost_red_right_xpm, XPM_8_8_8_8, &img_blinky[0]);
+    xpm_load((xpm_map_t) ghost_red_left_xpm, XPM_8_8_8_8, &img_blinky[1]);
+    xpm_load((xpm_map_t) ghost_red_up_xpm, XPM_8_8_8_8, &img_blinky[2]);
+    xpm_load((xpm_map_t) ghost_red_down_xpm, XPM_8_8_8_8, &img_blinky[3]);
 
-    xpm_load((xpm_map_t) ghost_pink_right_xpm,   XPM_8_8_8_8, &img_pinky[0]);
-    xpm_load((xpm_map_t) ghost_pink_left_xpm,    XPM_8_8_8_8, &img_pinky[1]);
-    xpm_load((xpm_map_t) ghost_pink_up_xpm,      XPM_8_8_8_8, &img_pinky[2]);
-    xpm_load((xpm_map_t) ghost_pink_down_xpm,    XPM_8_8_8_8, &img_pinky[3]);
+    xpm_load((xpm_map_t) ghost_pink_right_xpm, XPM_8_8_8_8, &img_pinky[0]);
+    xpm_load((xpm_map_t) ghost_pink_left_xpm, XPM_8_8_8_8, &img_pinky[1]);
+    xpm_load((xpm_map_t) ghost_pink_up_xpm, XPM_8_8_8_8, &img_pinky[2]);
+    xpm_load((xpm_map_t) ghost_pink_down_xpm, XPM_8_8_8_8, &img_pinky[3]);
 
-    xpm_load((xpm_map_t) ghost_cyan_right_xpm,   XPM_8_8_8_8, &img_inky[0]);
-    xpm_load((xpm_map_t) ghost_cyan_left_xpm,    XPM_8_8_8_8, &img_inky[1]);
-    xpm_load((xpm_map_t) ghost_cyan_up_xpm,      XPM_8_8_8_8, &img_inky[2]);
-    xpm_load((xpm_map_t) ghost_cyan_down_xpm,    XPM_8_8_8_8, &img_inky[3]);
+    xpm_load((xpm_map_t) ghost_cyan_right_xpm, XPM_8_8_8_8, &img_inky[0]);
+    xpm_load((xpm_map_t) ghost_cyan_left_xpm, XPM_8_8_8_8, &img_inky[1]);
+    xpm_load((xpm_map_t) ghost_cyan_up_xpm, XPM_8_8_8_8, &img_inky[2]);
+    xpm_load((xpm_map_t) ghost_cyan_down_xpm, XPM_8_8_8_8, &img_inky[3]);
 
     xpm_load((xpm_map_t) ghost_orange_right_xpm, XPM_8_8_8_8, &img_clyde[0]);
-    xpm_load((xpm_map_t) ghost_orange_left_xpm,  XPM_8_8_8_8, &img_clyde[1]);
-    xpm_load((xpm_map_t) ghost_orange_up_xpm,    XPM_8_8_8_8, &img_clyde[2]);
-    xpm_load((xpm_map_t) ghost_orange_down_xpm,  XPM_8_8_8_8, &img_clyde[3]);
+    xpm_load((xpm_map_t) ghost_orange_left_xpm, XPM_8_8_8_8, &img_clyde[1]);
+    xpm_load((xpm_map_t) ghost_orange_up_xpm, XPM_8_8_8_8, &img_clyde[2]);
+    xpm_load((xpm_map_t) ghost_orange_down_xpm, XPM_8_8_8_8, &img_clyde[3]);
 
-    xpm_load((xpm_map_t) ghost_scared_blue_xpm,  XPM_8_8_8_8, &img_scared_blue);
+    xpm_load((xpm_map_t) ghost_scared_blue_xpm, XPM_8_8_8_8, &img_scared_blue);
     xpm_load((xpm_map_t) ghost_scared_white_xpm, XPM_8_8_8_8, &img_scared_white);
-
-    xpm_load((xpm_map_t) ghost_eyes_right_xpm,   XPM_8_8_8_8, &img_eyes[0]);
-    xpm_load((xpm_map_t) ghost_eyes_left_xpm,    XPM_8_8_8_8, &img_eyes[1]);
-    xpm_load((xpm_map_t) ghost_eyes_up_xpm,      XPM_8_8_8_8, &img_eyes[2]);
-    xpm_load((xpm_map_t) ghost_eyes_down_xpm,    XPM_8_8_8_8, &img_eyes[3]);
 
     xpm_load((xpm_map_t) pellet_small_xpm, XPM_8_8_8_8, &img_pellet_small);
     xpm_load((xpm_map_t) pellet_large_xpm, XPM_8_8_8_8, &img_pellet_large);
@@ -120,10 +114,10 @@ static void draw_label(xpm_image_t *letters, int count, uint16_t x, uint16_t y) 
 static int dir_to_index(Direction dir) {
     switch (dir) {
         case DIR_RIGHT: return 0;
-        case DIR_LEFT:  return 1;
-        case DIR_UP:    return 2;
-        case DIR_DOWN:  return 3;
-        default:        return 0;
+        case DIR_LEFT: return 1;
+        case DIR_UP: return 2;
+        case DIR_DOWN: return 3;
+        default: return 0;
     }
 }
 
@@ -167,9 +161,9 @@ void view_draw_game(void) {
             // Draw Pac-Man and Ghosts
             draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
             draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
-            draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);
-            draw_xpm(*get_ghost_sprite(img_inky,   &model.inky),   model.inky.x,   model.inky.y);
-            draw_xpm(*get_ghost_sprite(img_clyde,  &model.clyde),  model.clyde.x,  model.clyde.y);
+            draw_xpm(*get_ghost_sprite(img_pinky, &model.pinky), model.pinky.x, model.pinky.y);
+            draw_xpm(*get_ghost_sprite(img_inky, &model.inky), model.inky.x, model.inky.y);
+            draw_xpm(*get_ghost_sprite(img_clyde, &model.clyde), model.clyde.x, model.clyde.y);
             //Draw labels and numbers
             draw_label(letter_score, 5, 10, 10);
             draw_number(model.score, 65, 10);
