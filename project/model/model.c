@@ -6,13 +6,11 @@
 GameModel model;
 
 void model_init(void) {
-    // Reset core states
     model.state = STATE_PLAYING;
     model.animation_tick = 0;
     model.score = 0;
     model.lives = 3;
     model_reset_positions();
-    // Copy initial map layout
     memcpy(model.map, initial_map, sizeof(initial_map));
 }
 
@@ -42,6 +40,9 @@ void model_reset_positions(void) {
     model.clyde.y = row_to_pixel(16);
     model.clyde.dir = DIR_UP;
     model.clyde.last_dir = DIR_UP;
+
+    model.ghosts_scared = false;
+    model.scared_timer = 0;
 }
 
 int16_t col_to_pixel(int col) {
@@ -72,10 +73,8 @@ bool model_is_wall(int16_t px, int16_t py) {
 
 bool model_collides_with_wall(int16_t nx, int16_t ny) {
     int16_t margin = 1;
-    return model_is_wall(nx + margin,                 ny + margin)                 ||
-           model_is_wall(nx + PAC_SIZE - 1 - margin, ny + margin)                 ||
-           model_is_wall(nx + margin,                 ny + PAC_SIZE - 1 - margin) ||
-           model_is_wall(nx + PAC_SIZE - 1 - margin, ny + PAC_SIZE - 1 - margin);
+    return model_is_wall(nx + margin, ny + margin) || model_is_wall(nx + PAC_SIZE - 1 - margin, ny + margin) ||
+           model_is_wall(nx + margin, ny + PAC_SIZE - 1 - margin) || model_is_wall(nx + PAC_SIZE - 1 - margin, ny + PAC_SIZE - 1 - margin);
 }
 
 bool model_pacman_ghost_collision(const Entity *ghost) {
@@ -85,13 +84,11 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
 }
 
 bool entity_is_at_decision_point(const Entity *entity) {
-    if (entity->dir == DIR_NONE) {
-        return true;
-    } else if (entity->dir == DIR_LEFT || entity->dir == DIR_RIGHT) {
+    if (entity->dir == DIR_NONE) return true;
+    if (entity->dir == DIR_LEFT || entity->dir == DIR_RIGHT)
         return ((entity->x - MAP_X_OFFSET) % TILE_SIZE == 0);
-    } else if (entity->dir == DIR_UP || entity->dir == DIR_DOWN) {
+    if (entity->dir == DIR_UP || entity->dir == DIR_DOWN)
         return ((entity->y - MAP_Y_OFFSET) % TILE_SIZE == 0);
-    }
     return false;
 }
 
@@ -105,7 +102,6 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
         case DIR_RIGHT: col++; break;
         default: return false;
     }
-
     if (col < 0 || col >= 28 || row < 0 || row >= 36) return false;
     char cell = model.map[row][col];
     if (cell == '#') return false;
@@ -127,9 +123,7 @@ void entity_update_position(Entity *entity) {
 }
 
 void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door) {
-    Direction opposite[5] = {
-        DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT
-    };
+    Direction opposite[5] = { DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT };
     Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
 
     if (!entity_is_at_decision_point(ghost)) {
@@ -160,7 +154,7 @@ void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allo
 
         if (dist < best_dist) {
             best_dist = dist;
-            best_dir  = dirs[i];
+            best_dir = dirs[i];
         }
     }
 
@@ -170,13 +164,55 @@ void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allo
     entity_update_position(ghost);
 }
 
-char model_get_tile(int row, int col) {
-    if (col < 0 || col >= 28 || row < 0 || row >= 36) return 0;
-    return model.map[row][col];
+void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
+    Direction opposite[5] = { DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT };
+    Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+
+    if (!entity_is_at_decision_point(ghost)) {
+        entity_update_position(ghost);
+        return;
+    }
+
+    Direction best_dir = DIR_NONE;
+    int best_dist = -1;
+    int fake_target_row = pixel_to_row(model.pacman.y + 8);
+    int fake_target_col = pixel_to_col(model.pacman.x + 8);
+
+    int noise = (ghost->x * 7 + ghost->y * 13 + model.animation_tick) % 5;
+    fake_target_row += noise;
+    fake_target_col += noise;
+
+    for (int i = 0; i < 4; i++) {
+        if (dirs[i] == opposite[ghost->dir]) continue;
+        if (!entity_can_move(ghost, dirs[i], allow_ghost_door)) continue;
+
+        int new_row = pixel_to_row(ghost->y + 8);
+        int new_col = pixel_to_col(ghost->x + 8);
+        switch (dirs[i]) {
+            case DIR_UP:    new_row--; break;
+            case DIR_DOWN:  new_row++; break;
+            case DIR_LEFT:  new_col--; break;
+            case DIR_RIGHT: new_col++; break;
+            default: break;
+        }
+
+        int dr = new_row - fake_target_row;
+        int dc = new_col - fake_target_col;
+        int dist = dr*dr + dc*dc;
+
+        if (dist > best_dist) {
+            best_dist = dist;
+            best_dir = dirs[i];
+        }
+    }
+
+    if (best_dir != DIR_NONE)
+        ghost->dir = best_dir;
+
+    entity_update_position(ghost);
 }
 
 void model_set_tile(int row, int col, char val) {
-    if (col >= 0 && col < 28 && row >= 0 && row < 36) {
+    if (col >= 0 && col < 28 && row >= 0 && row < 36)
         model.map[row][col] = val;
-    }
 }

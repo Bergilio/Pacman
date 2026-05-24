@@ -18,6 +18,7 @@ static xpm_image_t img_blinky_left;
 static xpm_image_t img_pinky_up;
 static xpm_image_t img_inky_up;
 static xpm_image_t img_clyde_up;
+static xpm_image_t img_scared;
 
 static xpm_image_t img_pellet_small;
 static xpm_image_t img_pellet_large;
@@ -37,6 +38,7 @@ void view_init(void) {
     xpm_load((xpm_map_t) ghost_pink_up_xpm,  XPM_8_8_8_8, &img_pinky_up);
     xpm_load((xpm_map_t) ghost_cyan_up_xpm,  XPM_8_8_8_8, &img_inky_up);
     xpm_load((xpm_map_t) ghost_orange_up_xpm, XPM_8_8_8_8, &img_clyde_up);
+    xpm_load((xpm_map_t) ghost_scared_blue_xpm, XPM_8_8_8_8, &img_scared);
 
     xpm_load((xpm_map_t) pellet_small_xpm, XPM_8_8_8_8, &img_pellet_small);
     xpm_load((xpm_map_t) pellet_large_xpm, XPM_8_8_8_8, &img_pellet_large);
@@ -117,10 +119,10 @@ void view_draw_game(void) {
 
             // Draw Pac-Man and Ghosts
             draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
-            draw_xpm(img_blinky_left, model.blinky.x, model.blinky.y);
-            draw_xpm(img_pinky_up, model.pinky.x, model.pinky.y);
-            draw_xpm(img_inky_up, model.inky.x, model.inky.y);
-            draw_xpm(img_clyde_up, model.clyde.x, model.clyde.y);
+            draw_xpm(model.ghosts_scared ? img_scared : img_blinky_left, model.blinky.x, model.blinky.y);
+            draw_xpm(model.ghosts_scared ? img_scared : img_pinky_up, model.pinky.x,  model.pinky.y);
+            draw_xpm(model.ghosts_scared ? img_scared : img_inky_up, model.inky.x,   model.inky.y);
+            draw_xpm(model.ghosts_scared ? img_scared : img_clyde_up, model.clyde.x,  model.clyde.y);
             //Draw labels and numbers
             draw_label(letter_score, 5, 10, 10);
             draw_number(model.score, 65, 10);

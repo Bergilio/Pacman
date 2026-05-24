@@ -36,6 +36,8 @@ typedef struct {
     uint32_t animation_tick;
     int score;
     int lives;
+    bool ghosts_scared;
+    uint32_t scared_timer;
 } GameModel;
 
 #define SCREEN_W  800
@@ -59,6 +61,7 @@ bool entity_is_at_decision_point(const Entity *entity);
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door);
 void entity_update_position(Entity *entity);
 void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door);
+void ghost_move_random(Entity *ghost, bool allow_ghost_door);
 
 char model_get_tile(int row, int col);
 void model_set_tile(int row, int col, char val);
