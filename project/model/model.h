@@ -58,6 +58,7 @@ bool model_pacman_ghost_collision(const Entity *ghost);
 bool entity_is_at_decision_point(const Entity *entity);
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door);
 void entity_update_position(Entity *entity);
+void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door);
 
 char model_get_tile(int row, int col);
 void model_set_tile(int row, int col, char val);

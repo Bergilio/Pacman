@@ -73,7 +73,63 @@ void controller_update_game(void) {
             if (model.pacman.x > SCREEN_W - PAC_SIZE)  model.pacman.x = SCREEN_W - PAC_SIZE;
             if (model.pacman.y > SCREEN_H - PAC_SIZE)  model.pacman.y = SCREEN_H - PAC_SIZE;
 
-            // 5. Ghost collision (only when still alive)
+            // 5. Ghost AI movement
+ 
+            // Blinky: directly chases Pac-Man
+            ghost_move_towards(&model.blinky,
+                pixel_to_row(model.pacman.y + 8),
+                pixel_to_col(model.pacman.x + 8),
+                false);
+ 
+            // Pinky: targets 4 tiles ahead of Pac-Man
+            {
+                int tr = pixel_to_row(model.pacman.y + 8);
+                int tc = pixel_to_col(model.pacman.x + 8);
+                switch (model.pacman.dir) {
+                    case DIR_UP:    tr -= 4; break;
+                    case DIR_DOWN:  tr += 4; break;
+                    case DIR_LEFT:  tc -= 4; break;
+                    case DIR_RIGHT: tc += 4; break;
+                    default: break;
+                }
+                ghost_move_towards(&model.pinky, tr, tc, false);
+            }
+ 
+            // Inky: uses Pac-Man and Blinky positions
+            {
+                int pr = pixel_to_row(model.pacman.y + 8);
+                int pc = pixel_to_col(model.pacman.x + 8);
+                switch (model.pacman.dir) {
+                    case DIR_UP:    pr -= 2; break;
+                    case DIR_DOWN:  pr += 2; break;
+                    case DIR_LEFT:  pc -= 2; break;
+                    case DIR_RIGHT: pc += 2; break;
+                    default: break;
+                }
+                int br = pixel_to_row(model.blinky.y + 8);
+                int bc = pixel_to_col(model.blinky.x + 8);
+                ghost_move_towards(&model.inky,
+                    pr + (pr - br),
+                    pc + (pc - bc),
+                    false);
+            }
+ 
+            // Clyde: chases when far, scatters to bottom-left when close
+            {
+                int dx = pixel_to_col(model.pacman.x + 8) - pixel_to_col(model.clyde.x + 8);
+                int dy = pixel_to_row(model.pacman.y + 8) - pixel_to_row(model.clyde.y + 8);
+                int tr, tc;
+                if (dx*dx + dy*dy > 64) {
+                    tr = pixel_to_row(model.pacman.y + 8);
+                    tc = pixel_to_col(model.pacman.x + 8);
+                } else {
+                    tr = 31; tc = 0;
+                }
+                ghost_move_towards(&model.clyde, tr, tc, false);
+            }
+
+
+            // 6. Ghost collision (only when still alive)
             if (model.lives > 0) {
                 if (model_pacman_ghost_collision(&model.blinky) ||
                     model_pacman_ghost_collision(&model.pinky)  ||
@@ -89,7 +145,7 @@ void controller_update_game(void) {
                 }
             }
 
-            // 6. Pellet eating
+            // 7. Pellet eating
             pac_col = pixel_to_col(model.pacman.x + 8);
             pac_row = pixel_to_row(model.pacman.y + 8);
 

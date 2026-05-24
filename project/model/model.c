@@ -1,6 +1,7 @@
 #include "model.h"
 #include "sprites/map.h"
 #include <string.h>
+#include <stdlib.h>
 
 GameModel model;
 
@@ -60,9 +61,7 @@ int pixel_to_row(int16_t y) {
 }
 
 bool model_is_wall_tile(int row, int col) {
-    if (col < 0 || col >= 28 || row < 0 || row >= 36) return true; // out of bounds = wall
-    
-    // Check initial_map from sprites/map.h
+    if (col < 0 || col >= 28 || row < 0 || row >= 36) return true;
     char cell = initial_map[row][col];
     return (cell == '#' || cell == '=');
 }
@@ -106,7 +105,7 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
         case DIR_RIGHT: col++; break;
         default: return false;
     }
-    
+
     if (col < 0 || col >= 28 || row < 0 || row >= 36) return false;
     char cell = model.map[row][col];
     if (cell == '#') return false;
@@ -125,6 +124,50 @@ void entity_update_position(Entity *entity) {
             default: break;
         }
     }
+}
+
+void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door) {
+    Direction opposite[5] = {
+        DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT
+    };
+    Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+
+    if (!entity_is_at_decision_point(ghost)) {
+        entity_update_position(ghost);
+        return;
+    }
+
+    Direction best_dir = DIR_NONE;
+    int best_dist = 999999;
+
+    for (int i = 0; i < 4; i++) {
+        if (dirs[i] == opposite[ghost->dir]) continue;
+        if (!entity_can_move(ghost, dirs[i], allow_ghost_door)) continue;
+
+        int new_row = pixel_to_row(ghost->y + 8);
+        int new_col = pixel_to_col(ghost->x + 8);
+        switch (dirs[i]) {
+            case DIR_UP:    new_row--; break;
+            case DIR_DOWN:  new_row++; break;
+            case DIR_LEFT:  new_col--; break;
+            case DIR_RIGHT: new_col++; break;
+            default: break;
+        }
+
+        int dr = new_row - target_row;
+        int dc = new_col - target_col;
+        int dist = dr*dr + dc*dc;
+
+        if (dist < best_dist) {
+            best_dist = dist;
+            best_dir  = dirs[i];
+        }
+    }
+
+    if (best_dir != DIR_NONE)
+        ghost->dir = best_dir;
+
+    entity_update_position(ghost);
 }
 
 char model_get_tile(int row, int col) {
