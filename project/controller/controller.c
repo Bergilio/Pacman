@@ -12,7 +12,7 @@ void controller_handle_kbd(uint8_t scancode) {
                 case A_MAKE:   model.pacman.next_dir = DIR_LEFT;  break;
                 case S_MAKE:   model.pacman.next_dir = DIR_DOWN;  break;
                 case D_MAKE:   model.pacman.next_dir = DIR_RIGHT; break;
-                case ESC_MAKE: exit_game = true;             break;
+                case ESC_MAKE: exit_game = true;                  break;
                 default: break;
             }
             break;
@@ -34,11 +34,11 @@ void controller_update_game(void) {
             // 1. Immediate reverse direction check
             if (model.pacman.next_dir != DIR_NONE && model.pacman.dir != DIR_NONE) {
                 bool is_opposite = false;
-                if (model.pacman.dir == DIR_UP && model.pacman.next_dir == DIR_DOWN) is_opposite = true;
-                if (model.pacman.dir == DIR_DOWN && model.pacman.next_dir == DIR_UP) is_opposite = true;
-                if (model.pacman.dir == DIR_LEFT && model.pacman.next_dir == DIR_RIGHT) is_opposite = true;
-                if (model.pacman.dir == DIR_RIGHT && model.pacman.next_dir == DIR_LEFT) is_opposite = true;
-                
+                if (model.pacman.dir == DIR_UP    && model.pacman.next_dir == DIR_DOWN)  is_opposite = true;
+                if (model.pacman.dir == DIR_DOWN  && model.pacman.next_dir == DIR_UP)    is_opposite = true;
+                if (model.pacman.dir == DIR_LEFT  && model.pacman.next_dir == DIR_RIGHT) is_opposite = true;
+                if (model.pacman.dir == DIR_RIGHT && model.pacman.next_dir == DIR_LEFT)  is_opposite = true;
+
                 if (is_opposite) {
                     model.pacman.dir = model.pacman.next_dir;
                 }
@@ -63,17 +63,33 @@ void controller_update_game(void) {
                 }
             }
 
-            // 3. Update position if moving
+            // 3. Update position
             entity_update_position(&model.pacman);
             model.animation_tick++;
 
-            // Map-boundaries safety clamps
-            if (model.pacman.x < 0) model.pacman.x = 0;
-            if (model.pacman.y < 0) model.pacman.y = 0;
-            if (model.pacman.x > SCREEN_W - PAC_SIZE) model.pacman.x = SCREEN_W - PAC_SIZE;
-            if (model.pacman.y > SCREEN_H - PAC_SIZE) model.pacman.y = SCREEN_H - PAC_SIZE;
+            // 4. Boundary clamps
+            if (model.pacman.x < 0)                    model.pacman.x = 0;
+            if (model.pacman.y < 0)                    model.pacman.y = 0;
+            if (model.pacman.x > SCREEN_W - PAC_SIZE)  model.pacman.x = SCREEN_W - PAC_SIZE;
+            if (model.pacman.y > SCREEN_H - PAC_SIZE)  model.pacman.y = SCREEN_H - PAC_SIZE;
 
-            // Pellet eating logic
+            // 5. Ghost collision (only when still alive)
+            if (model.lives > 0) {
+                if (model_pacman_ghost_collision(&model.blinky) ||
+                    model_pacman_ghost_collision(&model.pinky)  ||
+                    model_pacman_ghost_collision(&model.inky)   ||
+                    model_pacman_ghost_collision(&model.clyde)) {
+
+                    model.lives--;
+                    if (model.lives <= 0) {
+                        model.state = STATE_LOSE;
+                    } else {
+                        model_reset_positions();
+                    }
+                }
+            }
+
+            // 6. Pellet eating
             pac_col = pixel_to_col(model.pacman.x + 8);
             pac_row = pixel_to_row(model.pacman.y + 8);
 
