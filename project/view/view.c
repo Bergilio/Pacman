@@ -5,6 +5,7 @@
 #include "sprites/map.h"
 #include "sprites/ghosts.h"
 #include "sprites/items.h"
+#include "sprites/font.h"
 
 static xpm_image_t img_right;
 static xpm_image_t img_left;
@@ -20,6 +21,9 @@ static xpm_image_t img_clyde_up;
 
 static xpm_image_t img_pellet_small;
 static xpm_image_t img_pellet_large;
+static xpm_image_t digit_imgs[10];
+static xpm_image_t letter_score[5]; // S, C, O, R, E
+static xpm_image_t letter_lives[5]; // L, I, V, E, S
 
 void view_init(void) {
     xpm_load((xpm_map_t) pacman_right_xpm, XPM_8_8_8_8, &img_right);
@@ -36,6 +40,28 @@ void view_init(void) {
 
     xpm_load((xpm_map_t) pellet_small_xpm, XPM_8_8_8_8, &img_pellet_small);
     xpm_load((xpm_map_t) pellet_large_xpm, XPM_8_8_8_8, &img_pellet_large);
+
+    xpm_load((xpm_map_t) letter_S_xpm, XPM_8_8_8_8, &letter_score[0]);
+    xpm_load((xpm_map_t) letter_C_xpm, XPM_8_8_8_8, &letter_score[1]);
+    xpm_load((xpm_map_t) letter_O_xpm, XPM_8_8_8_8, &letter_score[2]);
+    xpm_load((xpm_map_t) letter_R_xpm, XPM_8_8_8_8, &letter_score[3]);
+    xpm_load((xpm_map_t) letter_E_xpm, XPM_8_8_8_8, &letter_score[4]);
+
+    xpm_load((xpm_map_t) letter_L_xpm, XPM_8_8_8_8, &letter_lives[0]);
+    xpm_load((xpm_map_t) letter_I_xpm, XPM_8_8_8_8, &letter_lives[1]);
+    xpm_load((xpm_map_t) letter_V_xpm, XPM_8_8_8_8, &letter_lives[2]);
+    xpm_load((xpm_map_t) letter_E_xpm, XPM_8_8_8_8, &letter_lives[3]);
+    xpm_load((xpm_map_t) letter_S_xpm, XPM_8_8_8_8, &letter_lives[4]);
+
+    const char *digits_xpm[10] = {
+    (const char *) digit_0_xpm, (const char *) digit_1_xpm,
+        (const char *) digit_2_xpm, (const char *) digit_3_xpm,
+        (const char *) digit_4_xpm, (const char *) digit_5_xpm,
+        (const char *) digit_6_xpm, (const char *) digit_7_xpm,
+        (const char *) digit_8_xpm, (const char *) digit_9_xpm
+    };
+    for (int i = 0; i < 10; i++)
+        xpm_load((xpm_map_t) digits_xpm[i], XPM_8_8_8_8, &digit_imgs[i]);
 }
 
 static xpm_image_t *current_pac_img(void) {
@@ -51,6 +77,18 @@ static xpm_image_t *current_pac_img(void) {
         case DIR_DOWN:  return &img_down;
         default:        return &img_right;
     }
+}
+
+static void draw_number(int num, uint16_t x, uint16_t y) {
+    char buf[16];
+    sprintf(buf, "%d", num);
+    for (int i = 0; buf[i] != '\0'; i++)
+        draw_xpm(digit_imgs[buf[i] - '0'], x + i * 10, y);
+}
+
+static void draw_label(xpm_image_t *letters, int count, uint16_t x, uint16_t y) {
+    for (int i = 0; i < count; i++)
+        draw_xpm(letters[i], x + i * 10, y);
 }
 
 void view_draw_game(void) {
@@ -83,6 +121,11 @@ void view_draw_game(void) {
             draw_xpm(img_pinky_up, model.pinky.x, model.pinky.y);
             draw_xpm(img_inky_up, model.inky.x, model.inky.y);
             draw_xpm(img_clyde_up, model.clyde.x, model.clyde.y);
+            //Draw labels and numbers
+            draw_label(letter_score, 5, 10, 10);
+            draw_number(model.score, 65, 10);
+            draw_label(letter_lives, 5, 10, 25);
+            draw_number(model.lives, 65, 25);
             break;
 
         case STATE_MENU:

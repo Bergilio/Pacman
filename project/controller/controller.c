@@ -94,10 +94,13 @@ void controller_update_game(void) {
             pac_row = pixel_to_row(model.pacman.y + 8);
 
             char cell = model_get_tile(pac_row, pac_col);
-            if (cell == '.' || cell == 'o') {
+            if (cell == '.') {
                 model_set_tile(pac_row, pac_col, ' ');
-            }
-            break;
+                model.score += 10;
+            } else if (cell == 'o') {
+                model_set_tile(pac_row, pac_col, ' ');
+                model.score += 50;
+}
 
         case STATE_MENU:
         case STATE_WIN:
