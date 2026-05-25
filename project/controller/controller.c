@@ -56,9 +56,22 @@ void controller_update_game(void) {
                 }
             }
 
-            // 3. Update position
+            // 3. Timers and Position Updates
             entity_update_position(&model.pacman);
             model.animation_tick++;
+            model.ghost_release_timer++;
+
+            // Manage global Scatter/Chase state-machine behavior waves
+            if (!model.ghosts_scared) {
+                model.mode_timer++;
+                if (model.scatter_mode && model.mode_timer >= 180) {        // 3 seconds scatter cap
+                    model.scatter_mode = false;
+                    model.mode_timer = 0;
+                } else if (!model.scatter_mode && model.mode_timer >= 1200) { // 20 seconds chase cap
+                    model.scatter_mode = true;
+                    model.mode_timer = 0;
+                }
+            }
 
             // 4. Scared timer countdown
             if (model.ghosts_scared) {
@@ -77,52 +90,87 @@ void controller_update_game(void) {
 
             // 6. Ghost AI movement
             if (model.ghosts_scared && model.animation_tick % 2 == 0) {
-                ghost_move_random(&model.blinky, false);
-                ghost_move_random(&model.pinky, false);
-                ghost_move_random(&model.inky, false);
-                ghost_move_random(&model.clyde, false);
+                ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
+                ghost_move_random(&model.pinky, ghost_is_inside_house(&model.pinky));
+                ghost_move_random(&model.inky, ghost_is_inside_house(&model.inky));
+                ghost_move_random(&model.clyde, ghost_is_inside_house(&model.clyde));
             } else if (!model.ghosts_scared) {
-                ghost_move_towards(&model.blinky,
-                    pixel_to_row(model.pacman.y + 8),
-                    pixel_to_col(model.pacman.x + 8),
-                    false);
-                {
-                    int tr = pixel_to_row(model.pacman.y + 8);
-                    int tc = pixel_to_col(model.pacman.x + 8);
-                    switch (model.pacman.dir) {
-                        case DIR_UP:    tr -= 4; break;
-                        case DIR_DOWN:  tr += 4; break;
-                        case DIR_LEFT:  tc -= 4; break;
-                        case DIR_RIGHT: tc += 4; break;
-                        default: break;
-                    }
-                    ghost_move_towards(&model.pinky, tr, tc, false);
+                
+                // --- BLINKY (Red) ---
+                if (ghost_is_inside_house(&model.blinky)) {
+                    ghost_move_towards(&model.blinky, 13, 13, true);
+                } else if (model.scatter_mode) {
+                    ghost_move_towards(&model.blinky, 0, 27, false); // Target Top-Right corner
+                } else {
+                    ghost_move_towards(&model.blinky, pixel_to_row(model.pacman.y + 8), pixel_to_col(model.pacman.x + 8), false);
                 }
-                {
-                    int pr = pixel_to_row(model.pacman.y + 8);
-                    int pc = pixel_to_col(model.pacman.x + 8);
-                    switch (model.pacman.dir) {
-                        case DIR_UP:    pr -= 2; break;
-                        case DIR_DOWN:  pr += 2; break;
-                        case DIR_LEFT:  pc -= 2; break;
-                        case DIR_RIGHT: pc += 2; break;
-                        default: break;
-                    }
-                    int br = pixel_to_row(model.blinky.y + 8);
-                    int bc = pixel_to_col(model.blinky.x + 8);
-                    ghost_move_towards(&model.inky, pr + (pr - br), pc + (pc - bc), false);
-                }
-                {
-                    int dx = pixel_to_col(model.pacman.x + 8) - pixel_to_col(model.clyde.x + 8);
-                    int dy = pixel_to_row(model.pacman.y + 8) - pixel_to_row(model.clyde.y + 8);
-                    int tr, tc;
-                    if (dx*dx + dy*dy > 64) {
-                        tr = pixel_to_row(model.pacman.y + 8);
-                        tc = pixel_to_col(model.pacman.x + 8);
+                
+                // --- PINKY (Pink) ---
+                if (model.ghost_release_timer >= 180) {
+                    if (ghost_is_inside_house(&model.pinky)) {
+                        ghost_move_towards(&model.pinky, 13, 13, true);
+                    } else if (model.scatter_mode) {
+                        ghost_move_towards(&model.pinky, 0, 0, false); // Target Top-Left corner
                     } else {
-                        tr = 31; tc = 0;
+                        int tr = pixel_to_row(model.pacman.y + 8);
+                        int tc = pixel_to_col(model.pacman.x + 8);
+                        switch (model.pacman.dir) {
+                            case DIR_UP:    tr -= 4; break;
+                            case DIR_DOWN:  tr += 4; break;
+                            case DIR_LEFT:  tc -= 4; break;
+                            case DIR_RIGHT: tc += 4; break;
+                            default: break;
+                        }
+                        ghost_move_towards(&model.pinky, tr, tc, false);
                     }
-                    ghost_move_towards(&model.clyde, tr, tc, false);
+                } else {
+                    ghost_move_towards(&model.pinky, 16, 13, ghost_is_inside_house(&model.pinky));
+                }
+
+                // --- INKY (Cyan) ---
+                if (model.ghost_release_timer >= 360) {
+                    if (ghost_is_inside_house(&model.inky)) {
+                        ghost_move_towards(&model.inky, 13, 13, true);
+                    } else if (model.scatter_mode) {
+                        ghost_move_towards(&model.inky, 35, 27, false); // Target Bottom-Right corner
+                    } else {
+                        int pr = pixel_to_row(model.pacman.y + 8);
+                        int pc = pixel_to_col(model.pacman.x + 8);
+                        switch (model.pacman.dir) {
+                            case DIR_UP:    pr -= 2; break;
+                            case DIR_DOWN:  pr += 2; break;
+                            case DIR_LEFT:  pc -= 2; break;
+                            case DIR_RIGHT: pc += 2; break;
+                            default: break;
+                        }
+                        int br = pixel_to_row(model.blinky.y + 8);
+                        int bc = pixel_to_col(model.blinky.x + 8);
+                        ghost_move_towards(&model.inky, pr + (pr - br), pc + (pc - bc), false);
+                    }
+                } else {
+                    ghost_move_towards(&model.inky, 16, 11, ghost_is_inside_house(&model.inky));
+                }
+
+                // --- CLYDE (Orange) ---
+                if (model.ghost_release_timer >= 540) {
+                    if (ghost_is_inside_house(&model.clyde)) {
+                        ghost_move_towards(&model.clyde, 13, 13, true);
+                    } else if (model.scatter_mode) {
+                        ghost_move_towards(&model.clyde, 35, 0, false); // Target Bottom-Left corner
+                    } else {
+                        int dx = pixel_to_col(model.pacman.x + 8) - pixel_to_col(model.clyde.x + 8);
+                        int dy = pixel_to_row(model.pacman.y + 8) - pixel_to_row(model.clyde.y + 8);
+                        int tr, tc;
+                        if (dx*dx + dy*dy > 64) {
+                            tr = pixel_to_row(model.pacman.y + 8);
+                            tc = pixel_to_col(model.pacman.x + 8);
+                        } else {
+                            tr = 35; tc = 0; // Use actual map layout maximum bottom row
+                        }
+                        ghost_move_towards(&model.clyde, tr, tc, false);
+                    }
+                } else {
+                    ghost_move_towards(&model.clyde, 16, 15, ghost_is_inside_house(&model.clyde));
                 }
             }
 

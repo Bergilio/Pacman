@@ -8,6 +8,9 @@ GameModel model;
 void model_init(void) {
     model.state = STATE_PLAYING;
     model.animation_tick = 0;
+    model.ghost_release_timer = 0;
+    model.scatter_mode = true;  // Game starts in scatter mode
+    model.mode_timer = 0;
     model.score = 0;
     model.lives = 3;
     model_reset_positions();
@@ -43,6 +46,9 @@ void model_reset_positions(void) {
 
     model.ghosts_scared = false;
     model.scared_timer = 0;
+    model.ghost_release_timer = 0;
+    model.scatter_mode = true;  // Reset to initial wave behavior
+    model.mode_timer = 0;
 }
 
 int16_t col_to_pixel(int col) {
@@ -107,6 +113,12 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
     if (cell == '#') return false;
     if (cell == '=') return allow_ghost_door;
     return true;
+}
+
+bool ghost_is_inside_house(const Entity *ghost) {
+    int col = pixel_to_col(ghost->x + 8);
+    int row = pixel_to_row(ghost->y + 8);
+    return (row >= 14 && row <= 16 && col >= 10 && col <= 17);
 }
 
 void entity_update_position(Entity *entity) {

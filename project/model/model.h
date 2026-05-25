@@ -34,6 +34,9 @@ typedef struct {
     char map[36][29];
     GameState state;
     uint32_t animation_tick;
+    uint32_t ghost_release_timer;
+    bool scatter_mode;
+    uint32_t mode_timer;
     int score;
     int lives;
     bool ghosts_scared;
@@ -59,6 +62,7 @@ bool model_pacman_ghost_collision(const Entity *ghost);
 
 bool entity_is_at_decision_point(const Entity *entity);
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door);
+bool ghost_is_inside_house(const Entity *ghost);
 void entity_update_position(Entity *entity);
 void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door);
 void ghost_move_random(Entity *ghost, bool allow_ghost_door);
