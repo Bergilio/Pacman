@@ -99,3 +99,16 @@ int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
     }
     return 0;
 }
+
+int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
+    uint32_t *pixels = (uint32_t *) img.bytes;
+    for (int i = 0; i < img.height; i++) {
+        for (int j = 0; j < img.width; j++) {
+            uint32_t color = pixels[i * img.width + j];
+            if (color == 0xFF000000) continue;
+            if (vg_draw_rectangle(x + j * scale, y + i * scale, scale, scale, color) != 0)
+                return 1;
+        }
+    }
+    return 0;
+}

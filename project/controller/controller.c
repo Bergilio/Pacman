@@ -4,6 +4,16 @@
 
 bool exit_game = false;
 
+static void controller_activate_menu_option(void) {
+    switch (model.menu_selected) {
+        case MENU_SINGLEPLAYER: model_start_game(); break;
+        case MENU_MULTIPLAYER:                      break;
+        case MENU_SETTINGS:                         break;
+        case MENU_EXIT:         exit_game = true;   break;
+        default:                                    break;
+    }
+}
+
 void controller_handle_kbd(uint8_t scancode) {
     switch (model.state) {
         case STATE_PLAYING:
@@ -12,17 +22,63 @@ void controller_handle_kbd(uint8_t scancode) {
                 case A_MAKE:   model.pacman.next_dir = DIR_LEFT;  break;
                 case S_MAKE:   model.pacman.next_dir = DIR_DOWN;  break;
                 case D_MAKE:   model.pacman.next_dir = DIR_RIGHT; break;
-                case ESC_MAKE: exit_game = true;                  break;
+                case ESC_MAKE: model.state = STATE_MENU;          break;
                 default: break;
             }
             break;
         case STATE_MENU:
+            switch (scancode) {
+                case W_MAKE:
+                case UP_MAKE:
+                    if (model.menu_selected > 0) model.menu_selected--;
+                    break;
+                case S_MAKE:
+                case DOWN_MAKE:
+                    if (model.menu_selected < MENU_OPTION_COUNT - 1) model.menu_selected++;
+                    break;
+                case ENTER_MAKE:
+                    controller_activate_menu_option();
+                    break;
+                case ESC_MAKE:
+                    exit_game = true;
+                    break;
+                default: break;
+            }
+            break;
         case STATE_WIN:
         case STATE_LOSE:
-            if (scancode == ESC_MAKE)
-                exit_game = true;
+            if (scancode == ENTER_MAKE || scancode == ESC_MAKE) {
+                model.state = STATE_MENU;
+                model.menu_selected = MENU_SINGLEPLAYER;
+            }
             break;
     }
+}
+
+void controller_handle_mouse(struct packet *pp) {
+    model.mouse_x += pp->delta_x;
+    model.mouse_y -= pp->delta_y;
+
+    if (model.mouse_x < 0)         model.mouse_x = 0;
+    if (model.mouse_x >= SCREEN_W) model.mouse_x = SCREEN_W - 1;
+    if (model.mouse_y < 0)         model.mouse_y = 0;
+    if (model.mouse_y >= SCREEN_H) model.mouse_y = SCREEN_H - 1;
+
+    if (model.state == STATE_MENU) {
+        if (model.mouse_x >= MENU_OPT_X && model.mouse_x < MENU_OPT_X + MENU_OPT_W) {
+            for (int i = 0; i < MENU_OPTION_COUNT; i++) {
+                int y = MENU_OPT_Y0 + i * MENU_OPT_GAP;
+                if (model.mouse_y >= y && model.mouse_y < y + MENU_OPT_H) {
+                    model.menu_selected = (MenuOption) i;
+                    break;
+                }
+            }
+        }
+        if (pp->lb && !model.mouse_lb_prev)
+            controller_activate_menu_option();
+    }
+
+    model.mouse_lb_prev = pp->lb;
 }
 
 void controller_update_game(void) {

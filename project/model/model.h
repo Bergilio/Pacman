@@ -11,6 +11,20 @@ typedef enum {
 } GameState;
 
 typedef enum {
+    MENU_SINGLEPLAYER = 0,
+    MENU_MULTIPLAYER,
+    MENU_SETTINGS,
+    MENU_EXIT,
+    MENU_OPTION_COUNT
+} MenuOption;
+
+#define MENU_OPT_X   250
+#define MENU_OPT_Y0  260
+#define MENU_OPT_W   300
+#define MENU_OPT_H   44
+#define MENU_OPT_GAP 64
+
+typedef enum {
     DIR_NONE,
     DIR_UP,
     DIR_DOWN,
@@ -38,6 +52,9 @@ typedef struct {
     int lives;
     bool ghosts_scared;
     uint32_t scared_timer;
+    MenuOption menu_selected;
+    int16_t mouse_x, mouse_y;
+    bool mouse_lb_prev;
 } GameModel;
 
 #define SCREEN_W  800
@@ -51,6 +68,7 @@ typedef struct {
 extern GameModel model;
 
 void model_init(void);
+void model_start_game(void);
 void model_reset_positions(void);
 bool model_is_wall(int16_t px, int16_t py);
 bool model_is_wall_tile(int row, int col);
