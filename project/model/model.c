@@ -11,6 +11,7 @@ void model_init(void) {
     model.mouse_x = SCREEN_W / 2;
     model.mouse_y = SCREEN_H / 2;
     model.mouse_lb_prev = false;
+    model.use_arrows = false;
     model.animation_tick = 0;
     model.score = 0;
     model.lives = 3;

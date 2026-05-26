@@ -216,6 +216,46 @@ void view_draw_game(void) {
             break;
         }
 
+        case STATE_SETTINGS: {
+            vg_clear();
+            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
+
+            /* título */
+            draw_string_scaled("SETTINGS", (SCREEN_W - 8 * 27) / 2, 70, 3);
+            vg_draw_rectangle((SCREEN_W - 220) / 2, 70 + 24 + 6, 220, 3, 0xFFCC00);
+
+            /* subtítulo */
+            draw_string("CONTROLS", (SCREEN_W - 8 * 9) / 2, 160);
+
+            /* botão WASD */
+            if (!model.use_arrows) {
+                vg_draw_rectangle(SETTINGS_WASD_X - 4, SETTINGS_BTN_Y - 4, SETTINGS_BTN_W + 8, SETTINGS_BTN_H + 8, 0xFFFFFF);
+                vg_draw_rectangle(SETTINGS_WASD_X, SETTINGS_BTN_Y, SETTINGS_BTN_W, SETTINGS_BTN_H, 0x00AA00);
+            } else {
+                vg_draw_rectangle(SETTINGS_WASD_X, SETTINGS_BTN_Y, SETTINGS_BTN_W, SETTINGS_BTN_H, 0x005500);
+            }
+            draw_string("WASD", SETTINGS_WASD_X + (SETTINGS_BTN_W - 4 * 9) / 2,
+                        SETTINGS_BTN_Y + (SETTINGS_BTN_H - 8) / 2);
+
+            /* botão ARROWS */
+            if (model.use_arrows) {
+                vg_draw_rectangle(SETTINGS_ARR_X - 4, SETTINGS_BTN_Y - 4, SETTINGS_BTN_W + 8, SETTINGS_BTN_H + 8, 0xFFFFFF);
+                vg_draw_rectangle(SETTINGS_ARR_X, SETTINGS_BTN_Y, SETTINGS_BTN_W, SETTINGS_BTN_H, 0x00AA00);
+            } else {
+                vg_draw_rectangle(SETTINGS_ARR_X, SETTINGS_BTN_Y, SETTINGS_BTN_W, SETTINGS_BTN_H, 0x005500);
+            }
+            draw_string("ARROWS", SETTINGS_ARR_X + (SETTINGS_BTN_W - 6 * 9) / 2,
+                        SETTINGS_BTN_Y + (SETTINGS_BTN_H - 8) / 2);
+
+            /* rodapé */
+            draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 520);
+
+            /* cursor */
+            vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
+            vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
+            break;
+        }
+
         case STATE_WIN:
             vg_clear();
             vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x001100);
@@ -240,18 +280,14 @@ void view_draw_game(void) {
             static const uint32_t PAUSE_COLOR[PAUSE_MENU_OPTION_COUNT]     = { 0x005500, 0x000055, 0x550000 };
             static const uint32_t PAUSE_COLOR_SEL[PAUSE_MENU_OPTION_COUNT] = { 0x00AA00, 0x0000AA, 0xAA0000 };
 
-            /* geometria do painel centrado */
-            int panel_w = 340, panel_h = 290;
-            int panel_x = (SCREEN_W - panel_w) / 2;
-            int panel_y = (SCREEN_H - panel_h) / 2;
-
+            /* geometria do painel – constantes partilhadas com controller.c via model.h */
             /* borda amarela + fundo escuro */
-            vg_draw_rectangle(panel_x - 3, panel_y - 3, panel_w + 6, panel_h + 6, 0xFFCC00);
-            vg_draw_rectangle(panel_x, panel_y, panel_w, panel_h, 0x000011);
+            vg_draw_rectangle(PAUSE_PANEL_X - 3, PAUSE_PANEL_Y - 3, PAUSE_PANEL_W + 6, PAUSE_PANEL_H + 6, 0xFFCC00);
+            vg_draw_rectangle(PAUSE_PANEL_X, PAUSE_PANEL_Y, PAUSE_PANEL_W, PAUSE_PANEL_H, 0x000011);
 
             /* título "PAUSED" centrado, escala 3 – igual a "PAC-MAN" no menu */
-            draw_string_scaled("PAUSED", (SCREEN_W - 6 * 27) / 2, panel_y + 20, 3);
-            vg_draw_rectangle((SCREEN_W - 220) / 2, panel_y + 20 + 24 + 6, 220, 3, 0xFFCC00);
+            draw_string_scaled("PAUSED", (SCREEN_W - 6 * 27) / 2, PAUSE_PANEL_Y + 20, 3);
+            vg_draw_rectangle((SCREEN_W - 220) / 2, PAUSE_PANEL_Y + 20 + 24 + 6, 220, 3, 0xFFCC00);
 
             /* opções – geometria partilhada com controller.c via model.h */
             for (int i = 0; i < PAUSE_MENU_OPTION_COUNT; i++) {

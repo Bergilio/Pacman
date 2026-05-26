@@ -7,6 +7,7 @@ typedef enum {
     STATE_MENU,
     STATE_PLAYING,
     STATE_PAUSED,
+    STATE_SETTINGS,
     STATE_WIN,
     STATE_LOSE
 } GameState;
@@ -26,11 +27,24 @@ typedef enum {
 #define MENU_OPT_GAP 64
 
 /* geometria do painel de pausa – partilhada entre view.c e controller.c */
+#define PAUSE_PANEL_W  340
+#define PAUSE_PANEL_H  290
+#define PAUSE_PANEL_X  ((SCREEN_W - PAUSE_PANEL_W) / 2)
+#define PAUSE_PANEL_Y  ((SCREEN_H - PAUSE_PANEL_H) / 2)
+
 #define PAUSE_OPT_W   260
 #define PAUSE_OPT_H    44
 #define PAUSE_OPT_GAP  56
 #define PAUSE_OPT_X   ((SCREEN_W - PAUSE_OPT_W) / 2)
-#define PAUSE_OPT_Y0  (((SCREEN_H - 290) / 2) + 90)
+#define PAUSE_OPT_Y0  (PAUSE_PANEL_Y + 90)
+
+/* settings */
+#define SETTINGS_BTN_W   120
+#define SETTINGS_BTN_H    44
+#define SETTINGS_BTN_GAP  20
+#define SETTINGS_BTN_Y   240
+#define SETTINGS_WASD_X  ((SCREEN_W - SETTINGS_BTN_W * 2 - SETTINGS_BTN_GAP) / 2)
+#define SETTINGS_ARR_X   (SETTINGS_WASD_X + SETTINGS_BTN_W + SETTINGS_BTN_GAP)
 
 typedef enum {
     DIR_NONE,
@@ -63,6 +77,7 @@ typedef struct {
     MenuOption menu_selected;
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
+    bool use_arrows;
 } GameModel;
 
 #define SCREEN_W  800

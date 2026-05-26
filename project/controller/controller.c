@@ -20,6 +20,9 @@ static void controller_activate_pause_option(void) {
             pause_selected = 0;
             model.state = STATE_MENU;
             model.menu_selected = MENU_SINGLEPLAYER;
+            /* bug 4: reposicionar rato no centro de SINGLEPLAYER para não contaminar hover */
+            model.mouse_x = MENU_OPT_X + MENU_OPT_W / 2;
+            model.mouse_y = MENU_OPT_Y0 + MENU_OPT_H / 2;
             break;
         default:
             break;
@@ -30,7 +33,7 @@ static void controller_activate_menu_option(void) {
     switch (model.menu_selected) {
         case MENU_SINGLEPLAYER: model_start_game(); break;
         case MENU_MULTIPLAYER:                      break;
-        case MENU_SETTINGS:                         break;
+        case MENU_SETTINGS: model.state = STATE_SETTINGS; break;
         case MENU_EXIT:         exit_game = true;   break;
         default:                                    break;
     }
@@ -39,13 +42,28 @@ static void controller_activate_menu_option(void) {
 void controller_handle_kbd(uint8_t scancode) {
     switch (model.state) {
         case STATE_PLAYING:
-            switch (scancode) {
-                case W_MAKE:   model.pacman.next_dir = DIR_UP;    break;
-                case A_MAKE:   model.pacman.next_dir = DIR_LEFT;  break;
-                case S_MAKE:   model.pacman.next_dir = DIR_DOWN;  break;
-                case D_MAKE:   model.pacman.next_dir = DIR_RIGHT; break;
-                case ESC_MAKE: model.state = STATE_PAUSED;        break;
-                default: break;
+            if (model.use_arrows) {
+                switch (scancode) {
+                    case UP_MAKE:    model.pacman.next_dir = DIR_UP;    break;
+                    case LEFT_MAKE:  model.pacman.next_dir = DIR_LEFT;  break;
+                    case DOWN_MAKE:  model.pacman.next_dir = DIR_DOWN;  break;
+                    case RIGHT_MAKE: model.pacman.next_dir = DIR_RIGHT; break;
+                    default: break;
+                }
+            } else {
+                switch (scancode) {
+                    case W_MAKE: model.pacman.next_dir = DIR_UP;    break;
+                    case A_MAKE: model.pacman.next_dir = DIR_LEFT;  break;
+                    case S_MAKE: model.pacman.next_dir = DIR_DOWN;  break;
+                    case D_MAKE: model.pacman.next_dir = DIR_RIGHT; break;
+                    default: break;
+                }
+            }
+            if (scancode == ESC_MAKE) {
+                model.state = STATE_PAUSED;
+                pause_selected = 0;
+                model.mouse_x = PAUSE_OPT_X + PAUSE_OPT_W / 2;
+                model.mouse_y = PAUSE_OPT_Y0 + PAUSE_OPT_H / 2;
             }
             break;
 
@@ -83,6 +101,17 @@ void controller_handle_kbd(uint8_t scancode) {
                 default: break;
             }
             break;
+        case STATE_SETTINGS:
+            switch (scancode) {
+                case LEFT_MAKE:
+                case A_MAKE:    model.use_arrows = false; break;
+                case RIGHT_MAKE:
+                case D_MAKE:    model.use_arrows = true;  break;
+                case ESC_MAKE:
+                case ENTER_MAKE: model.state = STATE_MENU; break;
+                default: break;
+            }
+            break;
         case STATE_WIN:
         case STATE_LOSE:
             if (scancode == ENTER_MAKE || scancode == ESC_MAKE) {
@@ -102,6 +131,14 @@ void controller_handle_mouse(struct packet *pp) {
     if (model.mouse_y < 0)         model.mouse_y = 0;
     if (model.mouse_y >= SCREEN_H) model.mouse_y = SCREEN_H - 1;
 
+    /* confinar ao painel */
+    if (model.state == STATE_PAUSED) {
+        if (model.mouse_x < PAUSE_PANEL_X)                     model.mouse_x = PAUSE_PANEL_X;
+        if (model.mouse_x > PAUSE_PANEL_X + PAUSE_PANEL_W - 1) model.mouse_x = PAUSE_PANEL_X + PAUSE_PANEL_W - 1;
+        if (model.mouse_y < PAUSE_PANEL_Y)                     model.mouse_y = PAUSE_PANEL_Y;
+        if (model.mouse_y > PAUSE_PANEL_Y + PAUSE_PANEL_H - 1) model.mouse_y = PAUSE_PANEL_Y + PAUSE_PANEL_H - 1;
+    }
+
     if (model.state == STATE_MENU) {
         if (model.mouse_x >= MENU_OPT_X && model.mouse_x < MENU_OPT_X + MENU_OPT_W) {
             for (int i = 0; i < MENU_OPTION_COUNT; i++) {
@@ -114,10 +151,7 @@ void controller_handle_mouse(struct packet *pp) {
         }
         if (pp->lb && !model.mouse_lb_prev)
             controller_activate_menu_option();
-    }
-
-    if (model.state == STATE_PAUSED) {
-        /* hover: actualiza a opção seleccionada conforme o rato */
+    } else if (model.state == STATE_PAUSED) {
         if (model.mouse_x >= PAUSE_OPT_X && model.mouse_x < PAUSE_OPT_X + PAUSE_OPT_W) {
             for (int i = 0; i < PAUSE_MENU_OPTION_COUNT; i++) {
                 int y = PAUSE_OPT_Y0 + i * PAUSE_OPT_GAP;
@@ -127,9 +161,16 @@ void controller_handle_mouse(struct packet *pp) {
                 }
             }
         }
-        /* clique: activa a opção */
         if (pp->lb && !model.mouse_lb_prev)
             controller_activate_pause_option();
+    } else if (model.state == STATE_SETTINGS) {
+        /* hover selecciona */
+        if (model.mouse_y >= SETTINGS_BTN_Y && model.mouse_y < SETTINGS_BTN_Y + SETTINGS_BTN_H) {
+            if (model.mouse_x >= SETTINGS_WASD_X && model.mouse_x < SETTINGS_WASD_X + SETTINGS_BTN_W)
+                model.use_arrows = false;
+            else if (model.mouse_x >= SETTINGS_ARR_X && model.mouse_x < SETTINGS_ARR_X + SETTINGS_BTN_W)
+                model.use_arrows = true;
+        }
     }
 
     model.mouse_lb_prev = pp->lb;
@@ -303,6 +344,7 @@ void controller_update_game(void) {
 
         case STATE_MENU:
         case STATE_PAUSED:
+        case STATE_SETTINGS:
             break;
         case STATE_WIN:
         case STATE_LOSE:
