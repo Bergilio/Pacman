@@ -2,6 +2,8 @@
 #include "model/model.h"
 #include "mouse&keyboard/i8042.h"
 
+int pause_selected = 0;
+
 bool exit_game = false;
 
 void controller_handle_kbd(uint8_t scancode) {
@@ -12,7 +14,25 @@ void controller_handle_kbd(uint8_t scancode) {
                 case A_MAKE:   model.pacman.next_dir = DIR_LEFT;  break;
                 case S_MAKE:   model.pacman.next_dir = DIR_DOWN;  break;
                 case D_MAKE:   model.pacman.next_dir = DIR_RIGHT; break;
-                case ESC_MAKE: exit_game = true;                  break;
+                case ESC_MAKE: model.state = STATE_PAUSED;        break;
+                default: break;
+            }
+            break;
+        
+        case STATE_PAUSED:
+            switch (scancode) {
+                case ESC_MAKE: model.state = STATE_PLAYING; break; // resume
+                case W_MAKE:
+                case UP_MAKE:
+                    pause_selected = (pause_selected - 1 + 3) % 3; break;
+                case S_MAKE:
+                case DOWN_MAKE:
+                    pause_selected = (pause_selected + 1) % 3; break;
+                case ENTER_MAKE:
+                    if (pause_selected == 0) model.state = STATE_PLAYING;
+                    else if (pause_selected == 1) { model_init(); model.state = STATE_PLAYING; }
+                    else exit_game = true;
+                    break;
                 default: break;
             }
             break;
@@ -192,6 +212,8 @@ void controller_update_game(void) {
             break;
 
         case STATE_MENU:
+        case STATE_PAUSED:
+            break;
         case STATE_WIN:
         case STATE_LOSE:
             break;

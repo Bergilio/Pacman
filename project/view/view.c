@@ -6,6 +6,8 @@
 #include "sprites/ghosts.h"
 #include "sprites/items.h"
 #include "sprites/font.h"
+#include "menu.h"
+extern int pause_selected;
 
 static xpm_image_t img_right;
 static xpm_image_t img_left;
@@ -185,6 +187,26 @@ void view_draw_game(void) {
             vg_clear();
             vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x330000);
             break;
+
+        case STATE_PAUSED:
+            vg_clear():
+            draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
+            for (r = 0; r < 36; r++) {
+                for (c = 0; c < 28; c++) {
+                    cell = model.map[r][c];
+                    if (cell == '.')
+                        draw_xpm(img_pellet_small, col_to_pixel(c), row_to_pixel(r));
+                    else if (cell == 'o')
+                        draw_xpm(img_pellet_large, col_to_pixel(c), row_to_pixel(r));
+                }
+            }
+            draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
+            draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
+            draw_xpm(*get_ghost_sprite(img_pinky, &model.pinky), model.pinky.x, model.pinky.y);
+            draw_xpm(*get_ghost_sprite(img_inky, &model.inky), model.inky.x, model.inky.y);
+            draw_xpm(*get_ghost_sprite(img_clyde, &model.clyde), model.clyde.x, model.clyde.y);
+            menu_draw_pause(pause_selected);
+            break;      
     }
     vg_flip();
 }

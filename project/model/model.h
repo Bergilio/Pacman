@@ -6,6 +6,7 @@
 typedef enum {
     STATE_MENU,
     STATE_PLAYING,
+    STATE_PAUSED,
     STATE_WIN,
     STATE_LOSE
 } GameState;
