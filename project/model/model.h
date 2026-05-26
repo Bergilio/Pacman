@@ -25,6 +25,13 @@ typedef enum {
 #define MENU_OPT_H   44
 #define MENU_OPT_GAP 64
 
+/* geometria do painel de pausa – partilhada entre view.c e controller.c */
+#define PAUSE_OPT_W   260
+#define PAUSE_OPT_H    44
+#define PAUSE_OPT_GAP  56
+#define PAUSE_OPT_X   ((SCREEN_W - PAUSE_OPT_W) / 2)
+#define PAUSE_OPT_Y0  (((SCREEN_H - 290) / 2) + 90)
+
 typedef enum {
     DIR_NONE,
     DIR_UP,

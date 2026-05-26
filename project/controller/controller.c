@@ -1,10 +1,30 @@
 #include "controller.h"
 #include "model/model.h"
+#include "view/menu.h"
 #include "mouse&keyboard/i8042.h"
 
 int pause_selected = 0;
 
 bool exit_game = false;
+
+static void controller_activate_pause_option(void) {
+    switch (pause_selected) {
+        case PAUSE_MENU_OPTION_RESUME:
+            model.state = STATE_PLAYING;
+            break;
+        case PAUSE_MENU_OPTION_RESTART:
+            pause_selected = 0;
+            model_start_game();
+            break;
+        case PAUSE_MENU_OPTION_EXIT:
+            pause_selected = 0;
+            model.state = STATE_MENU;
+            model.menu_selected = MENU_SINGLEPLAYER;
+            break;
+        default:
+            break;
+    }
+}
 
 static void controller_activate_menu_option(void) {
     switch (model.menu_selected) {
@@ -34,14 +54,12 @@ void controller_handle_kbd(uint8_t scancode) {
                 case ESC_MAKE: model.state = STATE_PLAYING; break;
                 case W_MAKE:
                 case UP_MAKE:
-                    pause_selected = (pause_selected - 1 + 3) % 3; break;
+                    pause_selected = (pause_selected - 1 + PAUSE_MENU_OPTION_COUNT) % PAUSE_MENU_OPTION_COUNT; break;
                 case S_MAKE:
                 case DOWN_MAKE:
-                    pause_selected = (pause_selected + 1) % 3; break;
+                    pause_selected = (pause_selected + 1) % PAUSE_MENU_OPTION_COUNT; break;
                 case ENTER_MAKE:
-                    if (pause_selected == 0) model.state = STATE_PLAYING;
-                    else if (pause_selected == 1) { model_init(); model.state = STATE_PLAYING; }
-                    else exit_game = true;
+                    controller_activate_pause_option();
                     break;
                 default: break;
             }
@@ -96,6 +114,22 @@ void controller_handle_mouse(struct packet *pp) {
         }
         if (pp->lb && !model.mouse_lb_prev)
             controller_activate_menu_option();
+    }
+
+    if (model.state == STATE_PAUSED) {
+        /* hover: actualiza a opção seleccionada conforme o rato */
+        if (model.mouse_x >= PAUSE_OPT_X && model.mouse_x < PAUSE_OPT_X + PAUSE_OPT_W) {
+            for (int i = 0; i < PAUSE_MENU_OPTION_COUNT; i++) {
+                int y = PAUSE_OPT_Y0 + i * PAUSE_OPT_GAP;
+                if (model.mouse_y >= y && model.mouse_y < y + PAUSE_OPT_H) {
+                    pause_selected = i;
+                    break;
+                }
+            }
+        }
+        /* clique: activa a opção */
+        if (pp->lb && !model.mouse_lb_prev)
+            controller_activate_pause_option();
     }
 
     model.mouse_lb_prev = pp->lb;

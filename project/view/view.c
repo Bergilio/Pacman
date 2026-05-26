@@ -232,25 +232,48 @@ void view_draw_game(void) {
             draw_string("PRESS ENTER", (SCREEN_W - 11 * 9) / 2, SCREEN_H / 2 + 10);
             break;
 
-        case STATE_PAUSED:
-            vg_clear();
-            draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
-            for (r = 0; r < 36; r++) {
-                for (c = 0; c < 28; c++) {
-                    cell = model.map[r][c];
-                    if (cell == '.')
-                        draw_xpm(img_pellet_small, col_to_pixel(c), row_to_pixel(r));
-                    else if (cell == 'o')
-                        draw_xpm(img_pellet_large, col_to_pixel(c), row_to_pixel(r));
+        case STATE_PAUSED: {
+            /* ── painel de pausa – mesmo estilo que o menu principal ── */
+            static const char *pause_labels[PAUSE_MENU_OPTION_COUNT] = {
+                "RESUME", "RESTART", "EXIT"
+            };
+            static const uint32_t PAUSE_COLOR[PAUSE_MENU_OPTION_COUNT]     = { 0x005500, 0x000055, 0x550000 };
+            static const uint32_t PAUSE_COLOR_SEL[PAUSE_MENU_OPTION_COUNT] = { 0x00AA00, 0x0000AA, 0xAA0000 };
+
+            /* geometria do painel centrado */
+            int panel_w = 340, panel_h = 290;
+            int panel_x = (SCREEN_W - panel_w) / 2;
+            int panel_y = (SCREEN_H - panel_h) / 2;
+
+            /* borda amarela + fundo escuro */
+            vg_draw_rectangle(panel_x - 3, panel_y - 3, panel_w + 6, panel_h + 6, 0xFFCC00);
+            vg_draw_rectangle(panel_x, panel_y, panel_w, panel_h, 0x000011);
+
+            /* título "PAUSED" centrado, escala 3 – igual a "PAC-MAN" no menu */
+            draw_string_scaled("PAUSED", (SCREEN_W - 6 * 27) / 2, panel_y + 20, 3);
+            vg_draw_rectangle((SCREEN_W - 220) / 2, panel_y + 20 + 24 + 6, 220, 3, 0xFFCC00);
+
+            /* opções – geometria partilhada com controller.c via model.h */
+            for (int i = 0; i < PAUSE_MENU_OPTION_COUNT; i++) {
+                int oy = PAUSE_OPT_Y0 + i * PAUSE_OPT_GAP;
+                int len = 0;
+                while (pause_labels[i][len]) len++;
+                uint16_t tx = (uint16_t)(PAUSE_OPT_X + (PAUSE_OPT_W - len * 9) / 2);
+                uint16_t ty = (uint16_t)(oy + (PAUSE_OPT_H - 8) / 2);
+
+                if (i == pause_selected) {
+                    vg_draw_rectangle(PAUSE_OPT_X - 4, oy - 4, PAUSE_OPT_W + 8, PAUSE_OPT_H + 8, 0xFFFFFF);
+                    vg_draw_rectangle(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, PAUSE_COLOR_SEL[i]);
+                } else {
+                    vg_draw_rectangle(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, PAUSE_COLOR[i]);
                 }
+                draw_string(pause_labels[i], tx, ty);
+                
             }
-            draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
-            draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
-            draw_xpm(*get_ghost_sprite(img_pinky, &model.pinky), model.pinky.x, model.pinky.y);
-            draw_xpm(*get_ghost_sprite(img_inky, &model.inky), model.inky.x, model.inky.y);
-            draw_xpm(*get_ghost_sprite(img_clyde, &model.clyde), model.clyde.x, model.clyde.y);
-            menu_draw_pause(pause_selected);
-            break;      
+            vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
+            vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
+            break;
+        }
     }
     vg_flip();
 }
