@@ -189,7 +189,7 @@ void view_draw_game(void) {
             break;
 
         case STATE_PAUSED:
-            vg_clear():
+            vg_clear();
             draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
             for (r = 0; r < 36; r++) {
                 for (c = 0; c < 28; c++) {

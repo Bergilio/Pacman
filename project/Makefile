@@ -19,7 +19,7 @@ graphics.o: graphics/graphics.c graphics/graphics.h
 kbc.o: mouse&keyboard/kbc.c mouse&keyboard/kbc.h mouse&keyboard/i8042.h
 	${CC} ${CFLAGS} -c "mouse&keyboard/kbc.c" -o kbc.o
 
-kbc.o: mouse&keyboard/mouse.c mouse&keyboard/mouse.h mouse&keyboard/i8042.h
+mouse.o: mouse&keyboard/mouse.c mouse&keyboard/mouse.h mouse&keyboard/i8042.h
 	${CC} ${CFLAGS} -c "mouse&keyboard/mouse.c" -o mouse.o
 
 timer.o: timer/timer.c timer/timer.h timer/i8254.h
