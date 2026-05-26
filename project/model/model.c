@@ -6,6 +6,19 @@
 GameModel model;
 
 void model_init(void) {
+    model.state = STATE_MENU;
+    model.menu_selected = MENU_SINGLEPLAYER;
+    model.mouse_x = SCREEN_W / 2;
+    model.mouse_y = SCREEN_H / 2;
+    model.mouse_lb_prev = false;
+    model.animation_tick = 0;
+    model.score = 0;
+    model.lives = 3;
+    model_reset_positions();
+    memcpy(model.map, initial_map, sizeof(initial_map));
+}
+
+void model_start_game(void) {
     model.state = STATE_PLAYING;
     model.animation_tick = 0;
     model.score = 0;

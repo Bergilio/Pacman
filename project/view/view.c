@@ -26,8 +26,8 @@ static xpm_image_t img_scared_white;
 static xpm_image_t img_pellet_small;
 static xpm_image_t img_pellet_large;
 static xpm_image_t digit_imgs[10];
-static xpm_image_t letter_score[5];
-static xpm_image_t letter_lives[5];
+static xpm_image_t font_alpha[26];
+static xpm_image_t font_hyphen;
 
 void view_init(void) {
     xpm_load((xpm_map_t) pacman_right_xpm, XPM_8_8_8_8, &img_right);
@@ -63,27 +63,12 @@ void view_init(void) {
     xpm_load((xpm_map_t) pellet_small_xpm, XPM_8_8_8_8, &img_pellet_small);
     xpm_load((xpm_map_t) pellet_large_xpm, XPM_8_8_8_8, &img_pellet_large);
 
-    xpm_load((xpm_map_t) letter_S_xpm, XPM_8_8_8_8, &letter_score[0]);
-    xpm_load((xpm_map_t) letter_C_xpm, XPM_8_8_8_8, &letter_score[1]);
-    xpm_load((xpm_map_t) letter_O_xpm, XPM_8_8_8_8, &letter_score[2]);
-    xpm_load((xpm_map_t) letter_R_xpm, XPM_8_8_8_8, &letter_score[3]);
-    xpm_load((xpm_map_t) letter_E_xpm, XPM_8_8_8_8, &letter_score[4]);
+    for (int i = 0; i < 26; i++)
+        xpm_load((xpm_map_t) font_alpha_xpms[i], XPM_8_8_8_8, &font_alpha[i]);
+    xpm_load((xpm_map_t) letter_hyphen_xpm, XPM_8_8_8_8, &font_hyphen);
 
-    xpm_load((xpm_map_t) letter_L_xpm, XPM_8_8_8_8, &letter_lives[0]);
-    xpm_load((xpm_map_t) letter_I_xpm, XPM_8_8_8_8, &letter_lives[1]);
-    xpm_load((xpm_map_t) letter_V_xpm, XPM_8_8_8_8, &letter_lives[2]);
-    xpm_load((xpm_map_t) letter_E_xpm, XPM_8_8_8_8, &letter_lives[3]);
-    xpm_load((xpm_map_t) letter_S_xpm, XPM_8_8_8_8, &letter_lives[4]);
-
-    const char *digits_xpm[10] = {
-    (const char *) digit_0_xpm, (const char *) digit_1_xpm,
-        (const char *) digit_2_xpm, (const char *) digit_3_xpm,
-        (const char *) digit_4_xpm, (const char *) digit_5_xpm,
-        (const char *) digit_6_xpm, (const char *) digit_7_xpm,
-        (const char *) digit_8_xpm, (const char *) digit_9_xpm
-    };
     for (int i = 0; i < 10; i++)
-        xpm_load((xpm_map_t) digits_xpm[i], XPM_8_8_8_8, &digit_imgs[i]);
+        xpm_load((xpm_map_t) font_digit_xpms[i], XPM_8_8_8_8, &digit_imgs[i]);
 }
 
 static xpm_image_t *current_pac_img(void) {
@@ -108,9 +93,31 @@ static void draw_number(int num, uint16_t x, uint16_t y) {
         draw_xpm(digit_imgs[buf[i] - '0'], x + i * 10, y);
 }
 
-static void draw_label(xpm_image_t *letters, int count, uint16_t x, uint16_t y) {
-    for (int i = 0; i < count; i++)
-        draw_xpm(letters[i], x + i * 10, y);
+static void draw_string(const char *s, uint16_t x, uint16_t y) {
+    for (int i = 0; s[i] != '\0'; i++) {
+        char c = s[i];
+        uint16_t ox = x + (uint16_t)(i * 9);
+        if (c >= 'A' && c <= 'Z')
+            draw_xpm(font_alpha[c - 'A'], ox, y);
+        else if (c >= '0' && c <= '9')
+            draw_xpm(digit_imgs[c - '0'], ox, y);
+        else if (c == '-')
+            draw_xpm(font_hyphen, ox, y);
+    }
+}
+
+static void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale) {
+    int step = 9 * scale;
+    for (int i = 0; s[i] != '\0'; i++) {
+        char c = s[i];
+        uint16_t ox = x + (uint16_t)(i * step);
+        if (c >= 'A' && c <= 'Z')
+            draw_xpm_scaled(font_alpha[c - 'A'], ox, y, scale);
+        else if (c >= '0' && c <= '9')
+            draw_xpm_scaled(digit_imgs[c - '0'], ox, y, scale);
+        else if (c == '-')
+            draw_xpm_scaled(font_hyphen, ox, y, scale);
+    }
 }
 
 static int dir_to_index(Direction dir) {
@@ -166,26 +173,63 @@ void view_draw_game(void) {
             draw_xpm(*get_ghost_sprite(img_pinky, &model.pinky), model.pinky.x, model.pinky.y);
             draw_xpm(*get_ghost_sprite(img_inky, &model.inky), model.inky.x, model.inky.y);
             draw_xpm(*get_ghost_sprite(img_clyde, &model.clyde), model.clyde.x, model.clyde.y);
-            //Draw labels and numbers
-            draw_label(letter_score, 5, 10, 10);
-            draw_number(model.score, 65, 10);
-            draw_label(letter_lives, 5, 10, 25);
-            draw_number(model.lives, 65, 25);
+            draw_string("SCORE", 10, 10);
+            draw_number(model.score, 58, 10);
+            draw_string("LIVES", 10, 25);
+            draw_number(model.lives, 58, 25);
             break;
 
-        case STATE_MENU:
+        case STATE_MENU: {
+            static const char *menu_labels[MENU_OPTION_COUNT] = {
+                "SINGLEPLAYER", "MULTIPLAYER", "SETTINGS", "EXIT"
+            };
+            static const uint32_t OPT_COLOR[MENU_OPTION_COUNT]     = { 0x005500, 0x000055, 0x555500, 0x550000 };
+            static const uint32_t OPT_COLOR_SEL[MENU_OPTION_COUNT] = { 0x00AA00, 0x0000AA, 0xAAAA00, 0xAA0000 };
+
             vg_clear();
-            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000033);
+            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
+
+            /* título PAC-MAN centrado — 7 chars * 27px (scale 3) = 189px */
+            draw_string_scaled("PAC-MAN", (SCREEN_W - 7 * 27) / 2, 70, 3);
+            vg_draw_rectangle((SCREEN_W - 220) / 2, 70 + 24 + 6, 220, 3, 0xFFCC00);
+
+            /* opções */
+            for (int i = 0; i < MENU_OPTION_COUNT; i++) {
+                int oy = MENU_OPT_Y0 + i * MENU_OPT_GAP;
+                int len = 0;
+                while (menu_labels[i][len]) len++;
+                uint16_t tx = (uint16_t)(MENU_OPT_X + (MENU_OPT_W - len * 9) / 2);
+                uint16_t ty = (uint16_t)(oy + (MENU_OPT_H - 8) / 2);
+
+                if (i == (int) model.menu_selected) {
+                    vg_draw_rectangle(MENU_OPT_X - 4, oy - 4, MENU_OPT_W + 8, MENU_OPT_H + 8, 0xFFFFFF);
+                    vg_draw_rectangle(MENU_OPT_X, oy, MENU_OPT_W, MENU_OPT_H, OPT_COLOR_SEL[i]);
+                } else {
+                    vg_draw_rectangle(MENU_OPT_X, oy, MENU_OPT_W, MENU_OPT_H, OPT_COLOR[i]);
+                }
+                draw_string(menu_labels[i], tx, ty);
+            }
+
+            /* cursor em cruz */
+            vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
+            vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
             break;
+        }
 
         case STATE_WIN:
             vg_clear();
-            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x003300);
+            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x001100);
+            /* "YOU WIN" centrado */
+            draw_string("YOU WIN", (SCREEN_W - 7 * 9) / 2, SCREEN_H / 2 - 20);
+            draw_string("PRESS ENTER", (SCREEN_W - 11 * 9) / 2, SCREEN_H / 2 + 10);
             break;
 
         case STATE_LOSE:
             vg_clear();
-            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x330000);
+            vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x110000);
+            /* "GAME OVER" centrado */
+            draw_string("GAME OVER", (SCREEN_W - 9 * 9) / 2, SCREEN_H / 2 - 20);
+            draw_string("PRESS ENTER", (SCREEN_W - 11 * 9) / 2, SCREEN_H / 2 + 10);
             break;
 
         case STATE_PAUSED:
