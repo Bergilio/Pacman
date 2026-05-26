@@ -23,11 +23,16 @@
 
 #define ESC_BREAK 0x81
 
-#define W_MAKE    0x11
-#define A_MAKE    0x1E
-#define S_MAKE    0x1F
-#define D_MAKE    0x20
-#define ESC_MAKE  0x01
+#define W_MAKE     0x11
+#define A_MAKE     0x1E
+#define S_MAKE     0x1F
+#define D_MAKE     0x20
+#define ESC_MAKE   0x01
+#define UP_MAKE    0x48
+#define DOWN_MAKE  0x50
+#define LEFT_MAKE  0x4B
+#define RIGHT_MAKE 0x4D
+#define ENTER_MAKE 0x1C
 
 #define MOUSE_ACK 0xFA
 
