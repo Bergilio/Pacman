@@ -20,7 +20,7 @@ void ghost_update_all(void) {
     /* Scared timer */
     if (model.ghosts_scared) {
         model.scared_timer++;
-        if (model.scared_timer >= 300) {
+        if (model.scared_timer >= SCARED_DURATION) {
             model.ghosts_scared = false;
             model.scared_timer = 0;
         }

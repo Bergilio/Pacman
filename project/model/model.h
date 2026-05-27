@@ -132,6 +132,9 @@ typedef struct {
 #define MELON_SCORE_THRESHOLD  1750
 #define WALL_BREAK_DURATION    300
 
+#define SCARED_DURATION        300
+#define SCARED_FLASH_START     180
+
 extern GameModel model;
 
 void model_init(void);

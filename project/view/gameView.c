@@ -52,4 +52,36 @@ void render_playing(void) {
     draw_number(model.score, 58, 10);
     draw_string("LIVES", 10, 25);
     draw_number(model.lives, 58, 25);
+
+    /* power-up HUD: label + drain bar */
+    int hud_y = 60;
+    const int BAR_W = 150, BAR_H = 6;
+
+    if (model.speed_boost) {
+        draw_string("SPEED", 10, hud_y);
+        int rem = (SPEED_BOOST_DURATION - model.speed_timer) * BAR_W / SPEED_BOOST_DURATION;
+        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xFFFF00);
+        hud_y += 25;
+    }
+    if (model.freeze_active) {
+        draw_string("FREEZE", 10, hud_y);
+        int rem = (FREEZE_DURATION - model.freeze_timer) * BAR_W / FREEZE_DURATION;
+        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0x00FFFF);
+        hud_y += 25;
+    }
+    if (model.wall_break) {
+        draw_string("BREAKER", 10, hud_y);
+        int rem = (WALL_BREAK_DURATION - model.wall_break_timer) * BAR_W / WALL_BREAK_DURATION;
+        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xFF8800);
+        hud_y += 25;
+    }
+    if (model.ghosts_scared) {
+        draw_string("SCARED", 10, hud_y);
+        int rem = (SCARED_DURATION - model.scared_timer) * BAR_W / SCARED_DURATION;
+        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0x2121FF);
+    }
 }
