@@ -20,6 +20,13 @@ typedef enum {
     MENU_OPTION_COUNT
 } MenuOption;
 
+typedef enum {
+    PAUSE_MENU_OPTION_RESUME = 0,
+    PAUSE_MENU_OPTION_RESTART,
+    PAUSE_MENU_OPTION_EXIT,
+    PAUSE_MENU_OPTION_COUNT
+} PauseMenuOption;
+
 #define MENU_OPT_X   250
 #define MENU_OPT_Y0  260
 #define MENU_OPT_W   300
@@ -78,6 +85,7 @@ typedef struct {
     bool ghosts_scared;
     uint32_t scared_timer;
     MenuOption menu_selected;
+    int pause_selected;
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
     bool use_arrows;
@@ -96,6 +104,7 @@ extern GameModel model;
 void model_init(void);
 void model_start_game(void);
 void model_reset_positions(void);
+void model_game_update(void);
 bool model_is_wall(int16_t px, int16_t py);
 bool model_is_wall_tile(int row, int col);
 bool model_collides_with_wall(int16_t nx, int16_t ny);

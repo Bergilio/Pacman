@@ -1,0 +1,66 @@
+#include "model.h"
+#include "sprites/map.h"
+#include <string.h>
+
+GameModel model;
+
+void model_init(void) {
+    model.state = STATE_MENU;
+    model.menu_selected = MENU_SINGLEPLAYER;
+    model.pause_selected = 0;
+    model.mouse_x = SCREEN_W / 2;
+    model.mouse_y = SCREEN_H / 2;
+    model.mouse_lb_prev = false;
+    model.use_arrows = false;
+    model.animation_tick = 0;
+    model.score = 0;
+    model.lives = 3;
+    model_reset_positions();
+    memcpy(model.map, initial_map, sizeof(initial_map));
+}
+
+void model_start_game(void) {
+    model.state = STATE_PLAYING;
+    model.animation_tick = 0;
+    model.ghost_release_timer = 0;
+    model.scatter_mode = true;
+    model.mode_timer = 0;
+    model.score = 0;
+    model.lives = 3;
+    model_reset_positions();
+    memcpy(model.map, initial_map, sizeof(initial_map));
+}
+
+void model_reset_positions(void) {
+    model.pacman.x = col_to_pixel(13) + 8;
+    model.pacman.y = row_to_pixel(25);
+    model.pacman.dir = DIR_NONE;
+    model.pacman.next_dir = DIR_NONE;
+    model.pacman.last_dir = DIR_RIGHT;
+
+    model.blinky.x = col_to_pixel(13) + 8;
+    model.blinky.y = row_to_pixel(13);
+    model.blinky.dir = DIR_LEFT;
+    model.blinky.last_dir = DIR_LEFT;
+
+    model.pinky.x = col_to_pixel(13) + 8;
+    model.pinky.y = row_to_pixel(16);
+    model.pinky.dir = DIR_UP;
+    model.pinky.last_dir = DIR_UP;
+
+    model.inky.x = col_to_pixel(11) + 8;
+    model.inky.y = row_to_pixel(16);
+    model.inky.dir = DIR_UP;
+    model.inky.last_dir = DIR_UP;
+
+    model.clyde.x = col_to_pixel(15) + 8;
+    model.clyde.y = row_to_pixel(16);
+    model.clyde.dir = DIR_UP;
+    model.clyde.last_dir = DIR_UP;
+
+    model.ghosts_scared = false;
+    model.scared_timer = 0;
+    model.ghost_release_timer = 0;
+    model.scatter_mode = true;
+    model.mode_timer = 0;
+}
