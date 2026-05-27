@@ -7,7 +7,7 @@
 
 /* sprites definidos em view.c */
 extern xpm_image_t img_right, img_left, img_up, img_down, img_closed;
-extern xpm_image_t img_map;
+extern xpm_image_t img_wall[16];
 extern xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
 extern xpm_image_t img_scared_blue, img_scared_white;
 extern xpm_image_t img_pellet_small, img_pellet_large;

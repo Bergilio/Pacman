@@ -4,12 +4,22 @@ void render_playing(void) {
     int r, c;
 
     vg_clear();
-    draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
 
-    for (r = 0; r < 36; r++)
-        for (c = 0; c < 28; c++)
-            if (model.map[r][c] == '*')
-                vg_draw_rectangle(col_to_pixel(c), row_to_pixel(r), TILE_SIZE, TILE_SIZE, 0x000000);
+    for (r = 0; r < 36; r++) {
+        for (c = 0; c < 28; c++) {
+            char cell = model.map[r][c];
+            if (cell == '#') {
+                int mask = 0;
+                if (r == 0  || model.map[r-1][c] != '#') mask |= 1;
+                if (r == 35 || model.map[r+1][c] != '#') mask |= 2;
+                if (c == 0  || model.map[r][c-1] != '#') mask |= 4;
+                if (c == 27 || model.map[r][c+1] != '#') mask |= 8;
+                draw_xpm(img_wall[mask], col_to_pixel(c), row_to_pixel(r));
+            } else if (cell == '=') {
+                vg_draw_rectangle(col_to_pixel(c), row_to_pixel(r) + TILE_SIZE/2 - 1, TILE_SIZE, 2, 0xFFB8FF);
+            }
+        }
+    }
 
     for (r = 0; r < 36; r++) {
         for (c = 0; c < 28; c++) {

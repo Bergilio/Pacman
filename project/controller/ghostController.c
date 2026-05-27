@@ -27,7 +27,7 @@ void ghost_update_all(void) {
     }
 
     if (model.ghosts_scared) {
-        if (model.animation_tick % 2 == 0) {
+        if (model.scared_timer % 2 == 0) {
             ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
             ghost_move_random(&model.pinky,  ghost_is_inside_house(&model.pinky));
             ghost_move_random(&model.inky,   ghost_is_inside_house(&model.inky));

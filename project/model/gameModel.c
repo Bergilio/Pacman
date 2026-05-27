@@ -43,7 +43,7 @@ void model_game_update(void) {
         model.score += 50;
         model.ghosts_scared = true;
         model.scared_timer  = 0;
-    } else if (cell == '#' && model.wall_break) {
+    } else if (cell == '#') {
         model_set_tile(pac_row, pac_col, '*');
     }
 

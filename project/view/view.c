@@ -1,14 +1,14 @@
 #include "view.h"
 #include "viewInternal.h"
 #include "sprites/pacman.h"
-#include "sprites/map.h"
+#include "sprites/wall_tiles.h"
 #include "sprites/ghosts.h"
 #include "sprites/items.h"
 #include "sprites/font.h"
 #include <stdio.h>
 
 xpm_image_t img_right, img_left, img_up, img_down, img_closed;
-xpm_image_t img_map;
+xpm_image_t img_wall[16];
 xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
 xpm_image_t img_scared_blue, img_scared_white;
 xpm_image_t img_pellet_small, img_pellet_large;
@@ -26,7 +26,8 @@ void view_init(void) {
     xpm_load((xpm_map_t) pacman_up_xpm,    XPM_8_8_8_8, &img_up);
     xpm_load((xpm_map_t) pacman_down_xpm,  XPM_8_8_8_8, &img_down);
     xpm_load((xpm_map_t) pacman_closed_xpm,XPM_8_8_8_8, &img_closed);
-    xpm_load((xpm_map_t) map_xpm,          XPM_8_8_8_8, &img_map);
+    for (int i = 0; i < 16; i++)
+        xpm_load((xpm_map_t) wall_tile_xpms[i], XPM_8_8_8_8, &img_wall[i]);
 
     xpm_load((xpm_map_t) ghost_red_right_xpm,  XPM_8_8_8_8, &img_blinky[0]);
     xpm_load((xpm_map_t) ghost_red_left_xpm,   XPM_8_8_8_8, &img_blinky[1]);
@@ -118,7 +119,7 @@ static int dir_to_index(Direction dir) {
 
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost) {
     if (model.ghosts_scared) {
-        if (model.scared_timer >= 180 && (model.animation_tick / 10) % 2 == 0)
+        if (model.scared_timer >= 180 && (model.scared_timer / 10) % 2 == 0)
             return &img_scared_white;
         return &img_scared_blue;
     }

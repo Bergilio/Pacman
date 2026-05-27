@@ -49,7 +49,7 @@ ghostModel.o: model/ghostModel.c model/model.h
 gameModel.o: model/gameModel.c model/model.h
 	${CC} ${CFLAGS} -c model/gameModel.c -o gameModel.o
 
-view.o: view/view.c view/view.h view/viewInternal.h
+view.o: view/view.c view/view.h view/viewInternal.h sprites/wall_tiles.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o
 
 gameView.o: view/gameView.c view/viewInternal.h

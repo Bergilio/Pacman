@@ -44,6 +44,8 @@ void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allo
 
     if (best_dir != DIR_NONE)
         ghost->dir = best_dir;
+    else if (entity_can_move(ghost, opposite[ghost->dir], allow_ghost_door))
+        ghost->dir = opposite[ghost->dir];
 
     entity_update_position(ghost);
 }
@@ -92,6 +94,8 @@ void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
 
     if (best_dir != DIR_NONE)
         ghost->dir = best_dir;
+    else if (entity_can_move(ghost, opposite[ghost->dir], allow_ghost_door))
+        ghost->dir = opposite[ghost->dir];
 
     entity_update_position(ghost);
 }
