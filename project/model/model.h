@@ -89,6 +89,20 @@ typedef struct {
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
     bool use_arrows;
+    bool cherry_active;
+    bool cherry_used;
+    bool speed_boost;
+    uint32_t speed_timer;
+    bool strawberry_active;
+    bool strawberry_used;
+    bool freeze_active;
+    uint32_t freeze_timer;
+    bool apple_active;
+    bool apple_used;
+    bool melon_active;
+    bool melon_used;
+    bool wall_break;
+    uint32_t wall_break_timer;
 } GameModel;
 
 #define SCREEN_W  800
@@ -98,6 +112,25 @@ typedef struct {
 #define MAP_X_OFFSET 176
 #define MAP_Y_OFFSET 12
 #define TILE_SIZE    16
+
+#define CHERRY_ROW             20
+#define CHERRY_COL             13
+#define CHERRY_SCORE_THRESHOLD 250
+#define SPEED_BOOST_DURATION   300
+
+#define STRAWBERRY_ROW             8
+#define STRAWBERRY_COL             6
+#define STRAWBERRY_SCORE_THRESHOLD 750
+#define FREEZE_DURATION        300
+
+#define APPLE_ROW              28
+#define APPLE_COL              6
+#define APPLE_SCORE_THRESHOLD  1250
+
+#define MELON_ROW              12
+#define MELON_COL              21
+#define MELON_SCORE_THRESHOLD  1750
+#define WALL_BREAK_DURATION    300
 
 extern GameModel model;
 

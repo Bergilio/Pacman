@@ -12,6 +12,10 @@ xpm_image_t img_map;
 xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
 xpm_image_t img_scared_blue, img_scared_white;
 xpm_image_t img_pellet_small, img_pellet_large;
+xpm_image_t img_cherry;
+xpm_image_t img_strawberry;
+xpm_image_t img_apple;
+xpm_image_t img_melon;
 xpm_image_t digit_imgs[10];
 xpm_image_t font_alpha[26];
 xpm_image_t font_hyphen;
@@ -47,8 +51,12 @@ void view_init(void) {
     xpm_load((xpm_map_t) ghost_scared_blue_xpm,  XPM_8_8_8_8, &img_scared_blue);
     xpm_load((xpm_map_t) ghost_scared_white_xpm, XPM_8_8_8_8, &img_scared_white);
 
-    xpm_load((xpm_map_t) pellet_small_xpm, XPM_8_8_8_8, &img_pellet_small);
-    xpm_load((xpm_map_t) pellet_large_xpm, XPM_8_8_8_8, &img_pellet_large);
+    xpm_load((xpm_map_t) pellet_small_xpm,  XPM_8_8_8_8, &img_pellet_small);
+    xpm_load((xpm_map_t) pellet_large_xpm,  XPM_8_8_8_8, &img_pellet_large);
+    xpm_load((xpm_map_t) fruit_cherry_xpm,  XPM_8_8_8_8, &img_cherry);
+    xpm_load((xpm_map_t) fruit_strawberry_xpm, XPM_8_8_8_8, &img_strawberry);
+    xpm_load((xpm_map_t) fruit_apple_xpm, XPM_8_8_8_8, &img_apple);
+    xpm_load((xpm_map_t) fruit_melon_xpm, XPM_8_8_8_8, &img_melon);
 
     for (int i = 0; i < 26; i++)
         xpm_load((xpm_map_t) font_alpha_xpms[i], XPM_8_8_8_8, &font_alpha[i]);

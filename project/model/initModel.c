@@ -27,8 +27,23 @@ void model_start_game(void) {
     model.mode_timer = 0;
     model.score = 0;
     model.lives = 3;
+    model.cherry_active = false;
+    model.cherry_used = false;
+    model.speed_boost = false;
+    model.speed_timer = 0;
+    model.strawberry_active = false;
+    model.strawberry_used = false;
+    model.freeze_active = false;
+    model.freeze_timer = 0;
+    model.apple_active = false;
+    model.apple_used = false;
+    model.melon_active = false;
+    model.melon_used = false;
+    model.wall_break = false;
+    model.wall_break_timer = 0;
     model_reset_positions();
     memcpy(model.map, initial_map, sizeof(initial_map));
+    
 }
 
 void model_reset_positions(void) {

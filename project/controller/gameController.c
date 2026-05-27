@@ -33,6 +33,9 @@ void controller_update_game(void) {
     if (model.state != STATE_PLAYING) return;
 
     pacman_update();
+    if (model.speed_boost){
+        pacman_update();
+    }
     ghost_update_all();
     model_game_update();
 }

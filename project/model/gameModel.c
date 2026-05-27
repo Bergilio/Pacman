@@ -43,6 +43,8 @@ void model_game_update(void) {
         model.score += 50;
         model.ghosts_scared = true;
         model.scared_timer  = 0;
+    } else if (cell == '#' && model.wall_break) {
+        model_set_tile(pac_row, pac_col, '*');
     }
 
     if (cell == '.' || cell == 'o') {
@@ -53,5 +55,76 @@ void model_game_update(void) {
                     pellets_remaining = true;
         if (!pellets_remaining)
             model.state = STATE_WIN;
+    }
+
+    if (!model.cherry_active && !model.cherry_used && model.score >= CHERRY_SCORE_THRESHOLD)
+        model.cherry_active = true;
+
+    if (model.cherry_active) {
+        if (pac_row == CHERRY_ROW && pac_col == CHERRY_COL) {
+            model.cherry_active = false;
+            model.cherry_used = true;
+            model.speed_boost = true;
+            model.speed_timer = 0;
+            model.score += 100;
+        }
+    }
+
+    if (model.speed_boost) {
+        model.speed_timer++;
+        if (model.speed_timer >= SPEED_BOOST_DURATION)
+            model.speed_boost = false;
+    }
+
+    if (!model.strawberry_active && !model.strawberry_used && model.score >= STRAWBERRY_SCORE_THRESHOLD) {
+        model.strawberry_active = true;
+    }
+
+    if (model.strawberry_active){
+        if(pac_row == STRAWBERRY_ROW && pac_col == STRAWBERRY_COL){
+            model.strawberry_active = false;
+            model.strawberry_used = true;
+            model.freeze_active = true;
+            model.freeze_timer = 0;
+            model.score += 150;
+        }
+    }
+
+    if (model.freeze_active){
+        model.freeze_timer++;
+        if(model.freeze_timer >= FREEZE_DURATION)
+            model.freeze_active = false; 
+    }
+
+    if (!model.apple_active && !model.apple_used && model.score >= APPLE_SCORE_THRESHOLD) {
+        model.apple_active = true;
+    }
+
+    if (model.apple_active) {
+        if (pac_row == APPLE_ROW && pac_col == APPLE_COL) {
+            model.apple_active = false;
+            model.apple_used = true;
+            model.lives++;
+            model.score += 200;
+        }
+    }
+
+    if (!model.melon_active && !model.melon_used && model.score >= MELON_SCORE_THRESHOLD)
+        model.melon_active = true;
+
+    if (model.melon_active) {
+        if (pac_row == MELON_ROW && pac_col == MELON_COL) {
+            model.melon_active = false;
+            model.melon_used = true;
+            model.wall_break = true;
+            model.wall_break_timer = 0;
+            model.score += 200;
+        }
+    }
+
+    if (model.wall_break) {
+        model.wall_break_timer++;
+        if (model.wall_break_timer >= WALL_BREAK_DURATION)
+            model.wall_break = false;
     }
 }

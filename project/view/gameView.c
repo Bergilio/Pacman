@@ -6,6 +6,11 @@ void render_playing(void) {
     vg_clear();
     draw_xpm(img_map, MAP_X_OFFSET, MAP_Y_OFFSET);
 
+    for (r = 0; r < 36; r++)
+        for (c = 0; c < 28; c++)
+            if (model.map[r][c] == '*')
+                vg_draw_rectangle(col_to_pixel(c), row_to_pixel(r), TILE_SIZE, TILE_SIZE, 0x000000);
+
     for (r = 0; r < 36; r++) {
         for (c = 0; c < 28; c++) {
             char cell = model.map[r][c];
@@ -17,6 +22,15 @@ void render_playing(void) {
             }
         }
     }
+
+    if (model.cherry_active)
+        draw_xpm(img_cherry, col_to_pixel(CHERRY_COL), row_to_pixel(CHERRY_ROW));
+    if (model.strawberry_active)
+        draw_xpm(img_strawberry, col_to_pixel(STRAWBERRY_COL), row_to_pixel(STRAWBERRY_ROW));
+    if (model.apple_active)
+        draw_xpm(img_apple, col_to_pixel(APPLE_COL), row_to_pixel(APPLE_ROW));
+    if (model.melon_active)
+        draw_xpm(img_melon, col_to_pixel(MELON_COL), row_to_pixel(MELON_ROW));
 
     draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
     draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);

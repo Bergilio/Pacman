@@ -3,6 +3,9 @@
 
 void ghost_update_all(void) {
     /* Scatter/Chase state-machine */
+    if (model.freeze_active)
+        return; 
+
     if (!model.ghosts_scared) {
         model.mode_timer++;
         if (model.scatter_mode && model.mode_timer >= 180) {
