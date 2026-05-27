@@ -1,5 +1,11 @@
 #include "model.h"
 
+bool ghost_is_inside_house(const Entity *ghost) {
+    int col = pixel_to_col(ghost->x + 8);
+    int row = pixel_to_row(ghost->y + 8);
+    return (row >= 14 && row <= 16 && col >= 10 && col <= 17);
+}
+
 void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door) {
     Direction opposite[5] = { DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT };
     Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };

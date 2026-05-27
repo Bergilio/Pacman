@@ -105,9 +105,6 @@ void model_init(void);
 void model_start_game(void);
 void model_reset_positions(void);
 void model_game_update(void);
-bool model_is_wall(int16_t px, int16_t py);
-bool model_is_wall_tile(int row, int col);
-bool model_collides_with_wall(int16_t nx, int16_t ny);
 bool model_pacman_ghost_collision(const Entity *ghost);
 
 bool entity_is_at_decision_point(const Entity *entity);

@@ -8,7 +8,7 @@ RM = rm -f
 
 DPADD += ${LIBLCF}
 LDADD += graphics.o kbc.o mouse.o timer.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
          pacmanController.o ghostController.o gameController.o \
@@ -17,7 +17,7 @@ LDADD += graphics.o kbc.o mouse.o timer.o \
 .include <minix.lcom.mk>
 
 ${PROG}: graphics.o kbc.o mouse.o timer.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
          pacmanController.o ghostController.o gameController.o
@@ -45,6 +45,9 @@ entityModel.o: model/entityModel.c model/model.h
 
 ghostModel.o: model/ghostModel.c model/model.h
 	${CC} ${CFLAGS} -c model/ghostModel.c -o ghostModel.o
+
+gameModel.o: model/gameModel.c model/model.h
+	${CC} ${CFLAGS} -c model/gameModel.c -o gameModel.o
 
 view.o: view/view.c view/view.h view/viewInternal.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o
