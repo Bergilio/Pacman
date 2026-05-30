@@ -118,6 +118,7 @@ typedef struct {
     uint32_t wall_break_timer;
     bool multiplayer;
     int  mp_setup_cursor;
+    bool invisibility_active;
 } GameModel;
 
 #define SCREEN_W  800

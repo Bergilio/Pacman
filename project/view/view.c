@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 xpm_image_t img_right, img_left, img_up, img_down, img_closed;
+xpm_image_t img_invis_right, img_invis_left, img_invis_up, img_invis_down, img_invis_closed;
 xpm_image_t img_wall[16];
 xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
 xpm_image_t img_scared_blue, img_scared_white;
@@ -26,6 +27,11 @@ void view_init(void) {
     xpm_load((xpm_map_t) pacman_up_xpm,    XPM_8_8_8_8, &img_up);
     xpm_load((xpm_map_t) pacman_down_xpm,  XPM_8_8_8_8, &img_down);
     xpm_load((xpm_map_t) pacman_closed_xpm,XPM_8_8_8_8, &img_closed);
+    xpm_load((xpm_map_t) pacman_invis_right_xpm, XPM_8_8_8_8, &img_invis_right);
+    xpm_load((xpm_map_t) pacman_invis_left_xpm,  XPM_8_8_8_8, &img_invis_left);
+    xpm_load((xpm_map_t) pacman_invis_up_xpm,    XPM_8_8_8_8, &img_invis_up);
+    xpm_load((xpm_map_t) pacman_invis_down_xpm,  XPM_8_8_8_8, &img_invis_down);
+    xpm_load((xpm_map_t) pacman_invis_closed_xpm,XPM_8_8_8_8, &img_invis_closed);
     for (int i = 0; i < 16; i++)
         xpm_load((xpm_map_t) wall_tile_xpms[i], XPM_8_8_8_8, &img_wall[i]);
 
@@ -68,14 +74,15 @@ void view_init(void) {
 }
 
 xpm_image_t *current_pac_img(void) {
+    bool inv = model.invisibility_active;
     Direction dir = (model.pacman.dir != DIR_NONE) ? model.pacman.dir : model.pacman.last_dir;
     if ((model.animation_tick / 8) % 2 == 0)
-        return &img_closed;
+        return inv ? &img_invis_closed : &img_closed;
     switch (dir) {
-        case DIR_LEFT:  return &img_left;
-        case DIR_UP:    return &img_up;
-        case DIR_DOWN:  return &img_down;
-        default:        return &img_right;
+        case DIR_LEFT:  return inv ? &img_invis_left  : &img_left;
+        case DIR_UP:    return inv ? &img_invis_up    : &img_up;
+        case DIR_DOWN:  return inv ? &img_invis_down  : &img_down;
+        default:        return inv ? &img_invis_right : &img_right;
     }
 }
 

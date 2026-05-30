@@ -16,6 +16,7 @@ void model_init(void) {
     model.mp_blinky_input = INPUT_ARROWS;
     model.multiplayer = false;
     model.mp_setup_cursor = 0;
+    model.invisibility_active = false;
     model.animation_tick = 0;
     model.score = 0;
     model.lives = 3;

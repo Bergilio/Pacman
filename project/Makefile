@@ -67,6 +67,9 @@ settingsView.o: view/settingsView.c view/viewInternal.h
 endView.o: view/endView.c view/viewInternal.h
 	${CC} ${CFLAGS} -c view/endView.c -o endView.o
 
+mpSetupView.o: view/mpSetupView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/mpSetupView.c -o mpSetupView.o
+
 controller.o: controller/controller.c controller/controller.h controller/controllerInternal.h
 	${CC} ${CFLAGS} -c controller/controller.c -o controller.o
 
@@ -93,6 +96,3 @@ gameController.o: controller/gameController.c controller/controller.h controller
 
 mpSetupController.o: controller/mpSetupController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/mpSetupController.c -o mpSetupController.o
-
-mpSetupView.o: view/mpSetupView.c view/viewInternal.h
-	${CC} ${CFLAGS} -c view/mpSetupView.c -o mpSetupView.o

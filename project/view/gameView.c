@@ -42,11 +42,11 @@ void render_playing(void) {
     if (model.melon_active)
         draw_xpm(img_melon, col_to_pixel(MELON_COL), row_to_pixel(MELON_ROW));
 
-    draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
     draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
     draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);
     draw_xpm(*get_ghost_sprite(img_inky,   &model.inky),   model.inky.x,   model.inky.y);
     draw_xpm(*get_ghost_sprite(img_clyde,  &model.clyde),  model.clyde.x,  model.clyde.y);
+    draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
 
     draw_string("SCORE", 10, 10);
     draw_number(model.score, 58, 10);
