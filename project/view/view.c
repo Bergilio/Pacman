@@ -171,6 +171,7 @@ void view_draw_game(void) {
         case STATE_WIN:      render_win();      break;
         case STATE_LOSE:     render_lose();     break;
         case STATE_MP_SETUP: render_mp_setup(); break;
+        case STATE_WAIT_REMATCH: render_wait_rematch(); break;
     }
     vg_flip();
 }

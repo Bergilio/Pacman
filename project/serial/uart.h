@@ -92,5 +92,6 @@
 #define SERIAL_MENU         'M'
 #define SERIAL_WIN          'W'
 #define SERIAL_LOSE         'L'
+#define SERIAL_REMATCH      'R'  /* end screen: "play again" request; both → restart */
 
 #endif

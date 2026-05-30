@@ -20,6 +20,8 @@ void model_init(void) {
     model.serial_is_pacman = true;
     model.serial_connected = false;
     model.serial_remote_is_pacman = false;
+    model.serial_remote_rematch = false;
+    model.end_selected = 0;
     model.invis_active = false;
     model.invis_used = false;
     model.invisibility_active = false;
@@ -61,6 +63,8 @@ void model_start_game(void) {
     model.invis_timer = 0;
     model.blinky_eaten = false;
     model.blinky_eat_cooldown = 0;
+    model.serial_remote_rematch = false;
+    model.end_selected = 0;
     model_reset_positions();
     memcpy(model.map, initial_map, sizeof(initial_map));
 

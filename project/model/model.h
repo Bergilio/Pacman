@@ -10,7 +10,8 @@ typedef enum {
     STATE_SETTINGS,
     STATE_WIN,
     STATE_LOSE,
-    STATE_MP_SETUP
+    STATE_MP_SETUP,
+    STATE_WAIT_REMATCH
 } GameState;
 
 typedef enum {
@@ -29,6 +30,12 @@ typedef enum {
     PAUSE_MENU_OPTION_COUNT
 } PauseMenuOption;
 
+typedef enum {
+    END_OPT_PLAY_AGAIN = 0,
+    END_OPT_MENU,
+    END_OPT_COUNT
+} EndOption;
+
 #define MENU_OPT_X   250
 #define MENU_OPT_Y0  260
 #define MENU_OPT_W   300
@@ -46,6 +53,18 @@ typedef enum {
 #define PAUSE_OPT_GAP  56
 #define PAUSE_OPT_X   ((SCREEN_W - PAUSE_OPT_W) / 2)
 #define PAUSE_OPT_Y0  (PAUSE_PANEL_Y + 90)
+
+/* geometria do painel de fim de jogo (win/lose/waiting) */
+#define END_PANEL_W  400
+#define END_PANEL_H  330
+#define END_PANEL_X  ((SCREEN_W - END_PANEL_W) / 2)
+#define END_PANEL_Y  ((SCREEN_H - END_PANEL_H) / 2)
+
+#define END_OPT_W   280
+#define END_OPT_H    48
+#define END_OPT_GAP  64
+#define END_OPT_X   ((SCREEN_W - END_OPT_W) / 2)
+#define END_OPT_Y0  (END_PANEL_Y + 175)
 
 /* input grid (settings + mp-setup) */
 #define INPUT_SCHEME_COUNT  2
@@ -98,6 +117,7 @@ typedef struct {
     uint32_t scared_timer;
     MenuOption menu_selected;
     int pause_selected;
+    int end_selected;
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
     InputScheme sp_input;
@@ -131,6 +151,7 @@ typedef struct {
     bool serial_is_pacman;
     bool serial_connected;
     bool serial_remote_is_pacman;
+    bool serial_remote_rematch;
 } GameModel;
 
 #define SCREEN_W  800

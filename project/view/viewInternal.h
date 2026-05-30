@@ -35,6 +35,7 @@ void render_pause(void);
 void render_settings(void);
 void render_win(void);
 void render_lose(void);
+void render_wait_rematch(void);
 void render_mp_setup(void);
 
 #endif

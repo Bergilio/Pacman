@@ -2,6 +2,7 @@
 #include "controllerInternal.h"
 #include "model/model.h"
 #include "mouse&keyboard/i8042.h"
+#include "serial/serial.h"
 #include "serial/uart.h"
 
 bool exit_game = false;
@@ -15,6 +16,7 @@ void controller_handle_kbd(uint8_t scancode) {
         case STATE_WIN:
         case STATE_LOSE:     endscreen_handle_kbd(scancode); break;
         case STATE_MP_SETUP: mp_setup_handle_kbd(scancode);  break;
+        case STATE_WAIT_REMATCH: wait_rematch_handle_kbd(scancode); break;
     }
 }
 
@@ -130,8 +132,24 @@ static void handle_command_byte(uint8_t byte) {
             model.invisibility_active = true; model.invis_timer = 0;
             model.scatter_mode = true;        model.mode_timer = 0;
             break;
-        case SERIAL_WIN:       model.state = STATE_WIN;  break;
-        case SERIAL_LOSE:      model.state = STATE_LOSE; break;
+        /* Serial is Pacman (host) vs Ghost (client): the host sends its own
+         * outcome, so the client — always the Ghost — shows the opposite. */
+        case SERIAL_WIN:       model.state = STATE_LOSE; break;
+        case SERIAL_LOSE:      model.state = STATE_WIN;  break;
+        case SERIAL_REMATCH:
+            /* Opponent wants to play again.  If we were already waiting, both
+             * sides agree — fire the start so we restart in lockstep. */
+            model.serial_remote_rematch = true;
+            if (model.state == STATE_WAIT_REMATCH) {
+                serial_send(SERIAL_START);
+                model_start_game();
+            }
+            break;
+        case SERIAL_START:
+            /* Peer kicked off the rematch (ignore if we already restarted). */
+            if (model.state != STATE_PLAYING)
+                model_start_game();
+            break;
         default:
             /* Start collecting a multi-byte packet (only while in-game). */
             if (model.state != STATE_PLAYING) {
@@ -194,6 +212,9 @@ void controller_handle_mouse(struct packet *pp) {
         case STATE_PAUSED:   pause_handle_mouse(pp);    break;
         case STATE_SETTINGS: settings_handle_mouse(pp);  break;
         case STATE_MP_SETUP: mp_setup_handle_mouse(pp);  break;
+        case STATE_WIN:
+        case STATE_LOSE:     endscreen_handle_mouse(pp); break;
+        case STATE_WAIT_REMATCH: wait_rematch_handle_mouse(pp); break;
         default: break;
     }
 

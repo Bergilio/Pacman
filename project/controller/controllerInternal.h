@@ -18,6 +18,10 @@ void pacman_update(void);
 void ghost_update_all(void);
 
 void endscreen_handle_kbd(uint8_t scancode);
+void endscreen_handle_mouse(struct packet *pp);
+
+void wait_rematch_handle_kbd(uint8_t scancode);
+void wait_rematch_handle_mouse(struct packet *pp);
 
 void mp_setup_handle_kbd(uint8_t scancode);
 void mp_setup_handle_mouse(struct packet *pp);
