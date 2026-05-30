@@ -19,7 +19,7 @@ void model_game_update(void) {
             if (model.ghosts_scared) {
                 if (blinky_hit) { 
                     model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200; 
-                    if (model.multiplayer){
+                    if (model.multiplayer || model.serial_multiplayer){
                         model.blinky.dir = DIR_NONE;
                         model.blinky.next_dir = DIR_NONE;
                         model.blinky.last_dir = DIR_RIGHT;

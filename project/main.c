@@ -5,6 +5,7 @@
 #include "mouse&keyboard/kbc.h"
 #include "mouse&keyboard/mouse.h"
 #include "timer/timer.h"
+#include "serial/serial.h"
 #include "model/model.h"
 #include "view/view.h"
 #include "controller/controller.h"
@@ -22,8 +23,8 @@ int (proj_main_loop)(int argc, char *argv[]) {
   int ipc_status, r;
   message msg;
   struct packet pp;
-  uint8_t kbd_bit, timer_bit, mouse_bit;
-  uint32_t kbd_irq, timer_irq, mouse_irq;
+  uint8_t kbd_bit, timer_bit, mouse_bit, serial_bit;
+  uint32_t kbd_irq, timer_irq, mouse_irq, serial_irq;
 
   if (vg_init(0x115) == NULL) return 1;
 
@@ -42,10 +43,15 @@ int (proj_main_loop)(int argc, char *argv[]) {
   if (mouse_subscribe_int(&mouse_bit) != 0) {
     timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
+  if (serial_subscribe_int(&serial_bit) != 0) {
+    mouse_unsubscribe_int(); timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
+  }
+  serial_init();
 
-  kbd_irq   = BIT(kbd_bit);
-  timer_irq = BIT(timer_bit);
-  mouse_irq = BIT(mouse_bit);
+  kbd_irq    = BIT(kbd_bit);
+  timer_irq  = BIT(timer_bit);
+  mouse_irq  = BIT(mouse_bit);
+  serial_irq = BIT(serial_bit);
   scancode  = 0;
   scancode_ready = false;
 
@@ -81,6 +87,11 @@ int (proj_main_loop)(int argc, char *argv[]) {
               controller_handle_mouse(&pp);
             }
           }
+          if (msg.m_notify.interrupts & serial_irq) {
+            serial_ih();
+            if (serial_has_data())
+              controller_handle_serial(serial_get_byte());
+          }
           break;
         default:
           break;
@@ -88,6 +99,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
     }
   }
 
+  serial_unsubscribe_int();
   mouse_unsubscribe_int();
   mouse_disable_data_report();
   timer_unsubscribe_int();

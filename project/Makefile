@@ -2,12 +2,12 @@ PROG = proj
 
 SRCS = main.c utils.c
 
-CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard" -Imodel -Iview -Icontroller
+CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard" -Imodel -Iview -Icontroller -Iserial
 
 RM = rm -f
 
 DPADD += ${LIBLCF}
-LDADD += graphics.o kbc.o mouse.o timer.o \
+LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
@@ -16,7 +16,7 @@ LDADD += graphics.o kbc.o mouse.o timer.o \
 
 .include <minix.lcom.mk>
 
-${PROG}: graphics.o kbc.o mouse.o timer.o \
+${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
@@ -33,6 +33,9 @@ mouse.o: mouse&keyboard/mouse.c mouse&keyboard/mouse.h mouse&keyboard/i8042.h
 
 timer.o: timer/timer.c timer/timer.h timer/i8254.h
 	${CC} ${CFLAGS} -c timer/timer.c -o timer.o
+
+serial.o: serial/serial.c serial/serial.h serial/uart.h
+	${CC} ${CFLAGS} -c serial/serial.c -o serial.o
 
 initModel.o: model/initModel.c model/model.h
 	${CC} ${CFLAGS} -c model/initModel.c -o initModel.o

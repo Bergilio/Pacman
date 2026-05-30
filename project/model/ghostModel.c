@@ -64,7 +64,7 @@ void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
     int fake_target_row = pixel_to_row(model.pacman.y + 8);
     int fake_target_col = pixel_to_col(model.pacman.x + 8);
 
-    int noise = (ghost->x * 7 + ghost->y * 13 + model.animation_tick) % 5;
+    int noise = (ghost->x * 7 + ghost->y * 13 + model.scared_timer) % 5;
     fake_target_row += noise;
     fake_target_col += noise;
 

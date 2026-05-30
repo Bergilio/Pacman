@@ -2,17 +2,26 @@
 #include "controller.h"
 #include "model/model.h"
 #include "mouse&keyboard/i8042.h"
+#include "serial/serial.h"
+#include "serial/uart.h"
 
 static void activate_pause_option(void) {
     switch (model.pause_selected) {
         case PAUSE_MENU_OPTION_RESUME:
+            if (model.serial_multiplayer) serial_send(SERIAL_RESUME);
             model.state = STATE_PLAYING;
             break;
         case PAUSE_MENU_OPTION_RESTART:
+            if (model.serial_multiplayer) serial_send(SERIAL_RESTART);
             model.pause_selected = 0;
             model_start_game();
             break;
         case PAUSE_MENU_OPTION_EXIT:
+            if (model.serial_multiplayer) {
+                serial_send(SERIAL_MENU);
+                model.serial_multiplayer = false;
+                model.serial_connected   = false;
+            }
             model.pause_selected = 0;
             model.state = STATE_MENU;
             model.menu_selected = MENU_SINGLEPLAYER;
@@ -27,6 +36,7 @@ static void activate_pause_option(void) {
 void pause_handle_kbd(uint8_t scancode) {
     switch (scancode) {
         case ESC_MAKE:
+            if (model.serial_multiplayer) serial_send(SERIAL_RESUME);
             model.state = STATE_PLAYING;
             break;
         case W_MAKE:

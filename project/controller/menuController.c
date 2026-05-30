@@ -11,6 +11,15 @@ static void activate_menu_option(void) {
             break;
         case MENU_MULTIPLAYER:
             model.multiplayer = true;
+            model.serial_multiplayer = false;
+            model.mp_setup_cursor = 0;
+            model.state = STATE_MP_SETUP;
+            break;
+        case MENU_SERIAL:
+            model.serial_multiplayer = true;
+            model.multiplayer = false;
+            model.serial_is_pacman = true;
+            model.serial_connected = false;
             model.mp_setup_cursor = 0;
             model.state = STATE_MP_SETUP;
             break;

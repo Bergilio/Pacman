@@ -16,6 +16,10 @@ void model_init(void) {
     model.mp_blinky_input = INPUT_ARROWS;
     model.multiplayer = false;
     model.mp_setup_cursor = 0;
+    model.serial_multiplayer = false;
+    model.serial_is_pacman = true;
+    model.serial_connected = false;
+    model.serial_remote_is_pacman = false;
     model.invis_active = false;
     model.invis_used = false;
     model.invisibility_active = false;
@@ -69,7 +73,7 @@ void model_reset_positions(void) {
 
     model.blinky.x = col_to_pixel(13) + 8;
     model.blinky.y = row_to_pixel(13);
-    if(model.multiplayer){    
+    if(model.multiplayer || model.serial_multiplayer){
         model.blinky.dir = DIR_NONE;
         model.blinky.next_dir = DIR_NONE;
         model.blinky.last_dir = DIR_RIGHT;

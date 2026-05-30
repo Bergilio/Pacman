@@ -71,7 +71,7 @@ void ghost_update_all(void) {
 
     if (model.ghosts_scared) {
         if (model.scared_timer % 2 == 0) {
-            if (model.multiplayer) {
+            if (model.multiplayer || model.serial_multiplayer) {
                 blinky_update();
             } else {
                 ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
@@ -84,7 +84,7 @@ void ghost_update_all(void) {
     }
 
     /* --- BLINKY (vermelho) --- */
-    if (model.multiplayer){
+    if (model.multiplayer || model.serial_multiplayer){
         blinky_update();
     }
     else if (ghost_is_inside_house(&model.blinky)) {

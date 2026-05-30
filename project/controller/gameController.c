@@ -2,6 +2,8 @@
 #include "controllerInternal.h"
 #include "model/model.h"
 #include "mouse&keyboard/i8042.h"
+#include "serial/serial.h"
+#include "serial/uart.h"
 
 static void apply_input(InputScheme scheme, uint8_t scancode, Entity *entity) {
     if (scheme == INPUT_WASD) {
@@ -27,10 +29,14 @@ void game_handle_kbd(uint8_t scancode) {
     if (model.multiplayer) {
         apply_input(model.mp_pacman_input, scancode, &model.pacman);
         apply_input(model.mp_blinky_input, scancode, &model.blinky);
+    } else if (model.serial_multiplayer) {
+        Entity *local = model.serial_is_pacman ? &model.pacman : &model.blinky;
+        apply_input(model.sp_input, scancode, local);
     } else {
         apply_input(model.sp_input, scancode, &model.pacman);
     }
     if (scancode == ESC_MAKE) {
+        if (model.serial_multiplayer) serial_send(SERIAL_PAUSE);
         model.state = STATE_PAUSED;
         model.pause_selected = 0;
         model.mouse_x = PAUSE_OPT_X + PAUSE_OPT_W / 2;
@@ -39,12 +45,29 @@ void game_handle_kbd(uint8_t scancode) {
 }
 
 void controller_update_game(void) {
+    /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
+    if (model.state == STATE_MP_SETUP && model.serial_multiplayer) {
+        static uint32_t hb = 0;
+        if (++hb >= 60) {
+            hb = 0;
+            serial_send(model.serial_is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
+        }
+    }
+
     if (model.state != STATE_PLAYING) return;
 
     pacman_update();
-    if (model.speed_boost){
+    if (model.speed_boost)
         pacman_update();
-    }
+
     ghost_update_all();
     model_game_update();
+
+    if (model.serial_multiplayer) {
+        Entity *local = model.serial_is_pacman ? &model.pacman : &model.blinky;
+        serial_send((uint8_t) local->next_dir);
+
+        if (model.state == STATE_WIN)  serial_send(SERIAL_WIN);
+        if (model.state == STATE_LOSE) serial_send(SERIAL_LOSE);
+    }
 }

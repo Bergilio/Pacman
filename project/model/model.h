@@ -16,6 +16,7 @@ typedef enum {
 typedef enum {
     MENU_SINGLEPLAYER = 0,
     MENU_MULTIPLAYER,
+    MENU_SERIAL,
     MENU_SETTINGS,
     MENU_EXIT,
     MENU_OPTION_COUNT
@@ -124,6 +125,10 @@ typedef struct {
     uint32_t invis_timer;
     bool multiplayer;
     int  mp_setup_cursor;
+    bool serial_multiplayer;
+    bool serial_is_pacman;
+    bool serial_connected;
+    bool serial_remote_is_pacman;
 } GameModel;
 
 #define SCREEN_W  800

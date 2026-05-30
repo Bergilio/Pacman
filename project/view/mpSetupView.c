@@ -1,20 +1,65 @@
 #include "viewInternal.h"
 
+static void render_serial_setup(void) {
+    draw_string_scaled("SERIAL", (SCREEN_W - 6 * 27) / 2, 60, 3);
+    vg_draw_rectangle((SCREEN_W - 180) / 2, 60 + 24 + 6, 180, 3, 0x00AAAA);
+
+    /* botões de role */
+    int btn_w = 160, btn_h = GRID_BTN_H, btn_gap = 40;
+    int left_x  = (SCREEN_W - 2 * btn_w - btn_gap) / 2;
+    int right_x = left_x + btn_w + btn_gap;
+    int btn_y   = GRID_START_Y;
+
+    /* PACMAN */
+    uint32_t pac_color = model.serial_is_pacman ? 0x00AA00 : 0x005500;
+    if (model.serial_is_pacman)
+        vg_draw_rectangle(left_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
+    vg_draw_rectangle(left_x, btn_y, btn_w, btn_h, pac_color);
+    draw_string("PACMAN", left_x + (btn_w - 6 * 9) / 2, btn_y + (btn_h - 8) / 2);
+
+    /* GHOST */
+    uint32_t ghost_color = !model.serial_is_pacman ? 0x00AA00 : 0x005500;
+    if (!model.serial_is_pacman)
+        vg_draw_rectangle(right_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
+    vg_draw_rectangle(right_x, btn_y, btn_w, btn_h, ghost_color);
+    draw_string("GHOST", right_x + (btn_w - 5 * 9) / 2, btn_y + (btn_h - 8) / 2);
+
+    /* estado da ligação */
+    if (model.serial_connected) {
+        bool conflict = (model.serial_is_pacman == model.serial_remote_is_pacman);
+        if (conflict) {
+            draw_string_scaled("CONFLICT", (SCREEN_W - 8 * 18) / 2, 340, 2);
+        } else {
+            draw_string_scaled("CONNECTED", (SCREEN_W - 9 * 18) / 2, 340, 2);
+            draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
+        }
+    } else {
+        if ((model.animation_tick / 30) % 2 == 0)
+            draw_string_scaled("WAITING", (SCREEN_W - 7 * 18) / 2, 340, 2);
+    }
+
+    draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);
+}
+
 void render_mp_setup(void) {
     vg_clear();
     vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
 
-    draw_string_scaled("MULTIPLAYER", (SCREEN_W - 11 * 27) / 2, 60, 3);
-    vg_draw_rectangle((SCREEN_W - 300) / 2, 60 + 24 + 6, 300, 3, 0xFFCC00);
+    if (model.serial_multiplayer) {
+        render_serial_setup();
+    } else {
+        draw_string_scaled("MULTIPLAYER", (SCREEN_W - 11 * 27) / 2, 60, 3);
+        vg_draw_rectangle((SCREEN_W - 300) / 2, 60 + 24 + 6, 300, 3, 0xFFCC00);
 
-    draw_string("CONTROLS", (SCREEN_W - 8 * 9) / 2, 165);
-    draw_input_row("PACMAN", 6, model.mp_pacman_input, model.mp_blinky_input,
-                   GRID_START_Y, model.mp_setup_cursor == 0);
-    draw_input_row("GHOST",  5, model.mp_blinky_input, model.mp_pacman_input,
-                   GRID_START_Y + GRID_ROW_STEP, model.mp_setup_cursor == 1);
+        draw_string("CONTROLS", (SCREEN_W - 8 * 9) / 2, 165);
+        draw_input_row("PACMAN", 6, model.mp_pacman_input, model.mp_blinky_input,
+                       GRID_START_Y, model.mp_setup_cursor == 0);
+        draw_input_row("GHOST",  5, model.mp_blinky_input, model.mp_pacman_input,
+                       GRID_START_Y + GRID_ROW_STEP, model.mp_setup_cursor == 1);
 
-    draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
-    draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);
+        draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
+        draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);
+    }
 
     vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
     vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
