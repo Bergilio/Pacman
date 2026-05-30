@@ -25,6 +25,7 @@ void draw_string(const char *s, uint16_t x, uint16_t y);
 void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale);
 xpm_image_t *current_pac_img(void);
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost);
+void draw_input_row(const char *label, int label_len, InputScheme selected, InputScheme other, uint16_t y, bool focused);
 
 /* funções de render por estado */
 void render_playing(void);
@@ -33,5 +34,6 @@ void render_pause(void);
 void render_settings(void);
 void render_win(void);
 void render_lose(void);
+void render_mp_setup(void);
 
 #endif

@@ -13,6 +13,7 @@ void controller_handle_kbd(uint8_t scancode) {
         case STATE_SETTINGS: settings_handle_kbd(scancode);  break;
         case STATE_WIN:
         case STATE_LOSE:     endscreen_handle_kbd(scancode); break;
+        case STATE_MP_SETUP: mp_setup_handle_kbd(scancode);  break;
     }
 }
 
@@ -28,7 +29,8 @@ void controller_handle_mouse(struct packet *pp) {
     switch (model.state) {
         case STATE_MENU:     menu_handle_mouse(pp);     break;
         case STATE_PAUSED:   pause_handle_mouse(pp);    break;
-        case STATE_SETTINGS: settings_handle_mouse(pp); break;
+        case STATE_SETTINGS: settings_handle_mouse(pp);  break;
+        case STATE_MP_SETUP: mp_setup_handle_mouse(pp);  break;
         default: break;
     }
 

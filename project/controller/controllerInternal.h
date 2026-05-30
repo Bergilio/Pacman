@@ -19,4 +19,7 @@ void ghost_update_all(void);
 
 void endscreen_handle_kbd(uint8_t scancode);
 
+void mp_setup_handle_kbd(uint8_t scancode);
+void mp_setup_handle_mouse(struct packet *pp);
+
 #endif

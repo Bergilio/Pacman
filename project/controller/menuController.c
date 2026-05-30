@@ -9,9 +9,11 @@ static void activate_menu_option(void) {
             model.multiplayer = false;
             model_start_game();            
             break;
-        case MENU_MULTIPLAYER:  
-            model.multiplayer = true; 
-            model_start_game(); break;
+        case MENU_MULTIPLAYER:
+            model.multiplayer = true;
+            model.mp_setup_cursor = 0;
+            model.state = STATE_MP_SETUP;
+            break;
         case MENU_SETTINGS:     
             model.state = STATE_SETTINGS; 
             break;

@@ -9,7 +9,8 @@ typedef enum {
     STATE_PAUSED,
     STATE_SETTINGS,
     STATE_WIN,
-    STATE_LOSE
+    STATE_LOSE,
+    STATE_MP_SETUP
 } GameState;
 
 typedef enum {
@@ -45,13 +46,18 @@ typedef enum {
 #define PAUSE_OPT_X   ((SCREEN_W - PAUSE_OPT_W) / 2)
 #define PAUSE_OPT_Y0  (PAUSE_PANEL_Y + 90)
 
-/* settings */
-#define SETTINGS_BTN_W   120
-#define SETTINGS_BTN_H    44
-#define SETTINGS_BTN_GAP  20
-#define SETTINGS_BTN_Y   240
-#define SETTINGS_WASD_X  ((SCREEN_W - SETTINGS_BTN_W * 2 - SETTINGS_BTN_GAP) / 2)
-#define SETTINGS_ARR_X   (SETTINGS_WASD_X + SETTINGS_BTN_W + SETTINGS_BTN_GAP)
+/* input grid (settings + mp-setup) */
+#define INPUT_SCHEME_COUNT  2
+#define GRID_BTN_W        130
+#define GRID_BTN_H         48
+#define GRID_BTN_GAP       24
+#define GRID_LABEL_W      110
+#define GRID_LABEL_GAP     30
+#define GRID_START_Y      210
+#define GRID_ROW_STEP      90
+#define GRID_TOTAL_W      (GRID_LABEL_W + GRID_LABEL_GAP + INPUT_SCHEME_COUNT * (GRID_BTN_W + GRID_BTN_GAP) - GRID_BTN_GAP)
+#define GRID_LEFT         ((SCREEN_W - GRID_TOTAL_W) / 2)
+#define GRID_BTNS_X       (GRID_LEFT + GRID_LABEL_W + GRID_LABEL_GAP)
 
 typedef enum {
     DIR_NONE,
@@ -60,6 +66,11 @@ typedef enum {
     DIR_LEFT,
     DIR_RIGHT
 } Direction;
+
+typedef enum {
+    INPUT_WASD = 0,
+    INPUT_ARROWS
+} InputScheme;
 
 typedef struct {
     int16_t x, y;
@@ -88,7 +99,9 @@ typedef struct {
     int pause_selected;
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
-    bool use_arrows;
+    InputScheme sp_input;
+    InputScheme mp_pacman_input;
+    InputScheme mp_blinky_input;
     bool cherry_active;
     bool cherry_used;
     bool speed_boost;
@@ -104,6 +117,7 @@ typedef struct {
     bool wall_break;
     uint32_t wall_break_timer;
     bool multiplayer;
+    int  mp_setup_cursor;
 } GameModel;
 
 #define SCREEN_W  800

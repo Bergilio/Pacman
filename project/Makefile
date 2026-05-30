@@ -9,18 +9,18 @@ RM = rm -f
 DPADD += ${LIBLCF}
 LDADD += graphics.o kbc.o mouse.o timer.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o \
+         pacmanController.o ghostController.o gameController.o mpSetupController.o \
          -llcf
 
 .include <minix.lcom.mk>
 
 ${PROG}: graphics.o kbc.o mouse.o timer.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o
+         pacmanController.o ghostController.o gameController.o mpSetupController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -90,3 +90,9 @@ ghostController.o: controller/ghostController.c controller/controllerInternal.h 
 
 gameController.o: controller/gameController.c controller/controller.h controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/gameController.c -o gameController.o
+
+mpSetupController.o: controller/mpSetupController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/mpSetupController.c -o mpSetupController.o
+
+mpSetupView.o: view/mpSetupView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/mpSetupView.c -o mpSetupView.o

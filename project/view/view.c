@@ -107,6 +107,33 @@ void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale) {
     }
 }
 
+void draw_input_row(const char *label, int label_len, InputScheme selected,
+                    InputScheme other, uint16_t y, bool focused) {
+    static const char *names[] = { "WASD", "ARROWS" };
+    static const int   nlens[] = { 4, 6 };
+
+    if (focused)
+        vg_draw_rectangle(GRID_LEFT - 14, y - 2, 6, GRID_BTN_H + 4, 0xFFCC00);
+
+    draw_string(label,
+                GRID_LEFT + (GRID_LABEL_W - label_len * 9) / 2,
+                y + (GRID_BTN_H - 8) / 2);
+
+    for (int s = 0; s < INPUT_SCHEME_COUNT; s++) {
+        uint16_t bx = (uint16_t)(GRID_BTNS_X + s * (GRID_BTN_W + GRID_BTN_GAP));
+        bool is_sel = ((int)selected == s);
+        bool is_dis = ((int)other < INPUT_SCHEME_COUNT) && ((int)other == s);
+
+        uint32_t color = is_sel ? 0x00AA00 : (is_dis ? 0x1A1A1A : 0x005500);
+        if (is_sel)
+            vg_draw_rectangle(bx - 3, y - 3, GRID_BTN_W + 6, GRID_BTN_H + 6, 0xFFFFFF);
+        vg_draw_rectangle(bx, y, GRID_BTN_W, GRID_BTN_H, color);
+        draw_string(names[s],
+                    bx + (GRID_BTN_W - nlens[s] * 9) / 2,
+                    y + (GRID_BTN_H - 8) / 2);
+    }
+}
+
 static int dir_to_index(Direction dir) {
     switch (dir) {
         case DIR_RIGHT: return 0;
@@ -134,6 +161,7 @@ void view_draw_game(void) {
         case STATE_SETTINGS: render_settings(); break;
         case STATE_WIN:      render_win();      break;
         case STATE_LOSE:     render_lose();     break;
+        case STATE_MP_SETUP: render_mp_setup(); break;
     }
     vg_flip();
 }

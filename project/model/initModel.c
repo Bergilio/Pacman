@@ -11,7 +11,11 @@ void model_init(void) {
     model.mouse_x = SCREEN_W / 2;
     model.mouse_y = SCREEN_H / 2;
     model.mouse_lb_prev = false;
-    model.use_arrows = false;
+    model.sp_input = INPUT_WASD;
+    model.mp_pacman_input = INPUT_WASD;
+    model.mp_blinky_input = INPUT_ARROWS;
+    model.multiplayer = false;
+    model.mp_setup_cursor = 0;
     model.animation_tick = 0;
     model.score = 0;
     model.lives = 3;
