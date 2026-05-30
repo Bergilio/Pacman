@@ -44,6 +44,90 @@ void game_handle_kbd(uint8_t scancode) {
     }
 }
 
+/*
+ * Host-authority serial sync (Pacman machine only, called once per frame).
+ *
+ * Sends three categories of data:
+ *   1. State packet  — score, lives, and all active-effect flags every frame.
+ *   2. Ghost packets — pixel-exact positions of the 3 AI ghosts every frame.
+ *   3. Event signals — one-shot bytes when a life is lost or a fruit is eaten.
+ *
+ * The Ghost machine never runs collision detection or fruit-eating logic; it
+ * relies entirely on these updates to keep its model in sync.
+ *
+ * Snapshot of fruit_used flags must be taken BEFORE model_game_update() so
+ * we can detect which fruit was eaten this frame.
+ */
+typedef struct {
+    int  lives;
+    bool cherry_used, strawberry_used, apple_used, melon_used, invis_used;
+    int  pac_row, pac_col;
+    char map_tile;
+} PreUpdateSnapshot;
+
+static PreUpdateSnapshot snapshot_before(void) {
+    PreUpdateSnapshot s;
+    s.lives           = model.lives;
+    s.cherry_used     = model.cherry_used;
+    s.strawberry_used = model.strawberry_used;
+    s.apple_used      = model.apple_used;
+    s.melon_used      = model.melon_used;
+    s.invis_used      = model.invis_used;
+    s.pac_col         = pixel_to_col(model.pacman.x + 8);
+    s.pac_row         = pixel_to_row(model.pacman.y + 8);
+    s.map_tile        = model_get_tile(s.pac_row, s.pac_col);
+    return s;
+}
+
+static void serial_send_host_frame(PreUpdateSnapshot before) {
+    /* 1. State packet */
+    uint8_t flags = (model.ghosts_scared       ? 0x01 : 0)
+                  | (model.scatter_mode        ? 0x02 : 0)
+                  | (model.speed_boost         ? 0x04 : 0)
+                  | (model.freeze_active       ? 0x08 : 0)
+                  | (model.wall_break          ? 0x10 : 0)
+                  | (model.invisibility_active ? 0x20 : 0);
+    serial_send(SERIAL_STATE);
+    serial_send((uint8_t)((model.score >> 8) & 0xFF));
+    serial_send((uint8_t)( model.score       & 0xFF));
+    serial_send((uint8_t)  model.lives);
+    serial_send(flags);
+
+    /* 2. Pacman + AI ghost positions (x_hi x_lo y_hi y_lo per entity) */
+    const Entity  *ai[4]  = { &model.pacman, &model.pinky, &model.inky, &model.clyde };
+    const uint8_t  hdr[4] = { SERIAL_PACMAN_POS, SERIAL_GHOST_PINKY, SERIAL_GHOST_INKY, SERIAL_GHOST_CLYDE };
+    for (int i = 0; i < 4; i++) {
+        uint16_t x = (uint16_t) ai[i]->x;
+        uint16_t y = (uint16_t) ai[i]->y;
+        serial_send((uint8_t)(hdr[i] | ai[i]->dir));
+        serial_send((uint8_t)(x >> 8));
+        serial_send((uint8_t)(x & 0xFF));
+        serial_send((uint8_t)(y >> 8));
+        serial_send((uint8_t)(y & 0xFF));
+    }
+
+    /* 3. Map delta — tile changed by Pacman this frame */
+    char tile_after = model_get_tile(before.pac_row, before.pac_col);
+    if (tile_after != before.map_tile) {
+        serial_send(SERIAL_MAP_DELTA);
+        serial_send((uint8_t) before.pac_row);
+        serial_send((uint8_t) before.pac_col);
+        serial_send((uint8_t) tile_after);
+        serial_send(0x00);  /* padding to fill 4-byte payload */
+    }
+
+    /* 4. Event signals */
+    if (model.lives < before.lives && model.lives > 0)    serial_send(SERIAL_LIFE_LOST);
+    if (model.blinky_eaten) { serial_send(SERIAL_BLINKY_EATEN); model.blinky_eaten = false; }
+    if (!before.cherry_used     && model.cherry_used)      serial_send(SERIAL_FRUIT_CHERRY);
+    if (!before.strawberry_used && model.strawberry_used)  serial_send(SERIAL_FRUIT_STRAWBERRY);
+    if (!before.apple_used      && model.apple_used)       serial_send(SERIAL_FRUIT_APPLE);
+    if (!before.melon_used      && model.melon_used)       serial_send(SERIAL_FRUIT_MELON);
+    if (!before.invis_used      && model.invis_used)       serial_send(SERIAL_FRUIT_INVIS);
+    if (model.state == STATE_WIN)                          serial_send(SERIAL_WIN);
+    if (model.state == STATE_LOSE)                         serial_send(SERIAL_LOSE);
+}
+
 void controller_update_game(void) {
     /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
     if (model.state == STATE_MP_SETUP && model.serial_multiplayer) {
@@ -61,13 +145,21 @@ void controller_update_game(void) {
         pacman_update();
 
     ghost_update_all();
+
+    PreUpdateSnapshot before = snapshot_before();
     model_game_update();
 
     if (model.serial_multiplayer) {
-        Entity *local = model.serial_is_pacman ? &model.pacman : &model.blinky;
-        serial_send((uint8_t) local->next_dir);
-
-        if (model.state == STATE_WIN)  serial_send(SERIAL_WIN);
-        if (model.state == STATE_LOSE) serial_send(SERIAL_LOSE);
+        if (model.serial_is_pacman) {
+            serial_send_host_frame(before);
+        } else {
+            uint16_t bx = (uint16_t) model.blinky.x;
+            uint16_t by = (uint16_t) model.blinky.y;
+            serial_send((uint8_t)(SERIAL_BLINKY_POS | model.blinky.dir));
+            serial_send((uint8_t)(bx >> 8));
+            serial_send((uint8_t)(bx & 0xFF));
+            serial_send((uint8_t)(by >> 8));
+            serial_send((uint8_t)(by & 0xFF));
+        }
     }
 }

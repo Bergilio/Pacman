@@ -89,7 +89,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
           }
           if (msg.m_notify.interrupts & serial_irq) {
             serial_ih();
-            if (serial_has_data())
+            while (serial_has_data())
               controller_handle_serial(serial_get_byte());
           }
           break;

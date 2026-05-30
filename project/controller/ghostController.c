@@ -76,9 +76,11 @@ void ghost_update_all(void) {
             } else {
                 ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
             }
-            ghost_move_random(&model.pinky,  ghost_is_inside_house(&model.pinky));
-            ghost_move_random(&model.inky,   ghost_is_inside_house(&model.inky));
-            ghost_move_random(&model.clyde,  ghost_is_inside_house(&model.clyde));
+            if (!(model.serial_multiplayer && !model.serial_is_pacman)) {
+                ghost_move_random(&model.pinky,  ghost_is_inside_house(&model.pinky));
+                ghost_move_random(&model.inky,   ghost_is_inside_house(&model.inky));
+                ghost_move_random(&model.clyde,  ghost_is_inside_house(&model.clyde));
+            }
         }
         return;
     }
@@ -98,6 +100,11 @@ void ghost_update_all(void) {
             pixel_to_row(model.pacman.y + 8),
             pixel_to_col(model.pacman.x + 8), false);
     }
+
+    /* Ghost machine (serial client) has no AI authority over Pinky/Inky/Clyde.
+     * Their positions and directions are set directly from serial data received
+     * from the Pacman machine (host).  Nothing to compute here. */
+    if (model.serial_multiplayer && !model.serial_is_pacman) return;
 
     /* --- PINKY (rosa) --- */
     if (model.ghost_release_timer >= 180) {

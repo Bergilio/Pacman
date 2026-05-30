@@ -2,8 +2,11 @@
 #include "uart.h"
 
 static int     serial_hook_id = COM1_IRQ;
-static uint8_t rx_byte        = 0;
-static bool    data_ready     = false;
+
+#define RX_BUF_SIZE 64
+static uint8_t rx_buf[RX_BUF_SIZE];
+static uint8_t rx_head = 0;
+static uint8_t rx_tail = 0;
 
 int serial_subscribe_int(uint8_t *bit_no) {
     *bit_no = (uint8_t) serial_hook_id;
@@ -47,8 +50,11 @@ void serial_ih(void) {
             sys_inb(COM1_BASE + UART_LSR, &lsr);
             while (lsr & UART_LSR_RX_RDY) {
                 sys_inb(COM1_BASE + UART_RBR, &data);
-                rx_byte    = (uint8_t) data;
-                data_ready = true;
+                uint8_t next = (rx_tail + 1) % RX_BUF_SIZE;
+                if (next != rx_head) {   /* drop byte if buffer full */
+                    rx_buf[rx_tail] = (uint8_t) data;
+                    rx_tail = next;
+                }
                 sys_inb(COM1_BASE + UART_LSR, &lsr);
             }
             break;
@@ -58,10 +64,11 @@ void serial_ih(void) {
 }
 
 bool serial_has_data(void) {
-    return data_ready;
+    return rx_head != rx_tail;
 }
 
 uint8_t serial_get_byte(void) {
-    data_ready = false;
-    return rx_byte;
+    uint8_t b = rx_buf[rx_head];
+    rx_head = (rx_head + 1) % RX_BUF_SIZE;
+    return b;
 }

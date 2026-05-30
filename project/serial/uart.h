@@ -17,38 +17,80 @@
 #define UART_LSR    5   /* Line Status                     */
 
 /* LCR bits */
-#define UART_LCR_8BIT   0x03  /* 8 data bits, no parity, 1 stop bit */
-#define UART_LCR_DLAB   0x80  /* enable access to baud rate divisors */
+#define UART_LCR_8BIT   0x03
+#define UART_LCR_DLAB   0x80
 
 /* IER bits */
-#define UART_IER_RX     0x01  /* enable received-data interrupt */
+#define UART_IER_RX     0x01
 
 /* IIR bits */
-#define UART_IIR_NOINT  0x01  /* bit 0 = 1 means NO interrupt pending */
-#define UART_IIR_ID     0x0E  /* bits 3:1 = interrupt cause */
-#define UART_IIR_RX     0x04  /* received data available */
-#define UART_IIR_TIMEOUT 0x0C /* character timeout (FIFO) */
+#define UART_IIR_NOINT  0x01
+#define UART_IIR_ID     0x0E
+#define UART_IIR_RX     0x04
+#define UART_IIR_TIMEOUT 0x0C
 
 /* LSR bits */
-#define UART_LSR_RX_RDY 0x01  /* received byte ready to read */
-#define UART_LSR_TX_RDY 0x20  /* THR empty — safe to write */
+#define UART_LSR_RX_RDY 0x01
+#define UART_LSR_TX_RDY 0x20
 
-/* FCR: enable FIFO + clear both buffers on init */
+/* FCR */
 #define UART_FCR_INIT   0x07
 
-/* Baud rate 115200 → divisor = 1 (115200 / 115200) */
+/* Baud rate 115200 */
 #define UART_BAUD_DLL   0x01
 #define UART_BAUD_DLM   0x00
 
-/* Protocol bytes — all > DIR_RIGHT(4) so no clash with direction values */
-#define SERIAL_ROLE_PACMAN  'P'   /* 0x50 — heartbeat: I am Pacman      */
-#define SERIAL_ROLE_GHOST   'G'   /* 0x47 — heartbeat: I am Ghost       */
-#define SERIAL_START        'S'   /* 0x53 — start game                  */
-#define SERIAL_PAUSE        'E'   /* 0x45 — pause game                  */
-#define SERIAL_RESUME       'U'   /* 0x55 — resume game                 */
-#define SERIAL_RESTART      'T'   /* 0x54 — restart game                */
-#define SERIAL_MENU         'M'   /* 0x4D — exit to menu                */
-#define SERIAL_WIN          'W'   /* 0x57 — game won                    */
-#define SERIAL_LOSE         'L'   /* 0x4C — game lost                   */
+/*
+ * Serial protocol — byte value map
+ *
+ * 0x00-0x04  Direction bytes (DIR_NONE..DIR_RIGHT) — input from either machine
+ *
+ * 0x05       SERIAL_STATE header — starts a 5-byte packet sent every frame by host:
+ *              score_hi | score_lo | lives | flags
+ *              flags: bit0=ghosts_scared  bit1=scatter_mode  bit2=speed_boost
+ *                     bit3=freeze_active  bit4=wall_break    bit5=invisibility_active
+ *
+ * 0x06-0x0B  One-byte host events (sent when something happens on Pacman machine):
+ *              0x06 SERIAL_LIFE_LOST        — Pacman died, client resets positions
+ *              0x07 SERIAL_FRUIT_CHERRY     — speed boost activated
+ *              0x08 SERIAL_FRUIT_STRAWBERRY — freeze activated
+ *              0x09 SERIAL_FRUIT_APPLE      — extra life (lives already in state packet)
+ *              0x0A SERIAL_FRUIT_MELON      — wall break activated
+ *              0x0B SERIAL_FRUIT_INVIS      — invisibility activated
+ *              0x0D SERIAL_BLINKY_EATEN     — host ate scared Blinky, client resets it to the house
+ *
+ * 0x10-0x34  Ghost position packets — sent every frame by host, 5 bytes each:
+ *              header (high nibble = ghost id 1-3, low nibble = Direction)
+ *              x_hi | x_lo | y_hi | y_lo
+ *              Pinky=0x1?, Inky=0x2?, Clyde=0x3?
+ *
+ * 0x45+      Protocol letters (ASCII) — control commands, both machines:
+ */
+#define SERIAL_STATE            0x05
+
+#define SERIAL_MAP_DELTA        0x0C  /* tile change: row(1) + col(1) + new_value(1) + pad(1) */
+#define SERIAL_LIFE_LOST        0x06
+#define SERIAL_FRUIT_CHERRY     0x07
+#define SERIAL_FRUIT_STRAWBERRY 0x08
+#define SERIAL_FRUIT_APPLE      0x09
+#define SERIAL_FRUIT_MELON      0x0A
+#define SERIAL_FRUIT_INVIS      0x0B
+#define SERIAL_BLINKY_EATEN     0x0D
+
+#define SERIAL_BLINKY_POS       0x60  /* id=6 — sent by Ghost machine every frame */
+#define SERIAL_PACMAN_POS       0x40  /* id=4 — sent by Pacman machine every frame */
+#define SERIAL_GHOST_PINKY      0x10  /* id=1 */
+#define SERIAL_GHOST_INKY       0x20  /* id=2 */
+#define SERIAL_GHOST_CLYDE      0x30  /* id=3 */
+
+#define SERIAL_ROLE_PACMAN  'P'
+#define SERIAL_ROLE_GHOST   'G'
+#define SERIAL_START        'S'
+#define SERIAL_PAUSE        'E'
+#define SERIAL_RESUME       'U'
+#define SERIAL_RESTART      'T'
+#define SERIAL_MENU         'M'
+#define SERIAL_WIN          'W'
+#define SERIAL_LOSE         'L'
 
 #endif

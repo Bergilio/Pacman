@@ -123,6 +123,8 @@ typedef struct {
     bool invis_used;
     bool invisibility_active;
     uint32_t invis_timer;
+    bool blinky_eaten;            /* host: set the frame scared Blinky is eaten, consumed by the serial sender */
+    uint32_t blinky_eat_cooldown; /* host: frames to ignore Blinky collision after eating, until the client resets it */
     bool multiplayer;
     int  mp_setup_cursor;
     bool serial_multiplayer;

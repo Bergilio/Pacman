@@ -13,7 +13,11 @@ void (kbc_ih)() {
     uint8_t status;
     if (util_sys_inb(KBC_STATUS_REG, &status) != OK)
         return;
-    if (status & KBC_OBF) {
+    /* Only consume the byte if it is keyboard data (OBF set, AUX clear).
+     * Mouse bytes (AUX set) share this output buffer and belong to the mouse
+     * handler — reading them here corrupts scancodes and triggers the
+     * "input from 0x60 ... without any new byte [IRQ 1]" warning. */
+    if ((status & KBC_OBF) && !(status & KBC_AUX)) {
         if ( (status & (KBC_PAR_ERR | KBC_TO_ERR)) == 0 ) {
             util_sys_inb(KBC_OUT_BUF, &scancode);
             scancode_ready = true;

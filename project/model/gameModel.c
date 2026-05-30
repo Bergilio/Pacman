@@ -9,16 +9,23 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
 }
 
 void model_game_update(void) {
-    if (model.lives > 0) {
-        bool blinky_hit = model_pacman_ghost_collision(&model.blinky);
+    if (model.blinky_eat_cooldown > 0) model.blinky_eat_cooldown--;
+
+    if (model.lives > 0 && !(model.serial_multiplayer && !model.serial_is_pacman)) {
+        /* Blinky lives on the Ghost machine; while we wait for it to acknowledge
+         * the eat and reset itself, the incoming position keeps overlapping Pacman.
+         * The cooldown stops us from re-scoring it every frame in the meantime. */
+        bool blinky_hit = model.blinky_eat_cooldown == 0 && model_pacman_ghost_collision(&model.blinky);
         bool pinky_hit  = model_pacman_ghost_collision(&model.pinky);
         bool inky_hit   = model_pacman_ghost_collision(&model.inky);
         bool clyde_hit  = model_pacman_ghost_collision(&model.clyde);
 
         if (blinky_hit || pinky_hit || inky_hit || clyde_hit) {
             if (model.ghosts_scared) {
-                if (blinky_hit) { 
-                    model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200; 
+                if (blinky_hit) {
+                    model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200;
+                    model.blinky_eaten = true;
+                    model.blinky_eat_cooldown = 30;
                     if (model.multiplayer || model.serial_multiplayer){
                         model.blinky.dir = DIR_NONE;
                         model.blinky.next_dir = DIR_NONE;
@@ -51,16 +58,18 @@ void model_game_update(void) {
     int pac_row = pixel_to_row(model.pacman.y + 8);
     char cell   = model_get_tile(pac_row, pac_col);
 
-    if (cell == '.') {
-        model_set_tile(pac_row, pac_col, ' ');
-        model.score += 10;
-    } else if (cell == 'o') {
-        model_set_tile(pac_row, pac_col, ' ');
-        model.score += 50;
-        model.ghosts_scared = true;
-        model.scared_timer  = 0;
-    } else if (cell == '#') {
-        model_set_tile(pac_row, pac_col, '*');
+    if (!model.serial_multiplayer || model.serial_is_pacman) {
+        if (cell == '.') {
+            model_set_tile(pac_row, pac_col, ' ');
+            model.score += 10;
+        } else if (cell == 'o') {
+            model_set_tile(pac_row, pac_col, ' ');
+            model.score += 50;
+            model.ghosts_scared = true;
+            model.scared_timer  = 0;
+        } else if (cell == '#') {
+            model_set_tile(pac_row, pac_col, '*');
+        }
     }
 
     if (cell == '.' || cell == 'o') {
@@ -69,14 +78,14 @@ void model_game_update(void) {
             for (int c = 0; c < 28 && !pellets_remaining; c++)
                 if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
                     pellets_remaining = true;
-        if (!pellets_remaining)
+        if (!pellets_remaining && (!model.serial_multiplayer || model.serial_is_pacman))
             model.state = STATE_WIN;
     }
 
     if (!model.cherry_active && !model.cherry_used && model.score >= CHERRY_SCORE_THRESHOLD)
         model.cherry_active = true;
 
-    if (model.cherry_active) {
+    if (model.cherry_active && (!model.serial_multiplayer || model.serial_is_pacman)) {
         if (pac_row == CHERRY_ROW && pac_col == CHERRY_COL) {
             model.cherry_active = false;
             model.cherry_used = true;
@@ -96,7 +105,7 @@ void model_game_update(void) {
         model.strawberry_active = true;
     }
 
-    if (model.strawberry_active){
+    if (model.strawberry_active && (!model.serial_multiplayer || model.serial_is_pacman)){
         if(pac_row == STRAWBERRY_ROW && pac_col == STRAWBERRY_COL){
             model.strawberry_active = false;
             model.strawberry_used = true;
@@ -116,7 +125,7 @@ void model_game_update(void) {
         model.apple_active = true;
     }
 
-    if (model.apple_active) {
+    if (model.apple_active && (!model.serial_multiplayer || model.serial_is_pacman)) {
         if (pac_row == APPLE_ROW && pac_col == APPLE_COL) {
             model.apple_active = false;
             model.apple_used = true;
@@ -136,7 +145,7 @@ void model_game_update(void) {
     if (!model.melon_active && !model.melon_used && model.score >= MELON_SCORE_THRESHOLD)
         model.melon_active = true;
 
-    if (model.melon_active) {
+    if (model.melon_active && (!model.serial_multiplayer || model.serial_is_pacman)) {
         if (pac_row == MELON_ROW && pac_col == MELON_COL) {
             model.melon_active = false;
             model.melon_used = true;
@@ -155,7 +164,7 @@ void model_game_update(void) {
     if (!model.invis_active && !model.invis_used && model.score >= INVIS_SCORE_THRESHOLD)
         model.invis_active = true;
 
-    if (model.invis_active) {
+    if (model.invis_active && (!model.serial_multiplayer || model.serial_is_pacman)) {
         if (pac_row == INVIS_ROW && pac_col == INVIS_COL) {
             model.invis_active = false;
             model.invis_used = true;
