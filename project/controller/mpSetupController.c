@@ -4,6 +4,12 @@
 #include "serial/serial.h"
 #include "serial/uart.h"
 
+/* Announce our serial role immediately (on top of the 1s heartbeat) so the
+ * other machine sees a role change without waiting for the next beat. */
+static void serial_send_role(void) {
+    serial_send(model.serial_is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
+}
+
 /* --- Local multiplayer helpers --- */
 
 static void mp_cycle(int dir) {
@@ -26,8 +32,10 @@ void mp_setup_handle_mouse(struct packet *pp) {
         int left_x  = (SCREEN_W - 2 * btn_w - btn_gap) / 2;
         int right_x = left_x + btn_w + btn_gap;
         if (model.mouse_y >= GRID_START_Y && model.mouse_y < GRID_START_Y + GRID_BTN_H) {
+            bool old = model.serial_is_pacman;
             if (model.mouse_x >= left_x  && model.mouse_x < left_x  + btn_w) model.serial_is_pacman = true;
             if (model.mouse_x >= right_x && model.mouse_x < right_x + btn_w) model.serial_is_pacman = false;
+            if (model.serial_is_pacman != old) serial_send_role();
         }
         return;
     }
@@ -59,6 +67,7 @@ void mp_setup_handle_kbd(uint8_t scancode) {
             case RIGHT_MAKE:
             case D_MAKE:
                 model.serial_is_pacman = !model.serial_is_pacman;
+                serial_send_role();
                 break;
             case ENTER_MAKE: {
                 bool conflict = model.serial_connected &&

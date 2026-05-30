@@ -45,36 +45,35 @@
  *
  * 0x00-0x04  Direction bytes (DIR_NONE..DIR_RIGHT) — input from either machine
  *
- * 0x05       SERIAL_STATE header — starts a 5-byte packet sent every frame by host:
- *              score_hi | score_lo | lives | flags
- *              flags: bit0=ghosts_scared  bit1=scatter_mode  bit2=speed_boost
- *                     bit3=freeze_active  bit4=wall_break    bit5=invisibility_active
+ * Packets = 1 header byte + a fixed payload whose length depends on the type
+ * (see the parser in controller.c).  Everything that can be expressed as state
+ * travels every frame (by level, self-healing); only true one-shots are events.
  *
- * 0x06-0x0B  One-byte host events (sent when something happens on Pacman machine):
- *              0x06 SERIAL_LIFE_LOST        — Pacman died, client resets positions
- *              0x07 SERIAL_FRUIT_CHERRY     — speed boost activated
- *              0x08 SERIAL_FRUIT_STRAWBERRY — freeze activated
- *              0x09 SERIAL_FRUIT_APPLE      — extra life (lives already in state packet)
- *              0x0A SERIAL_FRUIT_MELON      — wall break activated
- *              0x0B SERIAL_FRUIT_INVIS      — invisibility activated
- *              0x0D SERIAL_BLINKY_EATEN     — host ate scared Blinky, client resets it to the house
+ * 0x00-0x04  Direction bytes (DIR_NONE..DIR_RIGHT) — legacy, unused
  *
- * 0x10-0x34  Ghost position packets — sent every frame by host, 5 bytes each:
- *              header (high nibble = ghost id 1-3, low nibble = Direction)
- *              x_hi | x_lo | y_hi | y_lo
- *              Pinky=0x1?, Inky=0x2?, Clyde=0x3?
+ * 0x05       SERIAL_STATE — header + 5-byte payload, every frame from host:
+ *              score_hi | score_lo | lives | flags | fruit_vis
+ *              flags:     bit0=scared bit1=scatter bit2=speed bit3=freeze
+ *                         bit4=wall_break bit5=invisible
+ *              fruit_vis: bit0=cherry bit1=strawberry bit2=apple bit3=melon
+ *                         bit4=invis  (1 = sprite visible on the board)
  *
- * 0x45+      Protocol letters (ASCII) — control commands, both machines:
+ * 0x0C       SERIAL_MAP_DELTA — header + 3-byte payload: row | col | new_tile
+ *
+ * One-byte host events (true one-shots, not carried as state):
+ *              0x06 SERIAL_LIFE_LOST    — Pacman died, client resets positions
+ *              0x0D SERIAL_BLINKY_EATEN — host ate scared Blinky, client sends it home
+ *
+ * 0x10-0x60  Entity position packets — header + 4-byte payload x_hi|x_lo|y_hi|y_lo.
+ *              header high nibble = id, low nibble = Direction.
+ *              Pinky=0x1?, Inky=0x2?, Clyde=0x3?, Pacman=0x4? (host), Blinky=0x6? (client)
+ *
+ * 0x45+      Protocol letters (ASCII) — control commands, both machines.
  */
 #define SERIAL_STATE            0x05
 
-#define SERIAL_MAP_DELTA        0x0C  /* tile change: row(1) + col(1) + new_value(1) + pad(1) */
+#define SERIAL_MAP_DELTA        0x0C  /* tile change: row(1) + col(1) + new_value(1) */
 #define SERIAL_LIFE_LOST        0x06
-#define SERIAL_FRUIT_CHERRY     0x07
-#define SERIAL_FRUIT_STRAWBERRY 0x08
-#define SERIAL_FRUIT_APPLE      0x09
-#define SERIAL_FRUIT_MELON      0x0A
-#define SERIAL_FRUIT_INVIS      0x0B
 #define SERIAL_BLINKY_EATEN     0x0D
 
 #define SERIAL_BLINKY_POS       0x60  /* id=6 — sent by Ghost machine every frame */

@@ -22,28 +22,57 @@ void controller_handle_kbd(uint8_t scancode) {
 
 /*
  * Multi-byte packet parser for host-authority data.
+ * ------------------------------------------------------------------------
+ * The host streams several packet types to the Ghost machine.  Each starts
+ * with one HEADER byte followed by a fixed PAYLOAD whose length depends on the
+ * packet type.  The header is recognised in handle_command_byte() below; it
+ * sets ghost_sync_id and arms the collector (ghost_sync_state = 1).  The next
+ * `payload_len(id)` bytes are then buffered here, and apply_sync_packet()
+ * decodes them once the payload is complete.
  *
- * Both SERIAL_STATE and ghost-position packets share the same 4-byte payload
- * buffer.  ghost_sync_id distinguishes them:
- *   0        → SERIAL_STATE packet  (score, lives, flags)
- *   1/2/3    → ghost position packet for Pinky/Inky/Clyde
+ *   id 0  STATE  — 5 bytes: score_hi score_lo lives flags fruit_vis
+ *                  flags    bit0 scared  bit1 scatter  bit2 speed  bit3 freeze
+ *                           bit4 wall_break  bit5 invisible
+ *                  fruit_vis bit0 cherry  bit1 strawberry  bit2 apple
+ *                            bit3 melon   bit4 invis  (1 = sprite visible)
+ *   id 1/2/3/4/6 ENTITY — 4 bytes: x_hi x_lo y_hi y_lo  (Pinky/Inky/Clyde/
+ *                  Pacman/Blinky; the direction rode in the header's low nibble)
+ *   id 7  MAP    — 3 bytes: row col new_tile  (one changed map cell)
+ *
+ * Effects and fruit visibility travel as STATE every frame (by level), so a
+ * dropped byte self-heals next frame; only true one-shots (life lost, blinky
+ * eaten, win/lose) are sent as standalone command bytes.
  *
  * IMPORTANT: payload bytes are consumed BEFORE the switch-case below so that
  * bytes whose values happen to match protocol letters (e.g. 'E'=PAUSE) are
  * not misinterpreted mid-packet.
  */
-static uint8_t   ghost_sync_state = 0;  /* 0=idle, 1-4=collecting payload bytes */
+static uint8_t   ghost_sync_state = 0;  /* 0=idle, 1..len=collecting payload bytes */
 static uint8_t   ghost_sync_id    = 0;  /* packet type: 0=state, 7=map, 1-4/6=entity */
 static Direction ghost_sync_dir   = DIR_NONE;
-static uint8_t   ghost_sync_buf[4];
+static uint8_t   ghost_sync_buf[5];
 
-/* Apply a completed 4-byte payload, dispatched by ghost_sync_id. */
+/* Payload length in bytes for each packet type. */
+static uint8_t payload_len(uint8_t id) {
+    if (id == 0) return 5;   /* state */
+    if (id == 7) return 3;   /* map delta */
+    return 4;                /* entity position */
+}
+
+/* Apply a completed payload, dispatched by ghost_sync_id. */
 static void apply_sync_packet(void) {
     if (ghost_sync_id == 7) {            /* map delta: row, col, new tile */
         model_set_tile(ghost_sync_buf[0], ghost_sync_buf[1], (char) ghost_sync_buf[2]);
-    } else if (ghost_sync_id == 0) {     /* state: score, lives, effect flags */
+    } else if (ghost_sync_id == 0) {     /* state: score, lives, flags, fruit_vis */
         model.score = (ghost_sync_buf[0] << 8) | ghost_sync_buf[1];
-        model.lives = ghost_sync_buf[2];
+
+        int new_lives = ghost_sync_buf[2];
+        if (new_lives > model.lives) {   /* gained a life (apple) → 1UP flash */
+            model.life_gained = true;
+            model.life_timer  = 0;
+        }
+        model.lives = new_lives;
+
         uint8_t flags = ghost_sync_buf[3];
         bool new_scared = (flags & 0x01) != 0;
         if (new_scared && !model.ghosts_scared) model.scared_timer = 0;
@@ -53,6 +82,13 @@ static void apply_sync_packet(void) {
         model.freeze_active       = (flags & 0x08) != 0;
         model.wall_break          = (flags & 0x10) != 0;
         model.invisibility_active = (flags & 0x20) != 0;
+
+        uint8_t fruit_vis = ghost_sync_buf[4];   /* sprite on/off, host-authority */
+        model.cherry_active     = (fruit_vis & 0x01) != 0;
+        model.strawberry_active = (fruit_vis & 0x02) != 0;
+        model.apple_active      = (fruit_vis & 0x04) != 0;
+        model.melon_active      = (fruit_vis & 0x08) != 0;
+        model.invis_active      = (fruit_vis & 0x10) != 0;
     } else {                             /* entity position: x_hi x_lo y_hi y_lo */
         int16_t x = (int16_t)((ghost_sync_buf[0] << 8) | ghost_sync_buf[1]);
         int16_t y = (int16_t)((ghost_sync_buf[2] << 8) | ghost_sync_buf[3]);
@@ -111,27 +147,8 @@ static void handle_command_byte(uint8_t byte) {
             model.blinky.next_dir = DIR_NONE;
             model.blinky.last_dir = DIR_RIGHT;
             break;
-        case SERIAL_FRUIT_CHERRY:
-            model.cherry_active = false; model.cherry_used = true;
-            model.speed_boost = true;    model.speed_timer = 0;
-            break;
-        case SERIAL_FRUIT_STRAWBERRY:
-            model.strawberry_active = false; model.strawberry_used = true;
-            model.freeze_active = true;      model.freeze_timer = 0;
-            break;
-        case SERIAL_FRUIT_APPLE:
-            model.apple_active = false; model.apple_used = true;
-            model.life_gained = true;   model.life_timer = 0;
-            break;
-        case SERIAL_FRUIT_MELON:
-            model.melon_active = false; model.melon_used = true;
-            model.wall_break = true;    model.wall_break_timer = 0;
-            break;
-        case SERIAL_FRUIT_INVIS:
-            model.invis_active = false;       model.invis_used = true;
-            model.invisibility_active = true; model.invis_timer = 0;
-            model.scatter_mode = true;        model.mode_timer = 0;
-            break;
+        /* Fruit pickups are no longer events: the effect arrives in the STATE
+         * flags and the sprite in the STATE fruit_vis bitmask, both by level. */
         /* Serial is Pacman (host) vs Ghost (client): the host sends its own
          * outcome, so the client — always the Ghost — shows the opposite. */
         case SERIAL_WIN:       model.state = STATE_LOSE; break;
@@ -185,10 +202,12 @@ void controller_handle_serial(uint8_t byte) {
         return;
 
     /* Payload bytes of a multi-byte packet must be consumed before the command
-     * dispatch can misinterpret them as protocol commands. */
-    if (ghost_sync_state >= 1 && ghost_sync_state <= 4 && model.state == STATE_PLAYING) {
+     * dispatch can misinterpret them as protocol commands.  The length depends
+     * on the packet type (set when its header arrived). */
+    uint8_t plen = payload_len(ghost_sync_id);
+    if (ghost_sync_state >= 1 && ghost_sync_state <= plen && model.state == STATE_PLAYING) {
         ghost_sync_buf[ghost_sync_state - 1] = byte;
-        if (++ghost_sync_state == 5) {
+        if (++ghost_sync_state == plen + 1) {
             apply_sync_packet();
             ghost_sync_state = 0;
         }

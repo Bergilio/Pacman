@@ -12,7 +12,7 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
 static void handle_ghost_collisions(void) {
     if (model.blinky_eat_cooldown > 0) model.blinky_eat_cooldown--;
 
-    if (model.lives <= 0 || model_is_serial_client())
+    if (model.lives <= 0)
         return;
 
     /* Blinky lives on the Ghost machine; while we wait for it to acknowledge the
@@ -58,9 +58,6 @@ static void handle_ghost_collisions(void) {
  * the board is clear.  Host-authority only — the client's map arrives via deltas
  * and its win/lose via SERIAL_WIN/LOSE. */
 static void handle_pellets(int pac_row, int pac_col, char cell) {
-    if (model_is_serial_client())
-        return;
-
     if (cell == '.') {
         model_set_tile(pac_row, pac_col, ' ');
         model.score += 10;
@@ -90,7 +87,7 @@ static bool fruit_step(bool *active, bool *used, int threshold,
                        int row, int col, int points, int pac_row, int pac_col) {
     if (!*active && !*used && model.score >= threshold)
         *active = true;
-    if (*active && !model_is_serial_client() && pac_row == row && pac_col == col) {
+    if (*active && pac_row == row && pac_col == col) {
         *active = false;
         *used   = true;
         model.score += points;
@@ -123,16 +120,27 @@ static void update_fruits(int pac_row, int pac_col) {
     }
 }
 
-/* Count down every active power-up and clear its flag when it runs out. */
+/* Count down every active power-up (and the 1UP flash) and clear its flag when
+ * it runs out.  The client runs this too, for the HUD bars / flash. */
 static void tick_effect_timers(void) {
     if (model.speed_boost         && ++model.speed_timer      >= SPEED_BOOST_DURATION) model.speed_boost         = false;
     if (model.freeze_active       && ++model.freeze_timer     >= FREEZE_DURATION)      model.freeze_active       = false;
-    if (model.life_gained         && ++model.life_timer       >= LIFE_FLASH_DURATION)  model.life_gained         = false;
     if (model.wall_break          && ++model.wall_break_timer >= WALL_BREAK_DURATION)  model.wall_break          = false;
     if (model.invisibility_active && ++model.invis_timer      >= INVIS_DURATION)       model.invisibility_active = false;
+    if (model.life_gained         && ++model.life_timer       >= LIFE_FLASH_DURATION)  model.life_gained         = false;
 }
 
 void model_game_update(void) {
+    /* The serial client gets collisions, pellets and fruit pickups as
+     * authoritative state, so it skips that logic — but it still ticks the
+     * effect timers so the HUD bars and the 1UP flash keep counting down.
+     * (The effect flags stay authoritative from the STATE packet; the 1UP
+     * flash is the client's own, lit from the received lives.) */
+    if (model_is_serial_client()) {
+        tick_effect_timers();
+        return;
+    }
+
     handle_ghost_collisions();
 
     int  pac_col = pixel_to_col(model.pacman.x + 8);
