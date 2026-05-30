@@ -103,6 +103,7 @@ typedef struct {
     bool melon_used;
     bool wall_break;
     uint32_t wall_break_timer;
+    bool multiplayer;
 } GameModel;
 
 #define SCREEN_W  800

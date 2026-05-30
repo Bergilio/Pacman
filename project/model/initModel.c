@@ -55,8 +55,15 @@ void model_reset_positions(void) {
 
     model.blinky.x = col_to_pixel(13) + 8;
     model.blinky.y = row_to_pixel(13);
-    model.blinky.dir = DIR_LEFT;
-    model.blinky.last_dir = DIR_LEFT;
+    if(model.multiplayer){    
+        model.blinky.dir = DIR_NONE;
+        model.blinky.next_dir = DIR_NONE;
+        model.blinky.last_dir = DIR_RIGHT;
+    }
+    else{
+        model.blinky.dir = DIR_LEFT;
+        model.blinky.last_dir = DIR_LEFT;
+    }
 
     model.pinky.x = col_to_pixel(13) + 8;
     model.pinky.y = row_to_pixel(16);

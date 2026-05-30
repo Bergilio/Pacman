@@ -4,7 +4,7 @@
 #include "mouse&keyboard/i8042.h"
 
 void game_handle_kbd(uint8_t scancode) {
-    if (model.use_arrows) {
+    if (model.use_arrows && !model.multiplayer) {
         switch (scancode) {
             case UP_MAKE:    model.pacman.next_dir = DIR_UP;    break;
             case LEFT_MAKE:  model.pacman.next_dir = DIR_LEFT;  break;
@@ -12,12 +12,24 @@ void game_handle_kbd(uint8_t scancode) {
             case RIGHT_MAKE: model.pacman.next_dir = DIR_RIGHT; break;
             default: break;
         }
-    } else {
+    } else if (!model.use_arrows && !model.multiplayer) {
         switch (scancode) {
             case W_MAKE: model.pacman.next_dir = DIR_UP;    break;
             case A_MAKE: model.pacman.next_dir = DIR_LEFT;  break;
             case S_MAKE: model.pacman.next_dir = DIR_DOWN;  break;
             case D_MAKE: model.pacman.next_dir = DIR_RIGHT; break;
+            default: break;
+        }
+    } else if (model.multiplayer) {
+        switch (scancode) {
+            case W_MAKE: model.pacman.next_dir = DIR_UP;    break;
+            case A_MAKE: model.pacman.next_dir = DIR_LEFT;  break;
+            case S_MAKE: model.pacman.next_dir = DIR_DOWN;  break;
+            case D_MAKE: model.pacman.next_dir = DIR_RIGHT; break;
+            case UP_MAKE:    model.blinky.next_dir = DIR_UP;    break;
+            case LEFT_MAKE:  model.blinky.next_dir = DIR_LEFT;  break;
+            case DOWN_MAKE:  model.blinky.next_dir = DIR_DOWN;  break;
+            case RIGHT_MAKE: model.blinky.next_dir = DIR_RIGHT; break;
             default: break;
         }
     }

@@ -1,6 +1,44 @@
 #include "controllerInternal.h"
 #include "model/model.h"
 
+void blinky_update(void) {
+    /* 1. Inversão imediata de direção */
+    if (model.blinky.next_dir != DIR_NONE && model.blinky.dir != DIR_NONE) {
+        bool is_opposite = false;
+        if (model.blinky.dir == DIR_UP    && model.blinky.next_dir == DIR_DOWN)  is_opposite = true;
+        if (model.blinky.dir == DIR_DOWN  && model.blinky.next_dir == DIR_UP)    is_opposite = true;
+        if (model.blinky.dir == DIR_LEFT  && model.blinky.next_dir == DIR_RIGHT) is_opposite = true;
+        if (model.blinky.dir == DIR_RIGHT && model.blinky.next_dir == DIR_LEFT)  is_opposite = true;
+        if (is_opposite)
+            model.blinky.dir = model.blinky.next_dir;
+    }
+
+    /* 2. Handling de decision point */
+    if (entity_is_at_decision_point(&model.blinky)) {
+        if (model.blinky.next_dir != DIR_NONE) {
+            if (entity_can_move(&model.blinky, model.blinky.next_dir, false)) {
+                model.blinky.dir = model.blinky.next_dir;
+            } else if (model.blinky.dir == DIR_NONE) {
+                model.blinky.last_dir = model.blinky.next_dir;
+            }
+        }
+        if (model.blinky.dir != DIR_NONE) {
+            if (!entity_can_move(&model.blinky, model.blinky.dir, false))
+                model.blinky.dir = DIR_NONE;
+        }
+    }
+
+    /* 3. Atualização de posição e timers */
+    entity_update_position(&model.blinky);
+
+    /* 4. Clamp aos limites do ecrã */
+    if (model.blinky.x < 0)                   model.blinky.x = 0;
+    if (model.blinky.y < 0)                   model.blinky.y = 0;
+    if (model.blinky.x > SCREEN_W - PAC_SIZE) model.blinky.x = SCREEN_W - PAC_SIZE;
+    if (model.blinky.y > SCREEN_H - PAC_SIZE) model.blinky.y = SCREEN_H - PAC_SIZE;
+}
+
+
 void ghost_update_all(void) {
     /* Scatter/Chase state-machine */
     if (model.freeze_active)
@@ -28,7 +66,11 @@ void ghost_update_all(void) {
 
     if (model.ghosts_scared) {
         if (model.scared_timer % 2 == 0) {
-            ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
+            if (model.multiplayer) {
+                blinky_update();
+            } else {
+                ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
+            }
             ghost_move_random(&model.pinky,  ghost_is_inside_house(&model.pinky));
             ghost_move_random(&model.inky,   ghost_is_inside_house(&model.inky));
             ghost_move_random(&model.clyde,  ghost_is_inside_house(&model.clyde));
@@ -37,11 +79,16 @@ void ghost_update_all(void) {
     }
 
     /* --- BLINKY (vermelho) --- */
-    if (ghost_is_inside_house(&model.blinky)) {
+    if (model.multiplayer){
+        blinky_update();
+    }
+    else if (ghost_is_inside_house(&model.blinky)) {
         ghost_move_towards(&model.blinky, 13, 13, true);
-    } else if (model.scatter_mode) {
+    } 
+    else if (model.scatter_mode) {
         ghost_move_towards(&model.blinky, 0, 27, false);
-    } else {
+    } 
+    else {
         ghost_move_towards(&model.blinky,
             pixel_to_row(model.pacman.y + 8),
             pixel_to_col(model.pacman.x + 8), false);

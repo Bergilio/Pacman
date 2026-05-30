@@ -17,10 +17,26 @@ void model_game_update(void) {
 
         if (blinky_hit || pinky_hit || inky_hit || clyde_hit) {
             if (model.ghosts_scared) {
-                if (blinky_hit) { model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200; }
-                if (pinky_hit)  { model.pinky.x  = col_to_pixel(13) + 8; model.pinky.y  = row_to_pixel(16); model.score += 200; }
-                if (inky_hit)   { model.inky.x   = col_to_pixel(11) + 8; model.inky.y   = row_to_pixel(16); model.score += 200; }
-                if (clyde_hit)  { model.clyde.x  = col_to_pixel(15) + 8; model.clyde.y  = row_to_pixel(16); model.score += 200; }
+                if (blinky_hit) { 
+                    model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200; 
+                    if (model.multiplayer){
+                        model.blinky.dir = DIR_NONE;
+                        model.blinky.next_dir = DIR_NONE;
+                        model.blinky.last_dir = DIR_RIGHT;
+                    }
+                }
+                if (pinky_hit)  { 
+                    model.pinky.x  = col_to_pixel(13) + 8; 
+                    model.pinky.y  = row_to_pixel(16); 
+                    model.score += 200; }
+                if (inky_hit)   { 
+                    model.inky.x   = col_to_pixel(11) + 8; 
+                    model.inky.y   = row_to_pixel(16); 
+                    model.score += 200; }
+                if (clyde_hit)  {
+                     model.clyde.x  = col_to_pixel(15) + 8; 
+                     model.clyde.y  = row_to_pixel(16); 
+                     model.score += 200; }
             } else {
                 model.lives--;
                 if (model.lives <= 0)

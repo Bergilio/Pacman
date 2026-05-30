@@ -5,11 +5,21 @@
 
 static void activate_menu_option(void) {
     switch (model.menu_selected) {
-        case MENU_SINGLEPLAYER: model_start_game();            break;
-        case MENU_MULTIPLAYER:                                 break;
-        case MENU_SETTINGS:     model.state = STATE_SETTINGS; break;
-        case MENU_EXIT:         exit_game = true;              break;
-        default:                                               break;
+        case MENU_SINGLEPLAYER:
+            model.multiplayer = false;
+            model_start_game();            
+            break;
+        case MENU_MULTIPLAYER:  
+            model.multiplayer = true; 
+            model_start_game(); break;
+        case MENU_SETTINGS:     
+            model.state = STATE_SETTINGS; 
+            break;
+        case MENU_EXIT:         
+            exit_game = true;              
+            break;
+        default:                                               
+            break;
     }
 }
 
