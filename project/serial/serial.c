@@ -29,13 +29,20 @@ void serial_init(void) {
     sys_outb(COM1_BASE + UART_IER, UART_IER_RX);    /* 7. activa interrupção de receção             */
 }
 
+/* Bounded spin so a stalled link can never hang the game loop forever.  At
+ * 115200 baud a byte drains in ~87us, so this is orders of magnitude of slack;
+ * if it ever expires the link is dead and we drop the byte instead of blocking. */
+#define SERIAL_TX_MAX_SPINS 100000
+
 void serial_send(uint8_t byte) {
     uint32_t lsr;
-    /* espera até o buffer de envio estar vazio */
-    do {
+    for (uint32_t spins = 0; spins < SERIAL_TX_MAX_SPINS; spins++) {
         sys_inb(COM1_BASE + UART_LSR, &lsr);
-    } while (!(lsr & UART_LSR_TX_RDY));
-    sys_outb(COM1_BASE + UART_THR, byte);
+        if (lsr & UART_LSR_TX_RDY) {
+            sys_outb(COM1_BASE + UART_THR, byte);
+            return;
+        }
+    }
 }
 
 void serial_ih(void) {

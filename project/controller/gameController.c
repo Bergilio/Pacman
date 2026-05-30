@@ -79,6 +79,18 @@ static PreUpdateSnapshot snapshot_before(void) {
     return s;
 }
 
+static void serial_send_u16(uint16_t v) {
+    serial_send((uint8_t)(v >> 8));
+    serial_send((uint8_t)(v & 0xFF));
+}
+
+/* header's low nibble carries the direction; payload is x_hi x_lo y_hi y_lo */
+static void serial_send_entity(uint8_t header, const Entity *e) {
+    serial_send((uint8_t)(header | e->dir));
+    serial_send_u16((uint16_t) e->x);
+    serial_send_u16((uint16_t) e->y);
+}
+
 static void serial_send_host_frame(PreUpdateSnapshot before) {
     /* 1. State packet */
     uint8_t flags = (model.ghosts_scared       ? 0x01 : 0)
@@ -88,23 +100,15 @@ static void serial_send_host_frame(PreUpdateSnapshot before) {
                   | (model.wall_break          ? 0x10 : 0)
                   | (model.invisibility_active ? 0x20 : 0);
     serial_send(SERIAL_STATE);
-    serial_send((uint8_t)((model.score >> 8) & 0xFF));
-    serial_send((uint8_t)( model.score       & 0xFF));
-    serial_send((uint8_t)  model.lives);
+    serial_send_u16((uint16_t) model.score);
+    serial_send((uint8_t) model.lives);
     serial_send(flags);
 
-    /* 2. Pacman + AI ghost positions (x_hi x_lo y_hi y_lo per entity) */
+    /* 2. Pacman + AI ghost positions */
     const Entity  *ai[4]  = { &model.pacman, &model.pinky, &model.inky, &model.clyde };
     const uint8_t  hdr[4] = { SERIAL_PACMAN_POS, SERIAL_GHOST_PINKY, SERIAL_GHOST_INKY, SERIAL_GHOST_CLYDE };
-    for (int i = 0; i < 4; i++) {
-        uint16_t x = (uint16_t) ai[i]->x;
-        uint16_t y = (uint16_t) ai[i]->y;
-        serial_send((uint8_t)(hdr[i] | ai[i]->dir));
-        serial_send((uint8_t)(x >> 8));
-        serial_send((uint8_t)(x & 0xFF));
-        serial_send((uint8_t)(y >> 8));
-        serial_send((uint8_t)(y & 0xFF));
-    }
+    for (int i = 0; i < 4; i++)
+        serial_send_entity(hdr[i], ai[i]);
 
     /* 3. Map delta — tile changed by Pacman this frame */
     char tile_after = model_get_tile(before.pac_row, before.pac_col);
@@ -140,9 +144,16 @@ void controller_update_game(void) {
 
     if (model.state != STATE_PLAYING) return;
 
-    pacman_update();
-    if (model.speed_boost)
+    /* The Ghost machine doesn't simulate Pacman — its position arrives over
+     * serial — so we skip the local update and just keep animation_tick going
+     * (pacman_update normally bumps it) so sprites keep animating. */
+    if (model_is_serial_client()) {
+        model.animation_tick++;
+    } else {
         pacman_update();
+        if (model.speed_boost)
+            pacman_update();
+    }
 
     ghost_update_all();
 
@@ -150,16 +161,9 @@ void controller_update_game(void) {
     model_game_update();
 
     if (model.serial_multiplayer) {
-        if (model.serial_is_pacman) {
+        if (model.serial_is_pacman)
             serial_send_host_frame(before);
-        } else {
-            uint16_t bx = (uint16_t) model.blinky.x;
-            uint16_t by = (uint16_t) model.blinky.y;
-            serial_send((uint8_t)(SERIAL_BLINKY_POS | model.blinky.dir));
-            serial_send((uint8_t)(bx >> 8));
-            serial_send((uint8_t)(bx & 0xFF));
-            serial_send((uint8_t)(by >> 8));
-            serial_send((uint8_t)(by & 0xFF));
-        }
+        else
+            serial_send_entity(SERIAL_BLINKY_POS, &model.blinky);
     }
 }

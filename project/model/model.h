@@ -171,6 +171,13 @@ typedef struct {
 
 extern GameModel model;
 
+/* True on the Ghost machine in serial multiplayer: it owns only Blinky and
+ * receives everything else (Pacman, AI ghosts, score, map, win/lose) from the
+ * host, so it must skip all game-authority logic. */
+static inline bool model_is_serial_client(void) {
+    return model.serial_multiplayer && !model.serial_is_pacman;
+}
+
 void model_init(void);
 void model_start_game(void);
 void model_reset_positions(void);
