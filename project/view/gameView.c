@@ -41,6 +41,8 @@ void render_playing(void) {
         draw_xpm(img_apple, col_to_pixel(APPLE_COL), row_to_pixel(APPLE_ROW));
     if (model.melon_active)
         draw_xpm(img_melon, col_to_pixel(MELON_COL), row_to_pixel(MELON_ROW));
+    if (model.invis_active)
+        draw_xpm(img_galaxian, col_to_pixel(INVIS_COL), row_to_pixel(INVIS_ROW));
 
     draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
     draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);
@@ -52,6 +54,8 @@ void render_playing(void) {
     draw_number(model.score, 58, 10);
     draw_string("LIVES", 10, 25);
     draw_number(model.lives, 58, 25);
+    if (model.life_gained && (model.life_timer / 10) % 2 == 0)
+        draw_string("1UP", 72, 25);
 
     /* power-up HUD: label + drain bar */
     int hud_y = 60;
@@ -83,5 +87,12 @@ void render_playing(void) {
         int rem = (SCARED_DURATION - model.scared_timer) * BAR_W / SCARED_DURATION;
         vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
         vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0x2121FF);
+        hud_y += 25;
+    }
+    if (model.invisibility_active) {
+        draw_string("INVIS", 10, hud_y);
+        int rem = (INVIS_DURATION - model.invis_timer) * BAR_W / INVIS_DURATION;
+        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xAAEEFF);
     }
 }

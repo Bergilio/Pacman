@@ -37,7 +37,7 @@ void model_game_update(void) {
                      model.clyde.x  = col_to_pixel(15) + 8; 
                      model.clyde.y  = row_to_pixel(16); 
                      model.score += 200; }
-            } else {
+            } else if (!model.invisibility_active) {
                 model.lives--;
                 if (model.lives <= 0)
                     model.state = STATE_LOSE;
@@ -121,8 +121,16 @@ void model_game_update(void) {
             model.apple_active = false;
             model.apple_used = true;
             model.lives++;
+            model.life_gained = true;
+            model.life_timer = 0;
             model.score += 200;
         }
+    }
+
+    if (model.life_gained) {
+        model.life_timer++;
+        if (model.life_timer >= LIFE_FLASH_DURATION)
+            model.life_gained = false;
     }
 
     if (!model.melon_active && !model.melon_used && model.score >= MELON_SCORE_THRESHOLD)
@@ -142,5 +150,26 @@ void model_game_update(void) {
         model.wall_break_timer++;
         if (model.wall_break_timer >= WALL_BREAK_DURATION)
             model.wall_break = false;
+    }
+
+    if (!model.invis_active && !model.invis_used && model.score >= INVIS_SCORE_THRESHOLD)
+        model.invis_active = true;
+
+    if (model.invis_active) {
+        if (pac_row == INVIS_ROW && pac_col == INVIS_COL) {
+            model.invis_active = false;
+            model.invis_used = true;
+            model.invisibility_active = true;
+            model.invis_timer = 0;
+            model.scatter_mode = true;
+            model.mode_timer = 0;
+            model.score += 250;
+        }
+    }
+
+    if (model.invisibility_active) {
+        model.invis_timer++;
+        if (model.invis_timer >= INVIS_DURATION)
+            model.invisibility_active = false;
     }
 }

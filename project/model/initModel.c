@@ -16,7 +16,10 @@ void model_init(void) {
     model.mp_blinky_input = INPUT_ARROWS;
     model.multiplayer = false;
     model.mp_setup_cursor = 0;
+    model.invis_active = false;
+    model.invis_used = false;
     model.invisibility_active = false;
+    model.invis_timer = 0;
     model.animation_tick = 0;
     model.score = 0;
     model.lives = 3;
@@ -46,6 +49,12 @@ void model_start_game(void) {
     model.melon_used = false;
     model.wall_break = false;
     model.wall_break_timer = 0;
+    model.life_gained = false;
+    model.life_timer = 0;
+    model.invis_active = false;
+    model.invis_used = false;
+    model.invisibility_active = false;
+    model.invis_timer = 0;
     model_reset_positions();
     memcpy(model.map, initial_map, sizeof(initial_map));
     

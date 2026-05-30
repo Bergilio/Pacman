@@ -15,6 +15,7 @@ extern xpm_image_t img_cherry;
 extern xpm_image_t img_strawberry;
 extern xpm_image_t img_apple;
 extern xpm_image_t img_melon;
+extern xpm_image_t img_galaxian;
 extern xpm_image_t digit_imgs[10];
 extern xpm_image_t font_alpha[26];
 extern xpm_image_t font_hyphen;

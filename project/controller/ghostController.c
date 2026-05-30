@@ -45,13 +45,18 @@ void ghost_update_all(void) {
         return; 
 
     if (!model.ghosts_scared) {
-        model.mode_timer++;
-        if (model.scatter_mode && model.mode_timer >= 180) {
-            model.scatter_mode = false;
-            model.mode_timer = 0;
-        } else if (!model.scatter_mode && model.mode_timer >= 1200) {
+        if (model.invisibility_active) {
             model.scatter_mode = true;
             model.mode_timer = 0;
+        } else {
+            model.mode_timer++;
+            if (model.scatter_mode && model.mode_timer >= 180) {
+                model.scatter_mode = false;
+                model.mode_timer = 0;
+            } else if (!model.scatter_mode && model.mode_timer >= 1200) {
+                model.scatter_mode = true;
+                model.mode_timer = 0;
+            }
         }
     }
 

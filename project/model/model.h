@@ -116,9 +116,14 @@ typedef struct {
     bool melon_used;
     bool wall_break;
     uint32_t wall_break_timer;
+    bool life_gained;
+    uint32_t life_timer;
+    bool invis_active;
+    bool invis_used;
+    bool invisibility_active;
+    uint32_t invis_timer;
     bool multiplayer;
     int  mp_setup_cursor;
-    bool invisibility_active;
 } GameModel;
 
 #define SCREEN_W  800
@@ -147,6 +152,12 @@ typedef struct {
 #define MELON_COL              21
 #define MELON_SCORE_THRESHOLD  1750
 #define WALL_BREAK_DURATION    300
+
+#define INVIS_ROW              28
+#define INVIS_COL              21
+#define INVIS_SCORE_THRESHOLD  2250
+#define INVIS_DURATION         400
+#define LIFE_FLASH_DURATION    120
 
 #define SCARED_DURATION        300
 #define SCARED_FLASH_START     180

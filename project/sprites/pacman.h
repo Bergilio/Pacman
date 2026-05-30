@@ -3,7 +3,7 @@
 
 static const char *pacman_right_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",
@@ -25,7 +25,7 @@ static const char *pacman_right_xpm[] = {
 
 static const char *pacman_left_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",
@@ -47,7 +47,7 @@ static const char *pacman_left_xpm[] = {
 
 static const char *pacman_up_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "                ",
     "    Y      Y    ",
@@ -69,7 +69,7 @@ static const char *pacman_up_xpm[] = {
 
 static const char *pacman_down_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",

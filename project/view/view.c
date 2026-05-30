@@ -9,6 +9,7 @@
 
 xpm_image_t img_right, img_left, img_up, img_down, img_closed;
 xpm_image_t img_invis_right, img_invis_left, img_invis_up, img_invis_down, img_invis_closed;
+xpm_image_t img_galaxian;
 xpm_image_t img_wall[16];
 xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
 xpm_image_t img_scared_blue, img_scared_white;
@@ -32,6 +33,7 @@ void view_init(void) {
     xpm_load((xpm_map_t) pacman_invis_up_xpm,    XPM_8_8_8_8, &img_invis_up);
     xpm_load((xpm_map_t) pacman_invis_down_xpm,  XPM_8_8_8_8, &img_invis_down);
     xpm_load((xpm_map_t) pacman_invis_closed_xpm,XPM_8_8_8_8, &img_invis_closed);
+    xpm_load((xpm_map_t) fruit_galaxian_xpm, XPM_8_8_8_8, &img_galaxian);
     for (int i = 0; i < 16; i++)
         xpm_load((xpm_map_t) wall_tile_xpms[i], XPM_8_8_8_8, &img_wall[i]);
 
