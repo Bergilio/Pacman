@@ -53,8 +53,8 @@
  *
  * 0x05       SERIAL_STATE — header + 5-byte payload, every frame from host:
  *              score_hi | score_lo | lives | flags | fruit_vis
- *              flags:     bit0=scared bit1=scatter bit2=speed bit3=freeze
- *                         bit4=wall_break bit5=invisible
+ *              flags:     bit0=scared bit1=speed bit2=freeze bit3=wall_break
+ *                         bit4=invisible   (bits 5-7 free for new effect flags)
  *              fruit_vis: bit0=cherry bit1=strawberry bit2=apple bit3=melon
  *                         bit4=invis  (1 = sprite visible on the board)
  *

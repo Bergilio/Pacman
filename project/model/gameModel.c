@@ -120,9 +120,11 @@ static void update_fruits(int pac_row, int pac_col) {
     }
 }
 
-/* Count down every active power-up (and the 1UP flash) and clear its flag when
- * it runs out.  The client runs this too, for the HUD bars / flash. */
-static void tick_effect_timers(void) {
+/* Count down every timed effect (scared, power-ups, 1UP flash) and clear its
+ * flag when it runs out.  The serial client calls this directly (for the HUD
+ * bars / flash); the host reaches it at the end of model_game_update. */
+void model_tick_effects(void) {
+    if (model.ghosts_scared       && ++model.scared_timer     >= SCARED_DURATION)      model.ghosts_scared       = false;
     if (model.speed_boost         && ++model.speed_timer      >= SPEED_BOOST_DURATION) model.speed_boost         = false;
     if (model.freeze_active       && ++model.freeze_timer     >= FREEZE_DURATION)      model.freeze_active       = false;
     if (model.wall_break          && ++model.wall_break_timer >= WALL_BREAK_DURATION)  model.wall_break          = false;
@@ -130,17 +132,9 @@ static void tick_effect_timers(void) {
     if (model.life_gained         && ++model.life_timer       >= LIFE_FLASH_DURATION)  model.life_gained         = false;
 }
 
+/* Host / single-player / local 2P only.  The serial client receives all of this
+ * as authoritative state and instead calls model_tick_effects() on its own. */
 void model_game_update(void) {
-    /* The serial client gets collisions, pellets and fruit pickups as
-     * authoritative state, so it skips that logic — but it still ticks the
-     * effect timers so the HUD bars and the 1UP flash keep counting down.
-     * (The effect flags stay authoritative from the STATE packet; the 1UP
-     * flash is the client's own, lit from the received lives.) */
-    if (model_is_serial_client()) {
-        tick_effect_timers();
-        return;
-    }
-
     handle_ghost_collisions();
 
     int  pac_col = pixel_to_col(model.pacman.x + 8);
@@ -149,5 +143,5 @@ void model_game_update(void) {
 
     handle_pellets(pac_row, pac_col, cell);
     update_fruits(pac_row, pac_col);
-    tick_effect_timers();
+    model_tick_effects();
 }

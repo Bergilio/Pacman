@@ -6,6 +6,7 @@
 #include "mouse&keyboard/mouse.h"
 #include "timer/timer.h"
 #include "serial/serial.h"
+#include "controller/serialController.h"
 #include "model/model.h"
 #include "view/view.h"
 #include "controller/controller.h"
@@ -90,7 +91,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
           if (msg.m_notify.interrupts & serial_irq) {
             serial_ih();
             while (serial_has_data())
-              controller_handle_serial(serial_get_byte());
+              serial_sync_handle_byte(serial_get_byte());
           }
           break;
         default:

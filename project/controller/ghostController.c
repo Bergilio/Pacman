@@ -38,61 +38,37 @@ void blinky_update(void) {
     if (model.blinky.y > SCREEN_H - PAC_SIZE) model.blinky.y = SCREEN_H - PAC_SIZE;
 }
 
-/* Scatter/Chase alternation plus the scared countdown. */
-static void update_ghost_modes(void) {
-    if (!model.ghosts_scared) {
-        if (model.invisibility_active) {
+/* Drive the player-controlled Blinky: frozen still, half speed while scared.
+ * Shared by local 2P (via ghost_update_all) and the serial client. */
+void blinky_drive(void) {
+    if (model.freeze_active) return;
+    if (model.ghosts_scared && model.scared_timer % 2 != 0) return;
+    blinky_update();
+}
+
+/* Scatter/Chase alternation for the AI.  Scared is a timed effect now (counted
+ * in model_tick_effects), so it isn't handled here. */
+static void update_scatter_chase(void) {
+    if (model.ghosts_scared)
+        return;
+
+    if (model.invisibility_active) {
+        model.scatter_mode = true;
+        model.mode_timer = 0;
+    } else {
+        model.mode_timer++;
+        if (model.scatter_mode && model.mode_timer >= 180) {
+            model.scatter_mode = false;
+            model.mode_timer = 0;
+        } else if (!model.scatter_mode && model.mode_timer >= 1200) {
             model.scatter_mode = true;
             model.mode_timer = 0;
-        } else {
-            model.mode_timer++;
-            if (model.scatter_mode && model.mode_timer >= 180) {
-                model.scatter_mode = false;
-                model.mode_timer = 0;
-            } else if (!model.scatter_mode && model.mode_timer >= 1200) {
-                model.scatter_mode = true;
-                model.mode_timer = 0;
-            }
-        }
-    }
-
-    if (model.ghosts_scared) {
-        model.scared_timer++;
-        if (model.scared_timer >= SCARED_DURATION) {
-            model.ghosts_scared = false;
-            model.scared_timer = 0;
         }
     }
 }
 
-/* While scared the ghosts wander randomly at half speed (every other frame). */
-static void update_scared_movement(void) {
-    if (model.scared_timer % 2 != 0)
-        return;
-
-    if (model.multiplayer || model_is_serial_client())
-        blinky_update();
-    else if (!model.serial_multiplayer)
-        ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
-    /* serial host: Blinky comes from the Ghost machine over serial */
-
-    if (!model_is_serial_client()) {
-        ghost_move_random(&model.pinky, ghost_is_inside_house(&model.pinky));
-        ghost_move_random(&model.inky,  ghost_is_inside_house(&model.inky));
-        ghost_move_random(&model.clyde, ghost_is_inside_house(&model.clyde));
-    }
-}
-
-/* Blinky: player-controlled in local/serial-client play, classic AI in single
- * player; on the serial host his position arrives over serial, so leave him. */
+/* Single-player Blinky AI: house → scatter corner → chase Pacman directly. */
 static void update_blinky_ai(void) {
-    if (model.multiplayer || model_is_serial_client()) {
-        blinky_update();
-        return;
-    }
-    if (model.serial_multiplayer)
-        return;
-
     if (ghost_is_inside_house(&model.blinky)) {
         ghost_move_towards(&model.blinky, 13, 13, true);
     } else if (model.scatter_mode) {
@@ -178,23 +154,35 @@ static void update_clyde(void) {
     }
 }
 
+/*
+ * AI ghost update — runs on the host / single-player / local 2P.  The serial
+ * client drives only Blinky (blinky_drive) and never calls this.
+ */
 void ghost_update_all(void) {
     if (model.freeze_active)
         return;
 
-    update_ghost_modes();
+    update_scatter_chase();
+
+    /* Blinky: player-driven in local 2P; AI in single-player; in serial the host
+     * receives it from the Ghost machine, so it isn't moved here. */
+    if (model.multiplayer)
+        blinky_drive();
 
     if (model.ghosts_scared) {
-        update_scared_movement();
+        /* Scared: everyone wanders randomly at half speed. */
+        if (model.scared_timer % 2 == 0) {
+            if (!model.multiplayer && !model.serial_multiplayer)
+                ghost_move_random(&model.blinky, ghost_is_inside_house(&model.blinky));
+            ghost_move_random(&model.pinky, ghost_is_inside_house(&model.pinky));
+            ghost_move_random(&model.inky,  ghost_is_inside_house(&model.inky));
+            ghost_move_random(&model.clyde, ghost_is_inside_house(&model.clyde));
+        }
         return;
     }
 
-    update_blinky_ai();
-
-    /* The serial client has no AI authority over Pinky/Inky/Clyde — their
-     * positions arrive from the host over serial, so there is nothing to do. */
-    if (model_is_serial_client())
-        return;
+    if (!model.multiplayer && !model.serial_multiplayer)
+        update_blinky_ai();   /* single-player Blinky */
 
     update_pinky();
     update_inky();

@@ -203,6 +203,7 @@ void model_init(void);
 void model_start_game(void);
 void model_reset_positions(void);
 void model_game_update(void);
+void model_tick_effects(void);
 bool model_pacman_ghost_collision(const Entity *ghost);
 
 bool entity_is_at_decision_point(const Entity *entity);

@@ -11,7 +11,7 @@ LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o mpSetupController.o \
+         pacmanController.o ghostController.o gameController.o mpSetupController.o serialController.o \
          -llcf
 
 .include <minix.lcom.mk>
@@ -20,7 +20,7 @@ ${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o mpSetupController.o
+         pacmanController.o ghostController.o gameController.o mpSetupController.o serialController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -36,6 +36,9 @@ timer.o: timer/timer.c timer/timer.h timer/i8254.h
 
 serial.o: serial/serial.c serial/serial.h serial/uart.h
 	${CC} ${CFLAGS} -c serial/serial.c -o serial.o
+
+serialController.o: controller/serialController.c controller/serialController.h serial/serial.h serial/uart.h model/model.h
+	${CC} ${CFLAGS} -c controller/serialController.c -o serialController.o
 
 initModel.o: model/initModel.c model/model.h
 	${CC} ${CFLAGS} -c model/initModel.c -o initModel.o
