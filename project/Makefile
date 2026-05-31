@@ -7,11 +7,20 @@ CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard" -Imodel -Iview -Ic
 RM = rm -f
 
 DPADD += ${LIBLCF}
-LDADD += graphics.o kbc.o mouse.o timer.o model.o view.o menu.o controller.o -llcf
+LDADD += graphics.o kbc.o mouse.o timer.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         controller.o menuController.o pauseController.o settingsController.o endController.o \
+         pacmanController.o ghostController.o gameController.o mpSetupController.o \
+         -llcf
 
 .include <minix.lcom.mk>
 
-${PROG}: graphics.o kbc.o mouse.o timer.o model.o view.o menu.o controller.o
+${PROG}: graphics.o kbc.o mouse.o timer.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         controller.o menuController.o pauseController.o settingsController.o endController.o \
+         pacmanController.o ghostController.o gameController.o mpSetupController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -25,14 +34,65 @@ mouse.o: mouse&keyboard/mouse.c mouse&keyboard/mouse.h mouse&keyboard/i8042.h
 timer.o: timer/timer.c timer/timer.h timer/i8254.h
 	${CC} ${CFLAGS} -c timer/timer.c -o timer.o
 
-model.o: model/model.c model/model.h
-	${CC} ${CFLAGS} -c model/model.c -o model.o
+initModel.o: model/initModel.c model/model.h
+	${CC} ${CFLAGS} -c model/initModel.c -o initModel.o
 
-view.o: view/view.c view/view.h
+mapModel.o: model/mapModel.c model/model.h
+	${CC} ${CFLAGS} -c model/mapModel.c -o mapModel.o
+
+entityModel.o: model/entityModel.c model/model.h
+	${CC} ${CFLAGS} -c model/entityModel.c -o entityModel.o
+
+ghostModel.o: model/ghostModel.c model/model.h
+	${CC} ${CFLAGS} -c model/ghostModel.c -o ghostModel.o
+
+gameModel.o: model/gameModel.c model/model.h
+	${CC} ${CFLAGS} -c model/gameModel.c -o gameModel.o
+
+view.o: view/view.c view/view.h view/viewInternal.h sprites/wall_tiles.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o
 
-menu.o: view/menu.c view/menu.h
-	${CC} ${CFLAGS} -c view/menu.c -o menu.o
+gameView.o: view/gameView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/gameView.c -o gameView.o
 
-controller.o: controller/controller.c controller/controller.h
+menuView.o: view/menuView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/menuView.c -o menuView.o
+
+pauseView.o: view/pauseView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/pauseView.c -o pauseView.o
+
+settingsView.o: view/settingsView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/settingsView.c -o settingsView.o
+
+endView.o: view/endView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/endView.c -o endView.o
+
+mpSetupView.o: view/mpSetupView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/mpSetupView.c -o mpSetupView.o
+
+controller.o: controller/controller.c controller/controller.h controller/controllerInternal.h
 	${CC} ${CFLAGS} -c controller/controller.c -o controller.o
+
+menuController.o: controller/menuController.c controller/controllerInternal.h controller/controller.h model/model.h
+	${CC} ${CFLAGS} -c controller/menuController.c -o menuController.o
+
+pauseController.o: controller/pauseController.c controller/controllerInternal.h controller/controller.h model/model.h
+	${CC} ${CFLAGS} -c controller/pauseController.c -o pauseController.o
+
+settingsController.o: controller/settingsController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/settingsController.c -o settingsController.o
+
+endController.o: controller/endController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/endController.c -o endController.o
+
+pacmanController.o: controller/pacmanController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/pacmanController.c -o pacmanController.o
+
+ghostController.o: controller/ghostController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/ghostController.c -o ghostController.o
+
+gameController.o: controller/gameController.c controller/controller.h controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/gameController.c -o gameController.o
+
+mpSetupController.o: controller/mpSetupController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/mpSetupController.c -o mpSetupController.o

@@ -9,7 +9,8 @@ typedef enum {
     STATE_PAUSED,
     STATE_SETTINGS,
     STATE_WIN,
-    STATE_LOSE
+    STATE_LOSE,
+    STATE_MP_SETUP
 } GameState;
 
 typedef enum {
@@ -19,6 +20,13 @@ typedef enum {
     MENU_EXIT,
     MENU_OPTION_COUNT
 } MenuOption;
+
+typedef enum {
+    PAUSE_MENU_OPTION_RESUME = 0,
+    PAUSE_MENU_OPTION_RESTART,
+    PAUSE_MENU_OPTION_EXIT,
+    PAUSE_MENU_OPTION_COUNT
+} PauseMenuOption;
 
 #define MENU_OPT_X   250
 #define MENU_OPT_Y0  260
@@ -38,13 +46,18 @@ typedef enum {
 #define PAUSE_OPT_X   ((SCREEN_W - PAUSE_OPT_W) / 2)
 #define PAUSE_OPT_Y0  (PAUSE_PANEL_Y + 90)
 
-/* settings */
-#define SETTINGS_BTN_W   120
-#define SETTINGS_BTN_H    44
-#define SETTINGS_BTN_GAP  20
-#define SETTINGS_BTN_Y   240
-#define SETTINGS_WASD_X  ((SCREEN_W - SETTINGS_BTN_W * 2 - SETTINGS_BTN_GAP) / 2)
-#define SETTINGS_ARR_X   (SETTINGS_WASD_X + SETTINGS_BTN_W + SETTINGS_BTN_GAP)
+/* input grid (settings + mp-setup) */
+#define INPUT_SCHEME_COUNT  2
+#define GRID_BTN_W        130
+#define GRID_BTN_H         48
+#define GRID_BTN_GAP       24
+#define GRID_LABEL_W      110
+#define GRID_LABEL_GAP     30
+#define GRID_START_Y      210
+#define GRID_ROW_STEP      90
+#define GRID_TOTAL_W      (GRID_LABEL_W + GRID_LABEL_GAP + INPUT_SCHEME_COUNT * (GRID_BTN_W + GRID_BTN_GAP) - GRID_BTN_GAP)
+#define GRID_LEFT         ((SCREEN_W - GRID_TOTAL_W) / 2)
+#define GRID_BTNS_X       (GRID_LEFT + GRID_LABEL_W + GRID_LABEL_GAP)
 
 typedef enum {
     DIR_NONE,
@@ -53,6 +66,11 @@ typedef enum {
     DIR_LEFT,
     DIR_RIGHT
 } Direction;
+
+typedef enum {
+    INPUT_WASD = 0,
+    INPUT_ARROWS
+} InputScheme;
 
 typedef struct {
     int16_t x, y;
@@ -78,9 +96,34 @@ typedef struct {
     bool ghosts_scared;
     uint32_t scared_timer;
     MenuOption menu_selected;
+    int pause_selected;
     int16_t mouse_x, mouse_y;
     bool mouse_lb_prev;
-    bool use_arrows;
+    InputScheme sp_input;
+    InputScheme mp_pacman_input;
+    InputScheme mp_blinky_input;
+    bool cherry_active;
+    bool cherry_used;
+    bool speed_boost;
+    uint32_t speed_timer;
+    bool strawberry_active;
+    bool strawberry_used;
+    bool freeze_active;
+    uint32_t freeze_timer;
+    bool apple_active;
+    bool apple_used;
+    bool melon_active;
+    bool melon_used;
+    bool wall_break;
+    uint32_t wall_break_timer;
+    bool life_gained;
+    uint32_t life_timer;
+    bool invis_active;
+    bool invis_used;
+    bool invisibility_active;
+    uint32_t invis_timer;
+    bool multiplayer;
+    int  mp_setup_cursor;
 } GameModel;
 
 #define SCREEN_W  800
@@ -91,14 +134,40 @@ typedef struct {
 #define MAP_Y_OFFSET 12
 #define TILE_SIZE    16
 
+#define CHERRY_ROW             20
+#define CHERRY_COL             13
+#define CHERRY_SCORE_THRESHOLD 250
+#define SPEED_BOOST_DURATION   300
+
+#define STRAWBERRY_ROW             8
+#define STRAWBERRY_COL             6
+#define STRAWBERRY_SCORE_THRESHOLD 750
+#define FREEZE_DURATION        300
+
+#define APPLE_ROW              28
+#define APPLE_COL              6
+#define APPLE_SCORE_THRESHOLD  1250
+
+#define MELON_ROW              12
+#define MELON_COL              21
+#define MELON_SCORE_THRESHOLD  1750
+#define WALL_BREAK_DURATION    300
+
+#define INVIS_ROW              28
+#define INVIS_COL              21
+#define INVIS_SCORE_THRESHOLD  2250
+#define INVIS_DURATION         400
+#define LIFE_FLASH_DURATION    120
+
+#define SCARED_DURATION        300
+#define SCARED_FLASH_START     180
+
 extern GameModel model;
 
 void model_init(void);
 void model_start_game(void);
 void model_reset_positions(void);
-bool model_is_wall(int16_t px, int16_t py);
-bool model_is_wall_tile(int row, int col);
-bool model_collides_with_wall(int16_t nx, int16_t ny);
+void model_game_update(void);
 bool model_pacman_ghost_collision(const Entity *ghost);
 
 bool entity_is_at_decision_point(const Entity *entity);

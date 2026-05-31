@@ -1,0 +1,40 @@
+#ifndef VIEW_INTERNAL_H
+#define VIEW_INTERNAL_H
+
+#include <lcom/lcf.h>
+#include "model/model.h"
+#include "graphics/graphics.h"
+
+/* sprites definidos em view.c */
+extern xpm_image_t img_right, img_left, img_up, img_down, img_closed;
+extern xpm_image_t img_wall[16];
+extern xpm_image_t img_blinky[4], img_pinky[4], img_inky[4], img_clyde[4];
+extern xpm_image_t img_scared_blue, img_scared_white;
+extern xpm_image_t img_pellet_small, img_pellet_large;
+extern xpm_image_t img_cherry;
+extern xpm_image_t img_strawberry;
+extern xpm_image_t img_apple;
+extern xpm_image_t img_melon;
+extern xpm_image_t img_galaxian;
+extern xpm_image_t digit_imgs[10];
+extern xpm_image_t font_alpha[26];
+extern xpm_image_t font_hyphen;
+
+/* helpers definidos em view.c */
+void draw_number(int num, uint16_t x, uint16_t y);
+void draw_string(const char *s, uint16_t x, uint16_t y);
+void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale);
+xpm_image_t *current_pac_img(void);
+xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost);
+void draw_input_row(const char *label, int label_len, InputScheme selected, InputScheme other, uint16_t y, bool focused);
+
+/* funções de render por estado */
+void render_playing(void);
+void render_menu(void);
+void render_pause(void);
+void render_settings(void);
+void render_win(void);
+void render_lose(void);
+void render_mp_setup(void);
+
+#endif

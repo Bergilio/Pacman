@@ -4,7 +4,6 @@
 #include <lcom/lcf.h>
 
 extern bool exit_game;
-extern int pause_selected;
 
 void controller_handle_kbd(uint8_t scancode);
 void controller_handle_mouse(struct packet *pp);

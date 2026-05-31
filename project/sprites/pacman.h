@@ -3,7 +3,7 @@
 
 static const char *pacman_right_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",
@@ -25,7 +25,7 @@ static const char *pacman_right_xpm[] = {
 
 static const char *pacman_left_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",
@@ -47,7 +47,7 @@ static const char *pacman_left_xpm[] = {
 
 static const char *pacman_up_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "                ",
     "    Y      Y    ",
@@ -69,7 +69,7 @@ static const char *pacman_up_xpm[] = {
 
 static const char *pacman_down_xpm[] = {
     "16 16 2 1",
-    "  c #000000",
+    "  c None",
     "Y c #FFFF00",
     "      YYYY      ",
     "    YYYYYYYY    ",
@@ -110,6 +110,117 @@ static const char *pacman_closed_xpm[] = {
     "   YYYYYYYYYY   ",
     "    YYYYYYYY    ",
     "      YYYY      ",
+};
+
+/* Outline-only sprites for invisibility powerup (white on transparent) */
+static const char *pacman_invis_right_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "O c #FFFFFF",
+    "      OOOO      ",
+    "    OO    OO    ",
+    "   O        O   ",
+    "  O          O  ",
+    "  O         OO  ",
+    "  O       OO    ",
+    " O       O      ",
+    " O      O       ",
+    " O      O       ",
+    " O       O      ",
+    "  O       OO    ",
+    "  O         OO  ",
+    "  O          O  ",
+    "   O        O   ",
+    "    OO    OO    ",
+    "      OOOO      ",
+};
+
+static const char *pacman_invis_left_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "O c #FFFFFF",
+    "      OOOO      ",
+    "    OO    OO    ",
+    "   O        O   ",
+    "  O          O  ",
+    "  OO         O  ",
+    "    OO       O  ",
+    "      O       O ",
+    "       O      O ",
+    "       O      O ",
+    "      O       O ",
+    "    OO       O  ",
+    "  OO         O  ",
+    "  O          O  ",
+    "   O        O   ",
+    "    OO    OO    ",
+    "      OOOO      ",
+};
+
+static const char *pacman_invis_up_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "O c #FFFFFF",
+    "                ",
+    "    O      O    ",
+    "   OO      OO   ",
+    "  O O      O O  ",
+    "  O  O    O  O  ",
+    "  O   O  O   O  ",
+    " O     OO     O ",
+    " O            O ",
+    " O            O ",
+    " O            O ",
+    "  O          O  ",
+    "  O          O  ",
+    "  O          O  ",
+    "   O        O   ",
+    "    OO    OO    ",
+    "      OOOO      ",
+};
+
+static const char *pacman_invis_down_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "O c #FFFFFF",
+    "      OOOO      ",
+    "    OO    OO    ",
+    "   O        O   ",
+    "  O          O  ",
+    "  O          O  ",
+    "  O          O  ",
+    " O            O ",
+    " O            O ",
+    " O            O ",
+    " O     OO     O ",
+    "  O   O  O   O  ",
+    "  O  O    O  O  ",
+    "  O O      O O  ",
+    "   OO      OO   ",
+    "    O      O    ",
+    "                ",
+};
+
+static const char *pacman_invis_closed_xpm[] = {
+    "16 16 2 1",
+    "  c None",
+    "O c #FFFFFF",
+    "      OOOO      ",
+    "    OO    OO    ",
+    "   O        O   ",
+    "  O          O  ",
+    "  O          O  ",
+    " O            O ",
+    " O            O ",
+    " O            O ",
+    " O            O ",
+    " O            O ",
+    "  O          O  ",
+    "  O          O  ",
+    "  O          O  ",
+    "   O        O   ",
+    "    OO    OO    ",
+    "      OOOO      ",
 };
 
 #endif

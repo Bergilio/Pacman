@@ -1,0 +1,52 @@
+#include "controllerInternal.h"
+#include "model/model.h"
+#include "mouse&keyboard/i8042.h"
+
+static void mp_cycle(int dir) {
+    InputScheme *focused = (model.mp_setup_cursor == 0) ? &model.mp_pacman_input : &model.mp_blinky_input;
+    InputScheme *other   = (model.mp_setup_cursor == 0) ? &model.mp_blinky_input : &model.mp_pacman_input;
+    InputScheme  new_val = (InputScheme)(((int)*focused + dir + INPUT_SCHEME_COUNT) % INPUT_SCHEME_COUNT);
+    if (new_val == *other)
+        *other = *focused;
+    *focused = new_val;
+}
+
+void mp_setup_handle_mouse(struct packet *pp) {
+    if (!(pp->lb && !model.mouse_lb_prev)) return;
+    for (int row = 0; row < 2; row++) {
+        int row_y = GRID_START_Y + row * GRID_ROW_STEP;
+        if (model.mouse_y < row_y || model.mouse_y >= row_y + GRID_BTN_H) continue;
+        model.mp_setup_cursor = row;
+        for (int s = 0; s < INPUT_SCHEME_COUNT; s++) {
+            int bx = GRID_BTNS_X + s * (GRID_BTN_W + GRID_BTN_GAP);
+            if (model.mouse_x >= bx && model.mouse_x < bx + GRID_BTN_W) {
+                InputScheme *focused = (row == 0) ? &model.mp_pacman_input : &model.mp_blinky_input;
+                InputScheme *other   = (row == 0) ? &model.mp_blinky_input : &model.mp_pacman_input;
+                if ((InputScheme)s == *other) *other = *focused;
+                *focused = (InputScheme)s;
+            }
+        }
+    }
+}
+
+void mp_setup_handle_kbd(uint8_t scancode) {
+    switch (scancode) {
+        case W_MAKE:
+        case UP_MAKE:    model.mp_setup_cursor = 0; break;
+        case S_MAKE:
+        case DOWN_MAKE:  model.mp_setup_cursor = 1; break;
+        case LEFT_MAKE:
+        case A_MAKE:     mp_cycle(-1); break;
+        case RIGHT_MAKE:
+        case D_MAKE:     mp_cycle(+1); break;
+        case ENTER_MAKE: model_start_game(); break;
+        case ESC_MAKE:
+            model.multiplayer = false;
+            model.mp_pacman_input = INPUT_WASD;
+            model.mp_blinky_input = INPUT_ARROWS;
+            model.mp_setup_cursor = 0;
+            model.state = STATE_MENU;
+            break;
+        default: break;
+    }
+}
