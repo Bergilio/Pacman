@@ -19,7 +19,9 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
         case DIR_RIGHT: col++; break;
         default: return false;
     }
-    if (col < 0 || col >= 28 || row < 0 || row >= 36) return false;
+    if (row < 0 || row >= 36) return false;
+    if (col < 0)   col = 27;
+    if (col >= 28) col = 0;
     char cell = model.map[row][col];
     if (cell == '#') {
         if (model.wall_break && entity == &model.pacman) {
@@ -46,4 +48,10 @@ void entity_update_position(Entity *entity) {
             default: break;
         }
     }
+
+    /* Horizontal tunnel wrap: triggered when leading edge exits the map */
+    if (entity->x < MAP_X_OFFSET)
+        entity->x = (int16_t)(MAP_X_OFFSET + 27 * TILE_SIZE);
+    else if (entity->x + PAC_SIZE > MAP_X_OFFSET + 28 * TILE_SIZE)
+        entity->x = MAP_X_OFFSET;
 }
