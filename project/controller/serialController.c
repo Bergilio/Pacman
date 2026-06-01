@@ -21,7 +21,7 @@
  *                  flags    bit0 scared  bit1 speed  bit2 freeze
  *                           bit3 wall_break  bit4 invisible   (bits 5-7 free)
  *                  fruit_vis bit0 cherry  bit1 strawberry  bit2 apple
- *                            bit3 melon   bit4 invis  (1 = sprite visible)
+ *                            bit3 melon   bit4 galaxian  (1 = sprite visible)
  *   id 1/2/3/4/6 ENTITY — 4 bytes: x_hi x_lo y_hi y_lo  (Pinky/Inky/Clyde/
  *                  Pacman/Blinky; the direction rode in the header's low nibble)
  *   id 7  MAP    — 3 bytes: row col new_tile  (one changed map cell)
@@ -74,7 +74,7 @@ static void apply_sync_packet(void) {
         model.strawberry_active = (fruit_vis & 0x02) != 0;
         model.apple_active      = (fruit_vis & 0x04) != 0;
         model.melon_active      = (fruit_vis & 0x08) != 0;
-        model.invis_active      = (fruit_vis & 0x10) != 0;
+        model.galaxian_active      = (fruit_vis & 0x10) != 0;
     } else {                             /* entity position: x_hi x_lo y_hi y_lo */
         int16_t x = (int16_t)((ghost_sync_buf[0] << 8) | ghost_sync_buf[1]);
         int16_t y = (int16_t)((ghost_sync_buf[2] << 8) | ghost_sync_buf[3]);
@@ -99,6 +99,18 @@ static void handle_setup_byte(uint8_t byte) {
     }
 }
 
+/* Send the (client-owned) Blinky back to the ghost house.  On a life lost the
+ * host also resets Pacman and the AI ghosts, but those reach us via their
+ * position packets — only Blinky is ours to reset, so resetting the rest here
+ * would just be overwritten by the next host frame. */
+static void reset_blinky_home(void) {
+    model.blinky.x = col_to_pixel(13) + 8;
+    model.blinky.y = row_to_pixel(13);
+    model.blinky.dir = DIR_NONE;
+    model.blinky.next_dir = DIR_NONE;
+    model.blinky.last_dir = DIR_RIGHT;
+}
+
 /* One-byte protocol commands and packet headers (anything not a payload byte). */
 static void handle_command_byte(uint8_t byte) {
     switch (byte) {
@@ -121,17 +133,9 @@ static void handle_command_byte(uint8_t byte) {
             model.serial_connected   = false;
             model.state = STATE_MENU;
             break;
-        case SERIAL_LIFE_LOST:
-            model_reset_positions();
-            break;
-        case SERIAL_BLINKY_EATEN:
-            /* Host ate our scared Blinky: send it back to the house so the
-             * host (in cooldown) stops seeing the overlap. */
-            model.blinky.x = col_to_pixel(13) + 8;
-            model.blinky.y = row_to_pixel(13);
-            model.blinky.dir = DIR_NONE;
-            model.blinky.next_dir = DIR_NONE;
-            model.blinky.last_dir = DIR_RIGHT;
+        case SERIAL_LIFE_LOST:    /* Pacman died → everything resets, but we only own Blinky */
+        case SERIAL_BLINKY_EATEN: /* host ate our scared Blinky (in cooldown until we reset it) */
+            reset_blinky_home();
             break;
         /* Fruit pickups are no longer events: the effect arrives in the STATE
          * flags and the sprite in the STATE fruit_vis bitmask, both by level. */
@@ -241,7 +245,7 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
                       | (model.strawberry_active ? 0x02 : 0)
                       | (model.apple_active      ? 0x04 : 0)
                       | (model.melon_active      ? 0x08 : 0)
-                      | (model.invis_active      ? 0x10 : 0);
+                      | (model.galaxian_active      ? 0x10 : 0);
     serial_send(SERIAL_STATE);
     serial_send_u16((uint16_t) model.score);
     serial_send((uint8_t) model.lives);

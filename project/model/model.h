@@ -139,8 +139,8 @@ typedef struct {
     uint32_t wall_break_timer;
     bool life_gained;
     uint32_t life_timer;
-    bool invis_active;
-    bool invis_used;
+    bool galaxian_active;
+    bool galaxian_used;
     bool invisibility_active;
     uint32_t invis_timer;
     bool blinky_eaten;            /* host: set the frame scared Blinky is eaten, consumed by the serial sender */
@@ -181,10 +181,11 @@ typedef struct {
 #define MELON_SCORE_THRESHOLD  1750
 #define WALL_BREAK_DURATION    300
 
-#define INVIS_ROW              28
-#define INVIS_COL              21
-#define INVIS_SCORE_THRESHOLD  2250
+#define GALAXIAN_ROW              28
+#define GALAXIAN_COL              21
+#define GALAXIAN_SCORE_THRESHOLD  2250
 #define INVIS_DURATION         400
+
 #define LIFE_FLASH_DURATION    120
 
 #define SCARED_DURATION        300
@@ -197,6 +198,12 @@ extern GameModel model;
  * host, so it must skip all game-authority logic. */
 static inline bool model_is_serial_client(void) {
     return model.serial_multiplayer && !model.serial_is_pacman;
+}
+
+/* True on the Pacman machine in serial multiplayer: it is the game authority and
+ * streams the full state to the Ghost machine every frame. */
+static inline bool model_is_serial_host(void) {
+    return model.serial_multiplayer && model.serial_is_pacman;
 }
 
 void model_init(void);

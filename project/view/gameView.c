@@ -41,8 +41,8 @@ void render_playing(void) {
         draw_xpm(img_apple, col_to_pixel(APPLE_COL), row_to_pixel(APPLE_ROW));
     if (model.melon_active)
         draw_xpm(img_melon, col_to_pixel(MELON_COL), row_to_pixel(MELON_ROW));
-    if (model.invis_active)
-        draw_xpm(img_galaxian, col_to_pixel(INVIS_COL), row_to_pixel(INVIS_ROW));
+    if (model.galaxian_active)
+        draw_xpm(img_galaxian, col_to_pixel(GALAXIAN_COL), row_to_pixel(GALAXIAN_ROW));
 
     draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
     draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);

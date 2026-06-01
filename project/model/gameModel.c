@@ -113,8 +113,8 @@ static void update_fruits(int pac_row, int pac_col) {
                    MELON_ROW, MELON_COL, 200, pac_row, pac_col)) {
         model.wall_break = true; model.wall_break_timer = 0;
     }
-    if (fruit_step(&model.invis_active, &model.invis_used, INVIS_SCORE_THRESHOLD,
-                   INVIS_ROW, INVIS_COL, 250, pac_row, pac_col)) {
+    if (fruit_step(&model.galaxian_active, &model.galaxian_used, GALAXIAN_SCORE_THRESHOLD,
+                   GALAXIAN_ROW, GALAXIAN_COL, 250, pac_row, pac_col)) {
         model.invisibility_active = true; model.invis_timer = 0;
         model.scatter_mode = true;        model.mode_timer = 0;
     }

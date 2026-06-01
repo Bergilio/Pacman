@@ -22,8 +22,8 @@ void model_init(void) {
     model.serial_remote_is_pacman = false;
     model.serial_remote_rematch = false;
     model.end_selected = 0;
-    model.invis_active = false;
-    model.invis_used = false;
+    model.galaxian_active = false;
+    model.galaxian_used = false;
     model.invisibility_active = false;
     model.invis_timer = 0;
     model.animation_tick = 0;
@@ -57,8 +57,8 @@ void model_start_game(void) {
     model.wall_break_timer = 0;
     model.life_gained = false;
     model.life_timer = 0;
-    model.invis_active = false;
-    model.invis_used = false;
+    model.galaxian_active = false;
+    model.galaxian_used = false;
     model.invisibility_active = false;
     model.invis_timer = 0;
     model.blinky_eaten = false;

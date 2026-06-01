@@ -76,9 +76,13 @@ void controller_update_game(void) {
 
     ghost_update_all();
 
-    SerialSnapshot before = serial_sync_snapshot();
-    model_game_update();
-
-    if (model.serial_multiplayer)   /* host (serial_is_pacman) */
+    /* Only the serial host needs the pre-update snapshot (to derive life-lost
+     * and the map delta); single-player and local 2P just advance the game. */
+    if (model_is_serial_host()) {
+        SerialSnapshot before = serial_sync_snapshot();
+        model_game_update();
         serial_sync_send_host_frame(before);
+    } else {
+        model_game_update();
+    }
 }

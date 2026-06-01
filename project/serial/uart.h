@@ -56,7 +56,7 @@
  *              flags:     bit0=scared bit1=speed bit2=freeze bit3=wall_break
  *                         bit4=invisible   (bits 5-7 free for new effect flags)
  *              fruit_vis: bit0=cherry bit1=strawberry bit2=apple bit3=melon
- *                         bit4=invis  (1 = sprite visible on the board)
+ *                         bit4=galaxian  (1 = sprite visible on the board)
  *
  * 0x0C       SERIAL_MAP_DELTA — header + 3-byte payload: row | col | new_tile
  *
