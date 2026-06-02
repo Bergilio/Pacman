@@ -11,7 +11,7 @@ LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o uiController.o \
+         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o \
          -llcf
 
 .include <minix.lcom.mk>

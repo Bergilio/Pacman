@@ -1,8 +1,7 @@
 #include "serialController.h"
+#include "controllerInternal.h"
 #include "serial/serial.h"
 #include "serial/uart.h"
-#include "model/model.h"
-#include "view/layout.h"
 
 /* ====================================================================== */
 /*  Receive side — decode incoming packets into the model                 */

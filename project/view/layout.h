@@ -9,7 +9,7 @@
  *
  * Needs SCREEN_W/SCREEN_H and INPUT_SCHEME_COUNT from model.h.
  */
-#include "model.h"
+#include "../model/model.h"
 
 #define MENU_OPT_X   250
 #define MENU_OPT_Y0  260
