@@ -29,6 +29,5 @@ void render_menu(void) {
         draw_string(labels[i], tx, ty);
     }
 
-    vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
-    vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
+    draw_cursor();
 }

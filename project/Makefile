@@ -8,19 +8,19 @@ RM = rm -f
 
 DPADD += ${LIBLCF}
 LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o mpSetupController.o serialController.o \
+         ghostController.o gameController.o mpSetupController.o serialController.o \
          -llcf
 
 .include <minix.lcom.mk>
 
 ${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         pacmanController.o ghostController.o gameController.o mpSetupController.o serialController.o
+         ghostController.o gameController.o mpSetupController.o serialController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -54,6 +54,12 @@ ghostModel.o: model/ghostModel.c model/model.h
 
 gameModel.o: model/gameModel.c model/model.h
 	${CC} ${CFLAGS} -c model/gameModel.c -o gameModel.o
+
+effectModel.o: model/effectModel.c model/model.h model/effects.h
+	${CC} ${CFLAGS} -c model/effectModel.c -o effectModel.o
+
+fruitModel.o: model/fruitModel.c model/model.h model/fruits.h
+	${CC} ${CFLAGS} -c model/fruitModel.c -o fruitModel.o
 
 view.o: view/view.c view/view.h view/viewInternal.h sprites/wall_tiles.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o
@@ -91,8 +97,6 @@ settingsController.o: controller/settingsController.c controller/controllerInter
 endController.o: controller/endController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/endController.c -o endController.o
 
-pacmanController.o: controller/pacmanController.c controller/controllerInternal.h model/model.h
-	${CC} ${CFLAGS} -c controller/pacmanController.c -o pacmanController.o
 
 ghostController.o: controller/ghostController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/ghostController.c -o ghostController.o

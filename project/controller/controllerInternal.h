@@ -2,6 +2,7 @@
 #define CONTROLLER_INTERNAL_H
 
 #include <lcom/lcf.h>
+#include "view/layout.h"
 
 void menu_handle_kbd(uint8_t scancode);
 void menu_handle_mouse(struct packet *pp);
@@ -14,9 +15,8 @@ void settings_handle_mouse(struct packet *pp);
 
 void game_handle_kbd(uint8_t scancode);
 
-void pacman_update(void);
 void ghost_update_all(void);
-void blinky_drive(void);
+void blinky_drive(void);   /* player-controlled Blinky step (2P + serial client) */
 
 void endscreen_handle_kbd(uint8_t scancode);
 void endscreen_handle_mouse(struct packet *pp);

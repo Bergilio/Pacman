@@ -5,8 +5,8 @@ void render_playing(void) {
 
     vg_clear();
 
-    for (r = 0; r < 36; r++) {
-        for (c = 0; c < 28; c++) {
+    for (r = 0; r < MAP_ROWS; r++) {
+        for (c = 0; c < MAP_COLS; c++) {
             char cell = model.map[r][c];
             if (cell == '#') {
                 int mask = 0;
@@ -21,8 +21,8 @@ void render_playing(void) {
         }
     }
 
-    for (r = 0; r < 36; r++) {
-        for (c = 0; c < 28; c++) {
+    for (r = 0; r < MAP_ROWS; r++) {
+        for (c = 0; c < MAP_COLS; c++) {
             char cell = model.map[r][c];
             if (cell == '.') {
                 draw_xpm(img_pellet_small, col_to_pixel(c), row_to_pixel(r));
@@ -33,16 +33,10 @@ void render_playing(void) {
         }
     }
 
-    if (model.cherry_active)
-        draw_xpm(img_cherry, col_to_pixel(CHERRY_COL), row_to_pixel(CHERRY_ROW));
-    if (model.strawberry_active)
-        draw_xpm(img_strawberry, col_to_pixel(STRAWBERRY_COL), row_to_pixel(STRAWBERRY_ROW));
-    if (model.apple_active)
-        draw_xpm(img_apple, col_to_pixel(APPLE_COL), row_to_pixel(APPLE_ROW));
-    if (model.melon_active)
-        draw_xpm(img_melon, col_to_pixel(MELON_COL), row_to_pixel(MELON_ROW));
-    if (model.galaxian_active)
-        draw_xpm(img_galaxian, col_to_pixel(GALAXIAN_COL), row_to_pixel(GALAXIAN_ROW));
+    for (int i = 0; i < FRUIT_COUNT; i++)
+        if (fruit_active((FruitId) i))
+            draw_xpm(img_fruit[i],
+                     col_to_pixel(fruit_table[i].col), row_to_pixel(fruit_table[i].row));
 
     draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
     draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);
@@ -54,45 +48,21 @@ void render_playing(void) {
     draw_number(model.score, 58, 10);
     draw_string("LIVES", 10, 25);
     draw_number(model.lives, 58, 25);
-    if (model.life_gained && (model.life_timer / 10) % 2 == 0)
+    if (effect_on(EFF_1UP) && (effect_timer(EFF_1UP) / 10) % 2 == 0)
         draw_string("1UP", 72, 25);
 
-    /* power-up HUD: label + drain bar */
+    /* power-up HUD: one labelled drain bar per active effect (1UP has no label
+     * and is skipped — it's the flash above).  Bars stack top to bottom. */
     int hud_y = 60;
     const int BAR_W = 150, BAR_H = 6;
 
-    if (model.speed_boost) {
-        draw_string("SPEED", 10, hud_y);
-        int rem = (SPEED_BOOST_DURATION - model.speed_timer) * BAR_W / SPEED_BOOST_DURATION;
+    for (int i = 0; i < EFFECT_COUNT; i++) {
+        const EffectDesc *d = &effect_table[i];
+        if (d->label == NULL || !effect_on((EffectId) i)) continue;
+        draw_string(d->label, 10, hud_y);
+        int rem = (d->duration - effect_timer((EffectId) i)) * BAR_W / d->duration;
         vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
-        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xFFFF00);
+        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, d->bar_color);
         hud_y += 25;
-    }
-    if (model.freeze_active) {
-        draw_string("FREEZE", 10, hud_y);
-        int rem = (FREEZE_DURATION - model.freeze_timer) * BAR_W / FREEZE_DURATION;
-        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
-        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0x00FFFF);
-        hud_y += 25;
-    }
-    if (model.wall_break) {
-        draw_string("BREAKER", 10, hud_y);
-        int rem = (WALL_BREAK_DURATION - model.wall_break_timer) * BAR_W / WALL_BREAK_DURATION;
-        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
-        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xFF8800);
-        hud_y += 25;
-    }
-    if (model.ghosts_scared) {
-        draw_string("SCARED", 10, hud_y);
-        int rem = (SCARED_DURATION - model.scared_timer) * BAR_W / SCARED_DURATION;
-        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
-        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0x2121FF);
-        hud_y += 25;
-    }
-    if (model.invisibility_active) {
-        draw_string("INVIS", 10, hud_y);
-        int rem = (INVIS_DURATION - model.invis_timer) * BAR_W / INVIS_DURATION;
-        vg_draw_rectangle(10, hud_y + 12, BAR_W, BAR_H, 0x444444);
-        vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, 0xAAEEFF);
     }
 }

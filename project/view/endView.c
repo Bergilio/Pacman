@@ -1,10 +1,5 @@
 #include "viewInternal.h"
 
-static void draw_cursor(void) {
-    vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
-    vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
-}
-
 /* Shared win/lose layout: panel, big title, final score, two buttons, cursor. */
 static void render_end_screen(const char *title, int title_len, uint32_t bg,
                               uint32_t border, const uint32_t col[END_OPT_COUNT],

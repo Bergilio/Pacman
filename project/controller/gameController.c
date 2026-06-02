@@ -58,21 +58,23 @@ void controller_update_game(void) {
     if (model.state != STATE_PLAYING) return;
 
     /* The Ghost machine simulates only Blinky: it drives it (blinky_drive),
-     * ticks the cosmetic effect timers (model_tick_effects) and ships Blinky's
+     * ticks the cosmetic effect timers (effects_tick) and ships Blinky's
      * position.  Everything else — Pacman, AI ghosts, scatter/chase, collisions —
      * is the host's job and arrives over serial, so it never touches
      * ghost_update_all, model_game_update or the host-frame snapshot. */
     if (model_is_serial_client()) {
         model.animation_tick++;
         blinky_drive();
-        model_tick_effects();
+        effects_tick();
         serial_sync_send_blinky();
         return;
     }
 
-    pacman_update();
-    if (model.speed_boost)
-        pacman_update();
+    entity_step_controlled(&model.pacman);
+    model.animation_tick++;
+    model.ghost_release_timer++;
+    if (effect_on(EFF_SPEED))
+        entity_step_controlled(&model.pacman);
 
     ghost_update_all();
 

@@ -2,6 +2,7 @@
 #include "serial/serial.h"
 #include "serial/uart.h"
 #include "model/model.h"
+#include "view/layout.h"
 
 /* ====================================================================== */
 /*  Receive side — decode incoming packets into the model                 */
@@ -13,7 +14,7 @@
  * The host streams several packet types to the Ghost machine.  Each starts
  * with one HEADER byte followed by a fixed PAYLOAD whose length depends on the
  * packet type.  The header is recognised in handle_command_byte(); it sets
- * ghost_sync_id and arms the collector (ghost_sync_state = 1).  The next
+ * packet_id and arms the collector (packet_pos = 1).  The next
  * payload_len(id) bytes are buffered, and apply_sync_packet() decodes them once
  * the payload is complete.
  *
@@ -34,10 +35,10 @@
  * whose values happen to match protocol letters (e.g. 'E'=PAUSE) are not
  * misinterpreted mid-packet.
  */
-static uint8_t   ghost_sync_state = 0;  /* 0=idle, 1..len=collecting payload bytes */
-static uint8_t   ghost_sync_id    = 0;  /* packet type: 0=state, 7=map, 1-4/6=entity */
-static Direction ghost_sync_dir   = DIR_NONE;
-static uint8_t   ghost_sync_buf[5];
+static uint8_t   packet_pos = 0;  /* 0=idle, 1..len=collecting payload bytes */
+static uint8_t   packet_id  = 0;  /* packet type: 0=state, 7=map, 1-4/6=entity */
+static Direction packet_dir = DIR_NONE;
+static uint8_t   packet_buf[5];
 
 /* Payload length in bytes for each packet type. */
 static uint8_t payload_len(uint8_t id) {
@@ -46,43 +47,39 @@ static uint8_t payload_len(uint8_t id) {
     return 4;                /* entity position */
 }
 
-/* Apply a completed payload, dispatched by ghost_sync_id. */
+/* Apply a completed payload, dispatched by packet_id. */
 static void apply_sync_packet(void) {
-    if (ghost_sync_id == 7) {            /* map delta: row, col, new tile */
-        model_set_tile(ghost_sync_buf[0], ghost_sync_buf[1], (char) ghost_sync_buf[2]);
-    } else if (ghost_sync_id == 0) {     /* state: score, lives, flags, fruit_vis */
-        model.score = (ghost_sync_buf[0] << 8) | ghost_sync_buf[1];
+    if (packet_id == 7) {            /* map delta: row, col, new tile */
+        model_set_tile(packet_buf[0], packet_buf[1], (char) packet_buf[2]);
+    } else if (packet_id == 0) {     /* state: score, lives, flags, fruit_vis */
+        model.score = (packet_buf[0] << 8) | packet_buf[1];
 
-        int new_lives = ghost_sync_buf[2];
-        if (new_lives > model.lives) {   /* gained a life (apple) → 1UP flash */
-            model.life_gained = true;
-            model.life_timer  = 0;
-        }
+        int new_lives = packet_buf[2];
+        if (new_lives > model.lives)     /* gained a life (apple) → 1UP flash */
+            effect_start(EFF_1UP);
         model.lives = new_lives;
 
-        uint8_t flags = ghost_sync_buf[3];
-        bool new_scared = (flags & 0x01) != 0;
-        if (new_scared && !model.ghosts_scared) model.scared_timer = 0;
-        model.ghosts_scared       = new_scared;
-        model.speed_boost         = (flags & 0x02) != 0;
-        model.freeze_active       = (flags & 0x04) != 0;
-        model.wall_break          = (flags & 0x08) != 0;
-        model.invisibility_active = (flags & 0x10) != 0;
+        /* Apply the synced effect flags by level (self-healing each frame). */
+        uint8_t flags = packet_buf[3];
+        bool was_scared = effect_on(EFF_SCARED);
+        for (int i = 0; i < EFFECT_COUNT; i++)
+            if (effect_table[i].serial_bit)
+                effect_set((EffectId) i, (flags & effect_table[i].serial_bit) != 0);
+        /* Restart the scared timer on its rising edge so the client's flash and
+         * HUD bar line up with the host's. */
+        if (effect_on(EFF_SCARED) && !was_scared) effect_start(EFF_SCARED);
 
-        uint8_t fruit_vis = ghost_sync_buf[4];   /* sprite on/off, host-authority */
-        model.cherry_active     = (fruit_vis & 0x01) != 0;
-        model.strawberry_active = (fruit_vis & 0x02) != 0;
-        model.apple_active      = (fruit_vis & 0x04) != 0;
-        model.melon_active      = (fruit_vis & 0x08) != 0;
-        model.galaxian_active      = (fruit_vis & 0x10) != 0;
+        uint8_t fruit_vis = packet_buf[4];   /* sprite on/off, host-authority */
+        for (int i = 0; i < FRUIT_COUNT; i++)
+            model.fruits[i].active = (fruit_vis & fruit_table[i].serial_bit) != 0;
     } else {                             /* entity position: x_hi x_lo y_hi y_lo */
-        int16_t x = (int16_t)((ghost_sync_buf[0] << 8) | ghost_sync_buf[1]);
-        int16_t y = (int16_t)((ghost_sync_buf[2] << 8) | ghost_sync_buf[3]);
-        Entity *g = (ghost_sync_id == 1) ? &model.pinky  :
-                    (ghost_sync_id == 2) ? &model.inky   :
-                    (ghost_sync_id == 3) ? &model.clyde  :
-                    (ghost_sync_id == 4) ? &model.pacman : &model.blinky;
-        g->x = x; g->y = y; g->dir = ghost_sync_dir;
+        int16_t x = (int16_t)((packet_buf[0] << 8) | packet_buf[1]);
+        int16_t y = (int16_t)((packet_buf[2] << 8) | packet_buf[3]);
+        Entity *g = (packet_id == 1) ? &model.pinky  :
+                    (packet_id == 2) ? &model.inky   :
+                    (packet_id == 3) ? &model.clyde  :
+                    (packet_id == 4) ? &model.pacman : &model.blinky;
+        g->x = x; g->y = y; g->dir = packet_dir;
     }
 }
 
@@ -160,23 +157,23 @@ static void handle_command_byte(uint8_t byte) {
         default:
             /* Start collecting a multi-byte packet (only while in-game). */
             if (model.state != STATE_PLAYING) {
-                ghost_sync_state = 0;
+                packet_pos = 0;
                 break;
             }
             if (byte == SERIAL_STATE) {
-                ghost_sync_id    = 0;
-                ghost_sync_state = 1;
+                packet_id  = 0;
+                packet_pos = 1;
             } else if (byte == SERIAL_MAP_DELTA) {
-                ghost_sync_id    = 7;
-                ghost_sync_state = 1;
+                packet_id  = 7;
+                packet_pos = 1;
             } else {
                 /* Entity position header: high nibble = id, low nibble = dir */
                 uint8_t hi = (byte >> 4) & 0x0F;
                 uint8_t lo = byte & 0x0F;
                 if (((hi >= 1 && hi <= 4) || hi == 6) && lo <= DIR_RIGHT) {
-                    ghost_sync_id    = hi;
-                    ghost_sync_dir   = (Direction) lo;
-                    ghost_sync_state = 1;
+                    packet_id  = hi;
+                    packet_dir = (Direction) lo;
+                    packet_pos = 1;
                 }
             }
             break;
@@ -194,12 +191,12 @@ void serial_sync_handle_byte(uint8_t byte) {
     /* Payload bytes of a multi-byte packet must be consumed before the command
      * dispatch can misinterpret them as protocol commands.  The length depends
      * on the packet type (set when its header arrived). */
-    uint8_t plen = payload_len(ghost_sync_id);
-    if (ghost_sync_state >= 1 && ghost_sync_state <= plen && model.state == STATE_PLAYING) {
-        ghost_sync_buf[ghost_sync_state - 1] = byte;
-        if (++ghost_sync_state == plen + 1) {
+    uint8_t plen = payload_len(packet_id);
+    if (packet_pos >= 1 && packet_pos <= plen && model.state == STATE_PLAYING) {
+        packet_buf[packet_pos - 1] = byte;
+        if (++packet_pos == plen + 1) {
             apply_sync_packet();
-            ghost_sync_state = 0;
+            packet_pos = 0;
         }
         return;
     }
@@ -236,16 +233,14 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
     /* 1. State packet — 5-byte payload: score(2), lives(1), flags(1), fruit_vis(1) */
     /* scatter_mode is host-local (not synced), so it's left out and the rest
      * pack down into bits 0-4, freeing bits 5-7 for future effect flags. */
-    uint8_t flags = (model.ghosts_scared       ? 0x01 : 0)
-                  | (model.speed_boost         ? 0x02 : 0)
-                  | (model.freeze_active       ? 0x04 : 0)
-                  | (model.wall_break          ? 0x08 : 0)
-                  | (model.invisibility_active ? 0x10 : 0);
-    uint8_t fruit_vis = (model.cherry_active     ? 0x01 : 0)
-                      | (model.strawberry_active ? 0x02 : 0)
-                      | (model.apple_active      ? 0x04 : 0)
-                      | (model.melon_active      ? 0x08 : 0)
-                      | (model.galaxian_active      ? 0x10 : 0);
+    uint8_t flags = 0;
+    for (int i = 0; i < EFFECT_COUNT; i++)
+        if (effect_table[i].serial_bit && effect_on((EffectId) i))
+            flags |= effect_table[i].serial_bit;
+    uint8_t fruit_vis = 0;
+    for (int i = 0; i < FRUIT_COUNT; i++)
+        if (model.fruits[i].active)
+            fruit_vis |= fruit_table[i].serial_bit;
     serial_send(SERIAL_STATE);
     serial_send_u16((uint16_t) model.score);
     serial_send((uint8_t) model.lives);

@@ -26,7 +26,7 @@ static void handle_ghost_collisions(void) {
     if (!(blinky_hit || pinky_hit || inky_hit || clyde_hit))
         return;
 
-    if (model.ghosts_scared) {
+    if (effect_on(EFF_SCARED)) {
         if (blinky_hit) {
             model.blinky.x = col_to_pixel(13) + 8;
             model.blinky.y = row_to_pixel(13);
@@ -45,7 +45,7 @@ static void handle_ghost_collisions(void) {
         if (pinky_hit) { model.pinky.x = col_to_pixel(13) + 8; model.pinky.y = row_to_pixel(16); model.score += 200; }
         if (inky_hit)  { model.inky.x  = col_to_pixel(11) + 8; model.inky.y  = row_to_pixel(16); model.score += 200; }
         if (clyde_hit) { model.clyde.x = col_to_pixel(15) + 8; model.clyde.y = row_to_pixel(16); model.score += 200; }
-    } else if (!model.invisibility_active) {
+    } else if (!effect_on(EFF_INVIS)) {
         model.lives--;
         if (model.lives <= 0)
             model.state = STATE_LOSE;
@@ -64,16 +64,15 @@ static void handle_pellets(int pac_row, int pac_col, char cell) {
     } else if (cell == 'o') {
         model_set_tile(pac_row, pac_col, ' ');
         model.score += 50;
-        model.ghosts_scared = true;
-        model.scared_timer  = 0;
+        effect_start(EFF_SCARED);
     } else if (cell == '#') {
         model_set_tile(pac_row, pac_col, '*');
     }
 
     if (cell == '.' || cell == 'o') {
         bool pellets_remaining = false;
-        for (int r = 0; r < 36 && !pellets_remaining; r++)
-            for (int c = 0; c < 28 && !pellets_remaining; c++)
+        for (int r = 0; r < MAP_ROWS && !pellets_remaining; r++)
+            for (int c = 0; c < MAP_COLS && !pellets_remaining; c++)
                 if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
                     pellets_remaining = true;
         if (!pellets_remaining)
@@ -81,59 +80,8 @@ static void handle_pellets(int pac_row, int pac_col, char cell) {
     }
 }
 
-/* Makes a fruit appear once its score threshold is hit, and reports a pickup
- * (host-authority).  The caller applies the fruit-specific effect. */
-static bool fruit_step(bool *active, bool *used, int threshold,
-                       int row, int col, int points, int pac_row, int pac_col) {
-    if (!*active && !*used && model.score >= threshold)
-        *active = true;
-    if (*active && pac_row == row && pac_col == col) {
-        *active = false;
-        *used   = true;
-        model.score += points;
-        return true;
-    }
-    return false;
-}
-
-static void update_fruits(int pac_row, int pac_col) {
-    if (fruit_step(&model.cherry_active, &model.cherry_used, CHERRY_SCORE_THRESHOLD,
-                   CHERRY_ROW, CHERRY_COL, 100, pac_row, pac_col)) {
-        model.speed_boost = true; model.speed_timer = 0;
-    }
-    if (fruit_step(&model.strawberry_active, &model.strawberry_used, STRAWBERRY_SCORE_THRESHOLD,
-                   STRAWBERRY_ROW, STRAWBERRY_COL, 150, pac_row, pac_col)) {
-        model.freeze_active = true; model.freeze_timer = 0;
-    }
-    if (fruit_step(&model.apple_active, &model.apple_used, APPLE_SCORE_THRESHOLD,
-                   APPLE_ROW, APPLE_COL, 200, pac_row, pac_col)) {
-        model.lives++; model.life_gained = true; model.life_timer = 0;
-    }
-    if (fruit_step(&model.melon_active, &model.melon_used, MELON_SCORE_THRESHOLD,
-                   MELON_ROW, MELON_COL, 200, pac_row, pac_col)) {
-        model.wall_break = true; model.wall_break_timer = 0;
-    }
-    if (fruit_step(&model.galaxian_active, &model.galaxian_used, GALAXIAN_SCORE_THRESHOLD,
-                   GALAXIAN_ROW, GALAXIAN_COL, 250, pac_row, pac_col)) {
-        model.invisibility_active = true; model.invis_timer = 0;
-        model.scatter_mode = true;        model.mode_timer = 0;
-    }
-}
-
-/* Count down every timed effect (scared, power-ups, 1UP flash) and clear its
- * flag when it runs out.  The serial client calls this directly (for the HUD
- * bars / flash); the host reaches it at the end of model_game_update. */
-void model_tick_effects(void) {
-    if (model.ghosts_scared       && ++model.scared_timer     >= SCARED_DURATION)      model.ghosts_scared       = false;
-    if (model.speed_boost         && ++model.speed_timer      >= SPEED_BOOST_DURATION) model.speed_boost         = false;
-    if (model.freeze_active       && ++model.freeze_timer     >= FREEZE_DURATION)      model.freeze_active       = false;
-    if (model.wall_break          && ++model.wall_break_timer >= WALL_BREAK_DURATION)  model.wall_break          = false;
-    if (model.invisibility_active && ++model.invis_timer      >= INVIS_DURATION)       model.invisibility_active = false;
-    if (model.life_gained         && ++model.life_timer       >= LIFE_FLASH_DURATION)  model.life_gained         = false;
-}
-
 /* Host / single-player / local 2P only.  The serial client receives all of this
- * as authoritative state and instead calls model_tick_effects() on its own. */
+ * as authoritative state and instead calls effects_tick() on its own. */
 void model_game_update(void) {
     handle_ghost_collisions();
 
@@ -142,6 +90,6 @@ void model_game_update(void) {
     char cell    = model_get_tile(pac_row, pac_col);
 
     handle_pellets(pac_row, pac_col, cell);
-    update_fruits(pac_row, pac_col);
-    model_tick_effects();
+    fruits_update(pac_row, pac_col);
+    effects_tick();
 }
