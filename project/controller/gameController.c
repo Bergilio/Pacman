@@ -27,24 +27,24 @@ static void apply_input(InputScheme scheme, uint8_t scancode, Entity *entity) {
 }
 
 void game_handle_kbd(uint8_t scancode) {
-    if (model.multiplayer) {
+    if (mode_is_local_2p()) {
         apply_input(model.settings.mp_pacman_input, scancode, &model.pacman);
-        apply_input(model.settings.mp_blinky_input, scancode, &model.blinky);
-    } else if (model.serial.multiplayer) {
-        Entity *local = model.serial.is_pacman ? &model.pacman : &model.blinky;
+        apply_input(model.settings.mp_blinky_input, scancode, &model.ghosts[GHOST_BLINKY]);
+    } else if (mode_is_serial()) {
+        Entity *local = model.serial.is_pacman ? &model.pacman : &model.ghosts[GHOST_BLINKY];
         apply_input(model.settings.sp_input, scancode, local);
     } else {
         apply_input(model.settings.sp_input, scancode, &model.pacman);
     }
     if (scancode == ESC_MAKE) {
-        if (model.serial.multiplayer) serial_send(SERIAL_PAUSE);
+        if (mode_is_serial()) serial_send(SERIAL_PAUSE);
         ui_enter_paused();
     }
 }
 
 void controller_update_game(void) {
     /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
-    if (model.ui.state == STATE_MP_SETUP && model.serial.multiplayer) {
+    if (model.ui.state == STATE_MP_SETUP && mode_is_serial()) {
         static uint32_t hb = 0;
         if (++hb >= 60) {
             hb = 0;
@@ -84,4 +84,9 @@ void controller_update_game(void) {
     } else {
         model_game_update();
     }
+
+    /* Win/lose is decided here, in the controller — the model only updates lives
+     * and the pellet count.  The host has already shipped the outcome above. */
+    if (model.lives <= 0)                  ui_enter_lose();
+    else if (model.pellets_remaining <= 0) ui_enter_win();
 }

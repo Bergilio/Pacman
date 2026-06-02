@@ -38,10 +38,9 @@ void render_playing(void) {
             draw_xpm(img_fruit[i],
                      col_to_pixel(fruit_table[i].col), row_to_pixel(fruit_table[i].row));
 
-    draw_xpm(*get_ghost_sprite(img_blinky, &model.blinky), model.blinky.x, model.blinky.y);
-    draw_xpm(*get_ghost_sprite(img_pinky,  &model.pinky),  model.pinky.x,  model.pinky.y);
-    draw_xpm(*get_ghost_sprite(img_inky,   &model.inky),   model.inky.x,   model.inky.y);
-    draw_xpm(*get_ghost_sprite(img_clyde,  &model.clyde),  model.clyde.x,  model.clyde.y);
+    for (int i = 0; i < GHOST_COUNT; i++)
+        draw_xpm(*get_ghost_sprite(img_ghost[i], &model.ghosts[i]),
+                 model.ghosts[i].x, model.ghosts[i].y);
     draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
 
     draw_string("SCORE", 10, 10);

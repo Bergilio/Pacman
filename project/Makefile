@@ -11,7 +11,7 @@ LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o \
+         gameController.o mpSetupController.o serialController.o uiController.o \
          -llcf
 
 .include <minix.lcom.mk>
@@ -20,7 +20,7 @@ ${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o
+         gameController.o mpSetupController.o serialController.o uiController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -103,9 +103,6 @@ settingsController.o: controller/settingsController.c controller/controllerInter
 endController.o: controller/endController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/endController.c -o endController.o
 
-
-ghostController.o: controller/ghostController.c controller/controllerInternal.h model/model.h
-	${CC} ${CFLAGS} -c controller/ghostController.c -o ghostController.o
 
 gameController.o: controller/gameController.c controller/controller.h controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/gameController.c -o gameController.o

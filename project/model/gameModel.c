@@ -8,6 +8,21 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
              ghost->y + PAC_SIZE - margin <= model.pacman.y + margin);
 }
 
+/* Extra bookkeeping when the player-controlled Blinky is the ghost eaten. */
+static void blinky_eaten(void) {
+    model.serial.blinky_eaten = true;
+    /* Cooldown only matters over serial (bridges the round-trip until the client
+     * resets Blinky); in local play the reset is instant. */
+    if (mode_is_serial())
+        model.serial.blinky_eat_cooldown = 30;
+    if (blinky_is_player_controlled()) {
+        Entity *b = &model.ghosts[GHOST_BLINKY];
+        b->dir = DIR_NONE;
+        b->next_dir = DIR_NONE;
+        b->last_dir = DIR_RIGHT;
+    }
+}
+
 /* Pacman vs ghosts: eat scared ghosts (host-authority) or lose a life. */
 static void handle_ghost_collisions(void) {
     if (model.serial.blinky_eat_cooldown > 0) model.serial.blinky_eat_cooldown--;
@@ -15,42 +30,32 @@ static void handle_ghost_collisions(void) {
     if (model.lives <= 0)
         return;
 
-    /* Blinky lives on the Ghost machine; while we wait for it to acknowledge the
-     * eat and reset itself, the incoming position keeps overlapping Pacman. The
-     * cooldown stops us from re-scoring it every frame in the meantime. */
-    bool blinky_hit = model.serial.blinky_eat_cooldown == 0 && model_pacman_ghost_collision(&model.blinky);
-    bool pinky_hit  = model_pacman_ghost_collision(&model.pinky);
-    bool inky_hit   = model_pacman_ghost_collision(&model.inky);
-    bool clyde_hit  = model_pacman_ghost_collision(&model.clyde);
-
-    if (!(blinky_hit || pinky_hit || inky_hit || clyde_hit))
+    bool hit[GHOST_COUNT];
+    bool any = false;
+    for (int i = 0; i < GHOST_COUNT; i++) {
+        hit[i] = model_pacman_ghost_collision(&model.ghosts[i]);
+        /* Blinky's incoming serial position keeps overlapping Pacman after we eat
+         * it; the cooldown stops us re-scoring until the client resets it. */
+        if (i == GHOST_BLINKY && model.serial.blinky_eat_cooldown != 0)
+            hit[i] = false;
+        any = any || hit[i];
+    }
+    if (!any)
         return;
 
     if (effect_on(EFF_SCARED)) {
-        if (blinky_hit) {
-            model.blinky.x = col_to_pixel(13) + 8;
-            model.blinky.y = row_to_pixel(13);
-            model.score += 200;
-            model.serial.blinky_eaten = true;
-            /* Cooldown only matters over serial (bridges the round-trip until the
-             * client resets Blinky); in local play the reset is instant. */
-            if (model.serial.multiplayer)
-                model.serial.blinky_eat_cooldown = 30;
-            if (model.multiplayer || model.serial.multiplayer) {
-                model.blinky.dir = DIR_NONE;
-                model.blinky.next_dir = DIR_NONE;
-                model.blinky.last_dir = DIR_RIGHT;
-            }
+        for (int i = 0; i < GHOST_COUNT; i++) {
+            if (!hit[i]) continue;
+            ghost_send_home((GhostId) i);
+            model.score += GHOST_EAT_SCORE;
+            if (i == GHOST_BLINKY)
+                blinky_eaten();
         }
-        if (pinky_hit) { model.pinky.x = col_to_pixel(13) + 8; model.pinky.y = row_to_pixel(16); model.score += 200; }
-        if (inky_hit)  { model.inky.x  = col_to_pixel(11) + 8; model.inky.y  = row_to_pixel(16); model.score += 200; }
-        if (clyde_hit) { model.clyde.x = col_to_pixel(15) + 8; model.clyde.y = row_to_pixel(16); model.score += 200; }
     } else if (!effect_on(EFF_INVIS)) {
         model.lives--;
-        if (model.lives <= 0)
-            model.ui.state = STATE_LOSE;
-        else
+        if (model.lives > 0)
             model_reset_positions();
+        /* lives == 0: game over — the controller switches to STATE_LOSE. */
     }
 }
 
@@ -69,15 +74,8 @@ static void handle_pellets(int pac_row, int pac_col, char cell) {
         model_set_tile(pac_row, pac_col, '*');
     }
 
-    if (cell == '.' || cell == 'o') {
-        bool pellets_remaining = false;
-        for (int r = 0; r < MAP_ROWS && !pellets_remaining; r++)
-            for (int c = 0; c < MAP_COLS && !pellets_remaining; c++)
-                if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
-                    pellets_remaining = true;
-        if (!pellets_remaining)
-            model.ui.state = STATE_WIN;
-    }
+    if (cell == '.' || cell == 'o')
+        --model.pellets_remaining;   /* reaching 0 is a win, detected by the controller */
 }
 
 /* Host / single-player / local 2P only.  The serial client receives all of this
@@ -85,8 +83,8 @@ static void handle_pellets(int pac_row, int pac_col, char cell) {
 void model_game_update(void) {
     handle_ghost_collisions();
 
-    int  pac_col = pixel_to_col(model.pacman.x + 8);
-    int  pac_row = pixel_to_row(model.pacman.y + 8);
+    int  pac_col = entity_col(&model.pacman);
+    int  pac_row = entity_row(&model.pacman);
     char cell    = model_get_tile(pac_row, pac_col);
 
     handle_pellets(pac_row, pac_col, cell);

@@ -1,7 +1,6 @@
 #include "model.h"
 
 void serial_state_init(void) {
-    model.serial.multiplayer      = false;
     model.serial.is_pacman        = true;
     model.serial.connected        = false;
     model.serial.remote_is_pacman = false;
@@ -12,7 +11,7 @@ void serial_state_init(void) {
 
 /* Leave serial mode: clear session flags so the next menu visit starts fresh. */
 void serial_state_disconnect(void) {
-    model.serial.multiplayer    = false;
+    model.mode                  = MODE_SINGLE;
     model.serial.connected      = false;
     model.serial.remote_rematch = false;
 }

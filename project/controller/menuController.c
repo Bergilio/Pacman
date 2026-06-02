@@ -6,18 +6,16 @@
 static void activate_menu_option(void) {
     switch (model.ui.menu_selected) {
         case MENU_SINGLEPLAYER:
-            model.multiplayer = false;
-            model_start_game();            
+            model.mode = MODE_SINGLE;
+            model_start_game();
             break;
         case MENU_MULTIPLAYER:
-            model.multiplayer = true;
-            model.serial.multiplayer = false;
+            model.mode = MODE_LOCAL_2P;
             ui_enter_mp_setup();
             break;
         case MENU_SERIAL:
             serial_state_init();
-            model.serial.multiplayer = true;
-            model.multiplayer = false;
+            model.mode = MODE_SERIAL;
             ui_enter_mp_setup();
             break;
         case MENU_SETTINGS:
@@ -35,11 +33,11 @@ void menu_handle_kbd(uint8_t scancode) {
     switch (scancode) {
         case W_MAKE:
         case UP_MAKE:
-            if (model.ui.menu_selected > 0) model.ui.menu_selected--;
+            model.ui.menu_selected = (MenuOption) ui_nav(model.ui.menu_selected, -1, MENU_OPTION_COUNT);
             break;
         case S_MAKE:
         case DOWN_MAKE:
-            if (model.ui.menu_selected < MENU_OPTION_COUNT - 1) model.ui.menu_selected++;
+            model.ui.menu_selected = (MenuOption) ui_nav(model.ui.menu_selected, +1, MENU_OPTION_COUNT);
             break;
         case ENTER_MAKE:
             activate_menu_option();
@@ -52,15 +50,7 @@ void menu_handle_kbd(uint8_t scancode) {
 }
 
 void menu_handle_mouse(struct packet *pp) {
-    if (model.ui.mouse_x >= MENU_OPT_X && model.ui.mouse_x < MENU_OPT_X + MENU_OPT_W) {
-        for (int i = 0; i < MENU_OPTION_COUNT; i++) {
-            int y = MENU_OPT_Y0 + i * MENU_OPT_GAP;
-            if (model.ui.mouse_y >= y && model.ui.mouse_y < y + MENU_OPT_H) {
-                model.ui.menu_selected = (MenuOption) i;
-                break;
-            }
-        }
-    }
-    if (pp->lb && !model.ui.mouse_lb_prev)
-        activate_menu_option();
+    int hit = ui_list_hit(MENU_OPT_X, MENU_OPT_W, MENU_OPT_Y0, MENU_OPT_GAP, MENU_OPT_H, MENU_OPTION_COUNT);
+    if (hit >= 0) model.ui.menu_selected = (MenuOption) hit;
+    if (ui_clicked(pp)) activate_menu_option();
 }

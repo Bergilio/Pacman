@@ -30,3 +30,16 @@ void ui_enter_mp_setup(void) {
 void ui_enter_wait_rematch(void) {
     model.ui.state = STATE_WAIT_REMATCH;
 }
+
+/* Win and Lose share the end screen: set the outcome, reset the selection and
+ * drop the cursor onto the buttons.  Centralised so a locally decided outcome and
+ * a serial-received one land identically. */
+static void ui_enter_end(GameState result) {
+    model.ui.state        = result;
+    model.ui.end_selected = END_OPT_PLAY_AGAIN;
+    model.ui.mouse_x      = END_OPT_X + END_OPT_W / 2;
+    model.ui.mouse_y      = END_OPT_Y0 + END_OPT_H / 2;
+}
+
+void ui_enter_win(void)  { ui_enter_end(STATE_WIN); }
+void ui_enter_lose(void) { ui_enter_end(STATE_LOSE); }

@@ -12,10 +12,37 @@ bool entity_is_at_decision_point(const Entity *entity) {
     return false;
 }
 
+/* With WALL_BREAK active Pacman phases through interior maze walls, but a handful
+ * of structural walls must stay solid — otherwise he could leave the playfield or
+ * walk into the ghost house.  These regions aren't encoded in the map data, so
+ * they're described here as tile rectangles. */
+#define MAZE_TOP_ROW      3
+#define MAZE_BOTTOM_ROW  32
+#define HOUSE_ROW_MIN    14
+#define HOUSE_ROW_MAX    19
+#define HOUSE_COL_MIN     9
+#define HOUSE_COL_MAX    18
+#define TUNNEL_ROW_MIN   12
+#define TUNNEL_ROW_MAX   22
+#define TUNNEL_LEFT_COL   5    /* solid cols 0..5   flanking the left tunnel  */
+#define TUNNEL_RIGHT_COL 22    /* solid cols 22..27 flanking the right tunnel */
+
+static bool wall_is_unbreakable(int row, int col) {
+    if (row == MAZE_TOP_ROW || row == MAZE_BOTTOM_ROW || col == 0 || col == MAP_COLS - 1)
+        return true;                                        /* outer maze border */
+    if (row >= HOUSE_ROW_MIN && row <= HOUSE_ROW_MAX &&
+        col >= HOUSE_COL_MIN && col <= HOUSE_COL_MAX)
+        return true;                                        /* ghost house shell */
+    if (row >= TUNNEL_ROW_MIN && row <= TUNNEL_ROW_MAX &&
+        (col <= TUNNEL_LEFT_COL || col >= TUNNEL_RIGHT_COL))
+        return true;                                        /* side-tunnel walls */
+    return false;
+}
+
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door) {
     if (dir == DIR_NONE) return false;
-    int col = pixel_to_col(entity->x + 8);
-    int row = pixel_to_row(entity->y + 8);
+    int col = entity_col(entity);
+    int row = entity_row(entity);
     row += DROW[dir];
     col += DCOL[dir];
     if (row < 0 || row >= MAP_ROWS) return false;
@@ -23,13 +50,8 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
     if (col >= MAP_COLS) col = 0;
     char cell = model.map[row][col];
     if (cell == '#') {
-        if (effect_on(EFF_WALL_BREAK) && entity == &model.pacman) {
-            if (row == 3 || row == 32 || col == 0 || col == 27) return false;
-            if (row >= 14 && row <= 19 && col >= 9 && col <= 18) return false;
-            if (row >= 12 && row <= 22 && col <= 5) return false;
-            if (row >= 12 && row <= 22 && col >= 22) return false;
-            return true;
-        }
+        if (effect_on(EFF_WALL_BREAK) && entity == &model.pacman)
+            return !wall_is_unbreakable(row, col);
         return false;
     }
     if (cell == '=') return allow_ghost_door;

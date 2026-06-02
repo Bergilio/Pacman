@@ -9,7 +9,6 @@
  * dependency (same pattern as effects.h and fruits.h).
  */
 typedef struct {
-    bool     multiplayer;
     bool     is_pacman;
     bool     connected;
     bool     remote_is_pacman;

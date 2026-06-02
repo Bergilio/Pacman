@@ -45,7 +45,7 @@ void render_mp_setup(void) {
     vg_clear();
     vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
 
-    if (model.serial.multiplayer) {
+    if (mode_is_serial()) {
         render_serial_setup();
     } else {
         draw_string_scaled("MULTIPLAYER", (SCREEN_W - 11 * 27) / 2, 60, 3);

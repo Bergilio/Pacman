@@ -6,15 +6,14 @@
 
 /* Back to the main menu.  In serial, tell the opponent to leave too. */
 static void go_to_menu(void) {
-    if (model.serial.multiplayer)
+    if (mode_is_serial())
         serial_send(SERIAL_MENU);
-    serial_state_disconnect();
-    model.multiplayer = false;
+    serial_state_disconnect();   /* also drops the mode back to single-player */
     ui_enter_menu();
 }
 
 static void play_again(void) {
-    if (model.serial.multiplayer) {
+    if (mode_is_serial()) {
         serial_send(SERIAL_REMATCH);
         if (model.serial.remote_rematch) {
             /* opponent already asked — restart together right away */
@@ -23,7 +22,7 @@ static void play_again(void) {
         } else {
             ui_enter_wait_rematch();
         }
-    } else if (model.multiplayer) {
+    } else if (mode_is_local_2p()) {
         /* local 2-player: back to the setup screen to reconfigure controls */
         ui_enter_mp_setup();
     } else {
@@ -42,11 +41,11 @@ void endscreen_handle_kbd(uint8_t scancode) {
     switch (scancode) {
         case W_MAKE:
         case UP_MAKE:
-            model.ui.end_selected = (EndOption)((model.ui.end_selected - 1 + END_OPT_COUNT) % END_OPT_COUNT);
+            model.ui.end_selected = (EndOption) ui_nav(model.ui.end_selected, -1, END_OPT_COUNT);
             break;
         case S_MAKE:
         case DOWN_MAKE:
-            model.ui.end_selected = (EndOption)((model.ui.end_selected + 1) % END_OPT_COUNT);
+            model.ui.end_selected = (EndOption) ui_nav(model.ui.end_selected, +1, END_OPT_COUNT);
             break;
         case ENTER_MAKE:
             activate_end_option();
@@ -59,23 +58,11 @@ void endscreen_handle_kbd(uint8_t scancode) {
 }
 
 void endscreen_handle_mouse(struct packet *pp) {
-    /* confinar cursor ao painel */
-    if (model.ui.mouse_x < END_PANEL_X)                   model.ui.mouse_x = END_PANEL_X;
-    if (model.ui.mouse_x > END_PANEL_X + END_PANEL_W - 1) model.ui.mouse_x = END_PANEL_X + END_PANEL_W - 1;
-    if (model.ui.mouse_y < END_PANEL_Y)                   model.ui.mouse_y = END_PANEL_Y;
-    if (model.ui.mouse_y > END_PANEL_Y + END_PANEL_H - 1) model.ui.mouse_y = END_PANEL_Y + END_PANEL_H - 1;
+    ui_clamp_panel(END_PANEL_X, END_PANEL_Y, END_PANEL_W, END_PANEL_H);
 
-    if (model.ui.mouse_x >= END_OPT_X && model.ui.mouse_x < END_OPT_X + END_OPT_W) {
-        for (int i = 0; i < END_OPT_COUNT; i++) {
-            int y = END_OPT_Y0 + i * END_OPT_GAP;
-            if (model.ui.mouse_y >= y && model.ui.mouse_y < y + END_OPT_H) {
-                model.ui.end_selected = (EndOption) i;
-                break;
-            }
-        }
-    }
-    if (pp->lb && !model.ui.mouse_lb_prev)
-        activate_end_option();
+    int hit = ui_list_hit(END_OPT_X, END_OPT_W, END_OPT_Y0, END_OPT_GAP, END_OPT_H, END_OPT_COUNT);
+    if (hit >= 0) model.ui.end_selected = (EndOption) hit;
+    if (ui_clicked(pp)) activate_end_option();
 }
 
 /* Waiting for the opponent to accept a rematch: the only action is to cancel,
@@ -86,6 +73,6 @@ void wait_rematch_handle_kbd(uint8_t scancode) {
 }
 
 void wait_rematch_handle_mouse(struct packet *pp) {
-    if (pp->lb && !model.ui.mouse_lb_prev)
+    if (ui_clicked(pp))
         go_to_menu();
 }

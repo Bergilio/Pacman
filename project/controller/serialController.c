@@ -74,10 +74,10 @@ static void apply_sync_packet(void) {
     } else {                             /* entity position: x_hi x_lo y_hi y_lo */
         int16_t x = (int16_t)((packet_buf[0] << 8) | packet_buf[1]);
         int16_t y = (int16_t)((packet_buf[2] << 8) | packet_buf[3]);
-        Entity *g = (packet_id == 1) ? &model.pinky  :
-                    (packet_id == 2) ? &model.inky   :
-                    (packet_id == 3) ? &model.clyde  :
-                    (packet_id == 4) ? &model.pacman : &model.blinky;
+        Entity *g = (packet_id == 1) ? &model.ghosts[GHOST_PINKY]  :
+                    (packet_id == 2) ? &model.ghosts[GHOST_INKY]   :
+                    (packet_id == 3) ? &model.ghosts[GHOST_CLYDE]  :
+                    (packet_id == 4) ? &model.pacman : &model.ghosts[GHOST_BLINKY];
         g->x = x; g->y = y; g->dir = packet_dir;
     }
 }
@@ -100,11 +100,10 @@ static void handle_setup_byte(uint8_t byte) {
  * position packets — only Blinky is ours to reset, so resetting the rest here
  * would just be overwritten by the next host frame. */
 static void reset_blinky_home(void) {
-    model.blinky.x = col_to_pixel(13) + 8;
-    model.blinky.y = row_to_pixel(13);
-    model.blinky.dir = DIR_NONE;
-    model.blinky.next_dir = DIR_NONE;
-    model.blinky.last_dir = DIR_RIGHT;
+    ghost_send_home(GHOST_BLINKY);
+    model.ghosts[GHOST_BLINKY].dir = DIR_NONE;
+    model.ghosts[GHOST_BLINKY].next_dir = DIR_NONE;
+    model.ghosts[GHOST_BLINKY].last_dir = DIR_RIGHT;
 }
 
 /* One-byte protocol commands and packet headers (anything not a payload byte). */
@@ -131,8 +130,8 @@ static void handle_command_byte(uint8_t byte) {
          * flags and the sprite in the STATE fruit_vis bitmask, both by level. */
         /* Serial is Pacman (host) vs Ghost (client): the host sends its own
          * outcome, so the client — always the Ghost — shows the opposite. */
-        case SERIAL_WIN:       model.ui.state = STATE_LOSE; break;
-        case SERIAL_LOSE:      model.ui.state = STATE_WIN;  break;
+        case SERIAL_WIN:       ui_enter_lose(); break;
+        case SERIAL_LOSE:      ui_enter_win();  break;
         case SERIAL_REMATCH:
             /* Opponent wants to play again.  If we were already waiting, both
              * sides agree — fire the start so we restart in lockstep. */
@@ -174,11 +173,11 @@ static void handle_command_byte(uint8_t byte) {
 }
 
 void serial_sync_handle_byte(uint8_t byte) {
-    if (model.ui.state == STATE_MP_SETUP && model.serial.multiplayer) {
+    if (model.ui.state == STATE_MP_SETUP && mode_is_serial()) {
         handle_setup_byte(byte);
         return;
     }
-    if (!model.serial.multiplayer)
+    if (!mode_is_serial())
         return;
 
     /* Payload bytes of a multi-byte packet must be consumed before the command
@@ -216,8 +215,8 @@ static void serial_send_entity(uint8_t header, const Entity *e) {
 SerialSnapshot serial_sync_snapshot(void) {
     SerialSnapshot s;
     s.lives    = model.lives;
-    s.pac_col  = pixel_to_col(model.pacman.x + 8);
-    s.pac_row  = pixel_to_row(model.pacman.y + 8);
+    s.pac_col  = entity_col(&model.pacman);
+    s.pac_row  = entity_row(&model.pacman);
     s.map_tile = model_get_tile(s.pac_row, s.pac_col);
     return s;
 }
@@ -241,7 +240,7 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
     serial_send(fruit_vis);
 
     /* 2. Pacman + AI ghost positions (4-byte payload each) */
-    const Entity  *ai[4]  = { &model.pacman, &model.pinky, &model.inky, &model.clyde };
+    const Entity  *ai[4]  = { &model.pacman, &model.ghosts[GHOST_PINKY], &model.ghosts[GHOST_INKY], &model.ghosts[GHOST_CLYDE] };
     const uint8_t  hdr[4] = { SERIAL_PACMAN_POS, SERIAL_GHOST_PINKY, SERIAL_GHOST_INKY, SERIAL_GHOST_CLYDE };
     for (int i = 0; i < 4; i++)
         serial_send_entity(hdr[i], ai[i]);
@@ -258,10 +257,10 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
     /* 4. Event signals — only for things not carried as state every frame. */
     if (model.lives < before.lives && model.lives > 0)    serial_send(SERIAL_LIFE_LOST);
     if (model.serial.blinky_eaten) { serial_send(SERIAL_BLINKY_EATEN); model.serial.blinky_eaten = false; }
-    if (model.ui.state == STATE_WIN)                          serial_send(SERIAL_WIN);
-    if (model.ui.state == STATE_LOSE)                         serial_send(SERIAL_LOSE);
+    if (model.pellets_remaining <= 0)                        serial_send(SERIAL_WIN);
+    if (model.lives <= 0)                                    serial_send(SERIAL_LOSE);
 }
 
 void serial_sync_send_blinky(void) {
-    serial_send_entity(SERIAL_BLINKY_POS, &model.blinky);
+    serial_send_entity(SERIAL_BLINKY_POS, &model.ghosts[GHOST_BLINKY]);
 }

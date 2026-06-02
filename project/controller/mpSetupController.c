@@ -24,9 +24,9 @@ static void mp_cycle(int dir) {
 /* --- Mouse handler --- */
 
 void mp_setup_handle_mouse(struct packet *pp) {
-    if (!(pp->lb && !model.ui.mouse_lb_prev)) return;
+    if (!ui_clicked(pp)) return;
 
-    if (model.serial.multiplayer) {
+    if (mode_is_serial()) {
         /* clica no botão PACMAN ou GHOST */
         int btn_w = 160, btn_gap = 40;
         int left_x  = (SCREEN_W - 2 * btn_w - btn_gap) / 2;
@@ -60,7 +60,7 @@ void mp_setup_handle_mouse(struct packet *pp) {
 /* --- Keyboard handler --- */
 
 void mp_setup_handle_kbd(uint8_t scancode) {
-    if (model.serial.multiplayer) {
+    if (mode_is_serial()) {
         switch (scancode) {
             case LEFT_MAKE:
             case A_MAKE:
@@ -99,7 +99,7 @@ void mp_setup_handle_kbd(uint8_t scancode) {
         case D_MAKE:     mp_cycle(+1); break;
         case ENTER_MAKE: model_start_game(); break;
         case ESC_MAKE:
-            model.multiplayer = false;
+            model.mode = MODE_SINGLE;
             model.settings.mp_pacman_input = INPUT_WASD;
             model.settings.mp_blinky_input = INPUT_ARROWS;
             ui_enter_menu();

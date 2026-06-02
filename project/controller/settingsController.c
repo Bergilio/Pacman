@@ -21,7 +21,7 @@ void settings_handle_kbd(uint8_t scancode) {
 }
 
 void settings_handle_mouse(struct packet *pp) {
-    if (!(pp->lb && !model.ui.mouse_lb_prev)) return;
+    if (!ui_clicked(pp)) return;
     if (model.ui.mouse_y >= GRID_START_Y && model.ui.mouse_y < GRID_START_Y + GRID_BTN_H) {
         for (int s = 0; s < INPUT_SCHEME_COUNT; s++) {
             int bx = GRID_BTNS_X + s * (GRID_BTN_W + GRID_BTN_GAP);
