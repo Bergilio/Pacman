@@ -67,11 +67,11 @@ void controller_update_game(void) {
         return;
     }
 
-    entity_step_controlled(&model.pacman);
+    entity_step_controlled(&model.pacman, false);
     model.animation_tick++;
     model.ghost_ai.release_timer++;
     if (effect_on(EFF_SPEED))
-        entity_step_controlled(&model.pacman);
+        entity_step_controlled(&model.pacman, false);
 
     ghost_update_all();
 

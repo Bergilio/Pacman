@@ -30,6 +30,6 @@ static inline Direction dir_opposite(Direction d) {
 bool entity_is_at_decision_point(const Entity *entity);
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door);
 void entity_update_position(Entity *entity);
-void entity_step_controlled(Entity *entity);
+void entity_step_controlled(Entity *entity, bool allow_ghost_door);
 
 #endif

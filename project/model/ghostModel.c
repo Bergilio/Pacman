@@ -62,9 +62,12 @@ static void ghost_move_scared(Entity *ghost, bool allow_ghost_door) {
 /* Frozen still, half speed while scared.  Shared by local 2P (via
  * ghost_update_all) and the serial client. */
 void blinky_drive(void) {
+    Entity *b = &model.ghosts[GHOST_BLINKY];
     if (effect_on(EFF_FREEZE)) return;
     if (effect_on(EFF_SCARED) && effect_timer(EFF_SCARED) % 2 != 0) return;
-    entity_step_controlled(&model.ghosts[GHOST_BLINKY]);
+    /* Player Blinky may cross the house gate only while inside — enough to climb
+     * out after being eaten, but he can't duck back in to hide or be farmed. */
+    entity_step_controlled(b, ghost_is_inside_house(b));
 }
 
 /* ====================================================================== */
@@ -157,8 +160,10 @@ typedef struct {
 
 /* Indexed by GhostId, in lockstep with model.ghosts[]. */
 static const GhostDesc ghost_table[GHOST_COUNT] = {
-    /* Blinky leaves immediately (delay 0), so its exit cell is never used. */
-    [GHOST_BLINKY] = { 0,                     13, 13, DIR_LEFT, 16, 13,  0, 27, blinky_chase },
+    /* Blinky leaves immediately (delay 0), so its exit cell is never used.  He
+     * spawns INSIDE the house: when eaten he returns here, out of Pacman's reach,
+     * so a passive player-Blinky can't be farmed for score at the door. */
+    [GHOST_BLINKY] = { 0,                     15, 13, DIR_LEFT, 16, 13,  0, 27, blinky_chase },
     [GHOST_PINKY]  = { GHOST_RELEASE_STEP,    16, 13, DIR_UP,   16, 13,  0,  0, pinky_chase  },
     [GHOST_INKY]   = { 2 * GHOST_RELEASE_STEP,16, 11, DIR_UP,   16, 11, 35, 27, inky_chase   },
     [GHOST_CLYDE]  = { 3 * GHOST_RELEASE_STEP,16, 15, DIR_UP,   16, 15, 35,  0, clyde_chase  },

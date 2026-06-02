@@ -61,8 +61,10 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
 /* One frame of movement for a player-controlled entity (Pacman, or Blinky in 2P):
  * apply a queued reversal immediately, otherwise commit the queued turn at a
  * decision point, advance one pixel, and clamp to the screen.  The caller owns
- * any extra per-entity bookkeeping (e.g. Pacman's animation/release counters). */
-void entity_step_controlled(Entity *entity) {
+ * any extra per-entity bookkeeping (e.g. Pacman's animation/release counters).
+ * allow_ghost_door lets the entity cross the '=' house gate (Pacman never may;
+ * a player-driven Blinky may, but only to leave the house — see blinky_drive). */
+void entity_step_controlled(Entity *entity, bool allow_ghost_door) {
     /* 1. Immediate reversal: a 180° turn can be taken anywhere, not just at a tile. */
     if (entity->next_dir != DIR_NONE && entity->dir != DIR_NONE) {
         if (entity->next_dir == dir_opposite(entity->dir))
@@ -72,13 +74,13 @@ void entity_step_controlled(Entity *entity) {
     /* 2. At a decision point, commit the queued turn if possible; stop if walled. */
     if (entity_is_at_decision_point(entity)) {
         if (entity->next_dir != DIR_NONE) {
-            if (entity_can_move(entity, entity->next_dir, false)) {
+            if (entity_can_move(entity, entity->next_dir, allow_ghost_door)) {
                 entity->dir = entity->next_dir;
             } else if (entity->dir == DIR_NONE) {
                 entity->last_dir = entity->next_dir;
             }
         }
-        if (entity->dir != DIR_NONE && !entity_can_move(entity, entity->dir, false))
+        if (entity->dir != DIR_NONE && !entity_can_move(entity, entity->dir, allow_ghost_door))
             entity->dir = DIR_NONE;
     }
 
