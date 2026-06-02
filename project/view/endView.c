@@ -25,7 +25,7 @@ static void render_end_screen(const char *title, int title_len, uint32_t bg,
         uint16_t tx = (uint16_t)(END_OPT_X + (END_OPT_W - len * 9) / 2);
         uint16_t ty = (uint16_t)(oy + (END_OPT_H - 8) / 2);
 
-        if (i == model.end_selected) {
+        if (i == model.ui.end_selected) {
             vg_draw_rectangle(END_OPT_X - 4, oy - 4, END_OPT_W + 8, END_OPT_H + 8, 0xFFFFFF);
             vg_draw_rectangle(END_OPT_X, oy, END_OPT_W, END_OPT_H, col_sel[i]);
         } else {

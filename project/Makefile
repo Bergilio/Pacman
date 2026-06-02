@@ -8,19 +8,19 @@ RM = rm -f
 
 DPADD += ${LIBLCF}
 LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         ghostController.o gameController.o mpSetupController.o serialController.o \
+         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o uiController.o \
          -llcf
 
 .include <minix.lcom.mk>
 
 ${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         ghostController.o gameController.o mpSetupController.o serialController.o
+         ghostController.o gameController.o mpSetupController.o serialController.o uiController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -40,13 +40,16 @@ serial.o: serial/serial.c serial/serial.h serial/uart.h
 serialController.o: controller/serialController.c controller/serialController.h serial/serial.h serial/uart.h model/model.h
 	${CC} ${CFLAGS} -c controller/serialController.c -o serialController.o
 
+uiController.o: controller/uiController.c controller/controllerInternal.h model/model.h view/layout.h
+	${CC} ${CFLAGS} -c controller/uiController.c -o uiController.o
+
 initModel.o: model/initModel.c model/model.h
 	${CC} ${CFLAGS} -c model/initModel.c -o initModel.o
 
 mapModel.o: model/mapModel.c model/model.h
 	${CC} ${CFLAGS} -c model/mapModel.c -o mapModel.o
 
-entityModel.o: model/entityModel.c model/model.h
+entityModel.o: model/entityModel.c model/entityModel.h model/model.h
 	${CC} ${CFLAGS} -c model/entityModel.c -o entityModel.o
 
 ghostModel.o: model/ghostModel.c model/model.h
@@ -60,6 +63,9 @@ effectModel.o: model/effectModel.c model/model.h model/effects.h
 
 fruitModel.o: model/fruitModel.c model/model.h model/fruits.h
 	${CC} ${CFLAGS} -c model/fruitModel.c -o fruitModel.o
+
+serialModel.o: model/serialModel.c model/serialModel.h model/model.h
+	${CC} ${CFLAGS} -c model/serialModel.c -o serialModel.o
 
 view.o: view/view.c view/view.h view/viewInternal.h sprites/wall_tiles.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o

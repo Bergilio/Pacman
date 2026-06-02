@@ -20,7 +20,7 @@ void render_menu(void) {
         uint16_t tx = (uint16_t)(MENU_OPT_X + (MENU_OPT_W - len * 9) / 2);
         uint16_t ty = (uint16_t)(oy + (MENU_OPT_H - 8) / 2);
 
-        if (i == (int) model.menu_selected) {
+        if (i == (int) model.ui.menu_selected) {
             vg_draw_rectangle(MENU_OPT_X - 4, oy - 4, MENU_OPT_W + 8, MENU_OPT_H + 8, 0xFFFFFF);
             vg_draw_rectangle(MENU_OPT_X, oy, MENU_OPT_W, MENU_OPT_H, COLOR_SEL[i]);
         } else {

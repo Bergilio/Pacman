@@ -10,7 +10,7 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
 
 /* Pacman vs ghosts: eat scared ghosts (host-authority) or lose a life. */
 static void handle_ghost_collisions(void) {
-    if (model.blinky_eat_cooldown > 0) model.blinky_eat_cooldown--;
+    if (model.serial.blinky_eat_cooldown > 0) model.serial.blinky_eat_cooldown--;
 
     if (model.lives <= 0)
         return;
@@ -18,7 +18,7 @@ static void handle_ghost_collisions(void) {
     /* Blinky lives on the Ghost machine; while we wait for it to acknowledge the
      * eat and reset itself, the incoming position keeps overlapping Pacman. The
      * cooldown stops us from re-scoring it every frame in the meantime. */
-    bool blinky_hit = model.blinky_eat_cooldown == 0 && model_pacman_ghost_collision(&model.blinky);
+    bool blinky_hit = model.serial.blinky_eat_cooldown == 0 && model_pacman_ghost_collision(&model.blinky);
     bool pinky_hit  = model_pacman_ghost_collision(&model.pinky);
     bool inky_hit   = model_pacman_ghost_collision(&model.inky);
     bool clyde_hit  = model_pacman_ghost_collision(&model.clyde);
@@ -31,12 +31,12 @@ static void handle_ghost_collisions(void) {
             model.blinky.x = col_to_pixel(13) + 8;
             model.blinky.y = row_to_pixel(13);
             model.score += 200;
-            model.blinky_eaten = true;
+            model.serial.blinky_eaten = true;
             /* Cooldown only matters over serial (bridges the round-trip until the
              * client resets Blinky); in local play the reset is instant. */
-            if (model.serial_multiplayer)
-                model.blinky_eat_cooldown = 30;
-            if (model.multiplayer || model.serial_multiplayer) {
+            if (model.serial.multiplayer)
+                model.serial.blinky_eat_cooldown = 30;
+            if (model.multiplayer || model.serial.multiplayer) {
                 model.blinky.dir = DIR_NONE;
                 model.blinky.next_dir = DIR_NONE;
                 model.blinky.last_dir = DIR_RIGHT;
@@ -48,7 +48,7 @@ static void handle_ghost_collisions(void) {
     } else if (!effect_on(EFF_INVIS)) {
         model.lives--;
         if (model.lives <= 0)
-            model.state = STATE_LOSE;
+            model.ui.state = STATE_LOSE;
         else
             model_reset_positions();
     }
@@ -76,7 +76,7 @@ static void handle_pellets(int pac_row, int pac_col, char cell) {
                 if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
                     pellets_remaining = true;
         if (!pellets_remaining)
-            model.state = STATE_WIN;
+            model.ui.state = STATE_WIN;
     }
 }
 

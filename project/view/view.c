@@ -92,8 +92,8 @@ xpm_image_t *current_pac_img(void) {
 
 /* White crosshair at the current mouse position. */
 void draw_cursor(void) {
-    vg_draw_rectangle(model.mouse_x - 1, model.mouse_y - 4, 3, 9, 0xFFFFFF);
-    vg_draw_rectangle(model.mouse_x - 4, model.mouse_y - 1, 9, 3, 0xFFFFFF);
+    vg_draw_rectangle(model.ui.mouse_x - 1, model.ui.mouse_y - 4, 3, 9, 0xFFFFFF);
+    vg_draw_rectangle(model.ui.mouse_x - 4, model.ui.mouse_y - 1, 9, 3, 0xFFFFFF);
 }
 
 void draw_number(int num, uint16_t x, uint16_t y) {
@@ -172,7 +172,7 @@ xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost) {
 }
 
 void view_draw_game(void) {
-    switch (model.state) {
+    switch (model.ui.state) {
         case STATE_PLAYING:  render_playing();  break;
         case STATE_MENU:     render_menu();     break;
         case STATE_PAUSED:   render_pause();    break;

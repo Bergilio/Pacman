@@ -1,4 +1,4 @@
-#include "ghost.h"
+#include "model.h"
 
 bool ghost_is_inside_house(const Entity *ghost) {
     int col = pixel_to_col(ghost->x + 8);
@@ -7,8 +7,7 @@ bool ghost_is_inside_house(const Entity *ghost) {
 }
 
 void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allow_ghost_door) {
-    Direction opposite[5] = { DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT };
-    Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+    static const Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
 
     if (!entity_is_at_decision_point(ghost)) {
         entity_update_position(ghost);
@@ -19,18 +18,11 @@ void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allo
     int best_dist = 999999;
 
     for (int i = 0; i < 4; i++) {
-        if (dirs[i] == opposite[ghost->dir]) continue;
+        if (dirs[i] == dir_opposite(ghost->dir)) continue;
         if (!entity_can_move(ghost, dirs[i], allow_ghost_door)) continue;
 
-        int new_row = pixel_to_row(ghost->y + 8);
-        int new_col = pixel_to_col(ghost->x + 8);
-        switch (dirs[i]) {
-            case DIR_UP:    new_row--; break;
-            case DIR_DOWN:  new_row++; break;
-            case DIR_LEFT:  new_col--; break;
-            case DIR_RIGHT: new_col++; break;
-            default: break;
-        }
+        int new_row = pixel_to_row(ghost->y + 8) + DROW[dirs[i]];
+        int new_col = pixel_to_col(ghost->x + 8) + DCOL[dirs[i]];
 
         int dr = new_row - target_row;
         int dc = new_col - target_col;
@@ -44,15 +36,14 @@ void ghost_move_towards(Entity *ghost, int target_row, int target_col, bool allo
 
     if (best_dir != DIR_NONE)
         ghost->dir = best_dir;
-    else if (entity_can_move(ghost, opposite[ghost->dir], allow_ghost_door))
-        ghost->dir = opposite[ghost->dir];
+    else if (entity_can_move(ghost, dir_opposite(ghost->dir), allow_ghost_door))
+        ghost->dir = dir_opposite(ghost->dir);
 
     entity_update_position(ghost);
 }
 
 void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
-    Direction opposite[5] = { DIR_NONE, DIR_DOWN, DIR_UP, DIR_RIGHT, DIR_LEFT };
-    Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+    static const Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
 
     if (!entity_is_at_decision_point(ghost)) {
         entity_update_position(ghost);
@@ -69,18 +60,11 @@ void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
     fake_target_col += noise;
 
     for (int i = 0; i < 4; i++) {
-        if (dirs[i] == opposite[ghost->dir]) continue;
+        if (dirs[i] == dir_opposite(ghost->dir)) continue;
         if (!entity_can_move(ghost, dirs[i], allow_ghost_door)) continue;
 
-        int new_row = pixel_to_row(ghost->y + 8);
-        int new_col = pixel_to_col(ghost->x + 8);
-        switch (dirs[i]) {
-            case DIR_UP:    new_row--; break;
-            case DIR_DOWN:  new_row++; break;
-            case DIR_LEFT:  new_col--; break;
-            case DIR_RIGHT: new_col++; break;
-            default: break;
-        }
+        int new_row = pixel_to_row(ghost->y + 8) + DROW[dirs[i]];
+        int new_col = pixel_to_col(ghost->x + 8) + DCOL[dirs[i]];
 
         int dr = new_row - fake_target_row;
         int dc = new_col - fake_target_col;
@@ -94,8 +78,8 @@ void ghost_move_random(Entity *ghost, bool allow_ghost_door) {
 
     if (best_dir != DIR_NONE)
         ghost->dir = best_dir;
-    else if (entity_can_move(ghost, opposite[ghost->dir], allow_ghost_door))
-        ghost->dir = opposite[ghost->dir];
+    else if (entity_can_move(ghost, dir_opposite(ghost->dir), allow_ghost_door))
+        ghost->dir = dir_opposite(ghost->dir);
 
     entity_update_position(ghost);
 }

@@ -11,22 +11,22 @@ static void render_serial_setup(void) {
     int btn_y   = GRID_START_Y;
 
     /* PACMAN */
-    uint32_t pac_color = model.serial_is_pacman ? 0x00AA00 : 0x005500;
-    if (model.serial_is_pacman)
+    uint32_t pac_color = model.serial.is_pacman ? 0x00AA00 : 0x005500;
+    if (model.serial.is_pacman)
         vg_draw_rectangle(left_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
     vg_draw_rectangle(left_x, btn_y, btn_w, btn_h, pac_color);
     draw_string("PACMAN", left_x + (btn_w - 6 * 9) / 2, btn_y + (btn_h - 8) / 2);
 
     /* GHOST */
-    uint32_t ghost_color = !model.serial_is_pacman ? 0x00AA00 : 0x005500;
-    if (!model.serial_is_pacman)
+    uint32_t ghost_color = !model.serial.is_pacman ? 0x00AA00 : 0x005500;
+    if (!model.serial.is_pacman)
         vg_draw_rectangle(right_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
     vg_draw_rectangle(right_x, btn_y, btn_w, btn_h, ghost_color);
     draw_string("GHOST", right_x + (btn_w - 5 * 9) / 2, btn_y + (btn_h - 8) / 2);
 
     /* estado da ligação */
-    if (model.serial_connected) {
-        bool conflict = (model.serial_is_pacman == model.serial_remote_is_pacman);
+    if (model.serial.connected) {
+        bool conflict = (model.serial.is_pacman == model.serial.remote_is_pacman);
         if (conflict) {
             draw_string_scaled("CONFLICT", (SCREEN_W - 8 * 18) / 2, 340, 2);
         } else {
@@ -45,17 +45,17 @@ void render_mp_setup(void) {
     vg_clear();
     vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
 
-    if (model.serial_multiplayer) {
+    if (model.serial.multiplayer) {
         render_serial_setup();
     } else {
         draw_string_scaled("MULTIPLAYER", (SCREEN_W - 11 * 27) / 2, 60, 3);
         vg_draw_rectangle((SCREEN_W - 300) / 2, 60 + 24 + 6, 300, 3, 0xFFCC00);
 
         draw_string("CONTROLS", (SCREEN_W - 8 * 9) / 2, 165);
-        draw_input_row("PACMAN", 6, model.mp_pacman_input, model.mp_blinky_input,
-                       GRID_START_Y, model.mp_setup_cursor == 0);
-        draw_input_row("GHOST",  5, model.mp_blinky_input, model.mp_pacman_input,
-                       GRID_START_Y + GRID_ROW_STEP, model.mp_setup_cursor == 1);
+        draw_input_row("PACMAN", 6, model.settings.mp_pacman_input, model.settings.mp_blinky_input,
+                       GRID_START_Y, model.ui.mp_setup_cursor == 0);
+        draw_input_row("GHOST",  5, model.settings.mp_blinky_input, model.settings.mp_pacman_input,
+                       GRID_START_Y + GRID_ROW_STEP, model.ui.mp_setup_cursor == 1);
 
         draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
         draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);

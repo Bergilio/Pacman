@@ -1,5 +1,8 @@
 #include "model.h"
 
+const int DROW[5] = { 0, -1, +1,  0,  0 };  /* DIR_NONE, UP, DOWN, LEFT, RIGHT */
+const int DCOL[5] = { 0,  0,  0, -1, +1 };
+
 bool entity_is_at_decision_point(const Entity *entity) {
     if (entity->dir == DIR_NONE) return true;
     if (entity->dir == DIR_LEFT || entity->dir == DIR_RIGHT)
@@ -10,15 +13,11 @@ bool entity_is_at_decision_point(const Entity *entity) {
 }
 
 bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door) {
+    if (dir == DIR_NONE) return false;
     int col = pixel_to_col(entity->x + 8);
     int row = pixel_to_row(entity->y + 8);
-    switch (dir) {
-        case DIR_UP:    row--; break;
-        case DIR_DOWN:  row++; break;
-        case DIR_LEFT:  col--; break;
-        case DIR_RIGHT: col++; break;
-        default: return false;
-    }
+    row += DROW[dir];
+    col += DCOL[dir];
     if (row < 0 || row >= MAP_ROWS) return false;
     if (col < 0)         col = MAP_COLS - 1;
     if (col >= MAP_COLS) col = 0;
@@ -44,12 +43,7 @@ bool entity_can_move(const Entity *entity, Direction dir, bool allow_ghost_door)
 void entity_step_controlled(Entity *entity) {
     /* 1. Immediate reversal: a 180° turn can be taken anywhere, not just at a tile. */
     if (entity->next_dir != DIR_NONE && entity->dir != DIR_NONE) {
-        bool is_opposite =
-            (entity->dir == DIR_UP    && entity->next_dir == DIR_DOWN)  ||
-            (entity->dir == DIR_DOWN  && entity->next_dir == DIR_UP)    ||
-            (entity->dir == DIR_LEFT  && entity->next_dir == DIR_RIGHT) ||
-            (entity->dir == DIR_RIGHT && entity->next_dir == DIR_LEFT);
-        if (is_opposite)
+        if (entity->next_dir == dir_opposite(entity->dir))
             entity->dir = entity->next_dir;
     }
 
@@ -77,13 +71,8 @@ void entity_step_controlled(Entity *entity) {
 void entity_update_position(Entity *entity) {
     if (entity->dir != DIR_NONE) {
         entity->last_dir = entity->dir;
-        switch (entity->dir) {
-            case DIR_UP:    entity->y--; break;
-            case DIR_DOWN:  entity->y++; break;
-            case DIR_LEFT:  entity->x--; break;
-            case DIR_RIGHT: entity->x++; break;
-            default: break;
-        }
+        entity->y += (int16_t) DROW[entity->dir];
+        entity->x += (int16_t) DCOL[entity->dir];
     }
 
     /* Horizontal tunnel wrap: triggered when leading edge exits the map */

@@ -29,8 +29,7 @@ static void on_fruit_picked(FruitId id) {
         case FRUIT_STRAWBERRY: effect_start(EFF_FREEZE);     break;
         case FRUIT_APPLE:      model.lives++; effect_start(EFF_1UP); break;
         case FRUIT_MELON:      effect_start(EFF_WALL_BREAK);  break;
-        case FRUIT_GALAXIAN:   effect_start(EFF_INVIS);
-                               model.scatter_mode = true; model.mode_timer = 0; break;
+        case FRUIT_GALAXIAN:   effect_start(EFF_INVIS); break;
         default: break;
     }
 }

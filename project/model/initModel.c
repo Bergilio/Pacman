@@ -5,23 +5,19 @@
 GameModel model;
 
 void model_init(void) {
-    model.state = STATE_MENU;
-    model.menu_selected = MENU_SINGLEPLAYER;
-    model.pause_selected = 0;
-    model.mouse_x = SCREEN_W / 2;
-    model.mouse_y = SCREEN_H / 2;
-    model.mouse_lb_prev = false;
-    model.sp_input = INPUT_WASD;
-    model.mp_pacman_input = INPUT_WASD;
-    model.mp_blinky_input = INPUT_ARROWS;
+    model.ui.state = STATE_MENU;
+    model.ui.menu_selected = MENU_SINGLEPLAYER;
+    model.ui.pause_selected = 0;
+    model.ui.mouse_x = SCREEN_W / 2;
+    model.ui.mouse_y = SCREEN_H / 2;
+    model.ui.mouse_lb_prev = false;
+    model.settings.sp_input = INPUT_WASD;
+    model.settings.mp_pacman_input = INPUT_WASD;
+    model.settings.mp_blinky_input = INPUT_ARROWS;
     model.multiplayer = false;
-    model.mp_setup_cursor = 0;
-    model.serial_multiplayer = false;
-    model.serial_is_pacman = true;
-    model.serial_connected = false;
-    model.serial_remote_is_pacman = false;
-    model.serial_remote_rematch = false;
-    model.end_selected = 0;
+    model.ui.mp_setup_cursor = 0;
+    serial_state_init();
+    model.ui.end_selected = 0;
     effects_clear_all();
     fruits_clear_all();
     model.animation_tick = 0;
@@ -32,19 +28,17 @@ void model_init(void) {
 }
 
 void model_start_game(void) {
-    model.state = STATE_PLAYING;
+    model.ui.state = STATE_PLAYING;
     model.animation_tick = 0;
-    model.ghost_release_timer = 0;
-    model.scatter_mode = true;
-    model.mode_timer = 0;
+    model.ghost_ai.release_timer = 0;
+    model.ghost_ai.scatter_mode = true;
+    model.ghost_ai.mode_timer = 0;
     model.score = 0;
     model.lives = 3;
     effects_clear_all();
     fruits_clear_all();
-    model.blinky_eaten = false;
-    model.blinky_eat_cooldown = 0;
-    model.serial_remote_rematch = false;
-    model.end_selected = 0;
+    serial_state_start_game();
+    model.ui.end_selected = 0;
     model_reset_positions();
     memcpy(model.map, initial_map, sizeof(initial_map));
 
@@ -59,7 +53,7 @@ void model_reset_positions(void) {
 
     model.blinky.x = col_to_pixel(13) + 8;
     model.blinky.y = row_to_pixel(13);
-    if(model.multiplayer || model.serial_multiplayer){
+    if(model.multiplayer || model.serial.multiplayer){
         model.blinky.dir = DIR_NONE;
         model.blinky.next_dir = DIR_NONE;
         model.blinky.last_dir = DIR_RIGHT;
@@ -85,7 +79,7 @@ void model_reset_positions(void) {
     model.clyde.last_dir = DIR_UP;
 
     effect_stop(EFF_SCARED);
-    model.ghost_release_timer = 0;
-    model.scatter_mode = true;
-    model.mode_timer = 0;
+    model.ghost_ai.release_timer = 0;
+    model.ghost_ai.scatter_mode = true;
+    model.ghost_ai.mode_timer = 0;
 }

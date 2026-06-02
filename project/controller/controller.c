@@ -6,7 +6,7 @@
 bool exit_game = false;
 
 void controller_handle_kbd(uint8_t scancode) {
-    switch (model.state) {
+    switch (model.ui.state) {
         case STATE_PLAYING:  game_handle_kbd(scancode);     break;
         case STATE_MENU:     menu_handle_kbd(scancode);      break;
         case STATE_PAUSED:   pause_handle_kbd(scancode);     break;
@@ -19,15 +19,15 @@ void controller_handle_kbd(uint8_t scancode) {
 }
 
 void controller_handle_mouse(struct packet *pp) {
-    model.mouse_x += pp->delta_x;
-    model.mouse_y -= pp->delta_y;
+    model.ui.mouse_x += pp->delta_x;
+    model.ui.mouse_y -= pp->delta_y;
 
-    if (model.mouse_x < 0)         model.mouse_x = 0;
-    if (model.mouse_x >= SCREEN_W) model.mouse_x = SCREEN_W - 1;
-    if (model.mouse_y < 0)         model.mouse_y = 0;
-    if (model.mouse_y >= SCREEN_H) model.mouse_y = SCREEN_H - 1;
+    if (model.ui.mouse_x < 0)         model.ui.mouse_x = 0;
+    if (model.ui.mouse_x >= SCREEN_W) model.ui.mouse_x = SCREEN_W - 1;
+    if (model.ui.mouse_y < 0)         model.ui.mouse_y = 0;
+    if (model.ui.mouse_y >= SCREEN_H) model.ui.mouse_y = SCREEN_H - 1;
 
-    switch (model.state) {
+    switch (model.ui.state) {
         case STATE_MENU:     menu_handle_mouse(pp);     break;
         case STATE_PAUSED:   pause_handle_mouse(pp);    break;
         case STATE_SETTINGS: settings_handle_mouse(pp);  break;
@@ -38,5 +38,5 @@ void controller_handle_mouse(struct packet *pp) {
         default: break;
     }
 
-    model.mouse_lb_prev = pp->lb;
+    model.ui.mouse_lb_prev = pp->lb;
 }

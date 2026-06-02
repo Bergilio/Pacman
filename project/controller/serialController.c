@@ -86,11 +86,11 @@ static void apply_sync_packet(void) {
 /* Handshake bytes exchanged on the MP setup screen. */
 static void handle_setup_byte(uint8_t byte) {
     if (byte == SERIAL_ROLE_PACMAN) {
-        model.serial_connected = true;
-        model.serial_remote_is_pacman = true;
+        model.serial.connected = true;
+        model.serial.remote_is_pacman = true;
     } else if (byte == SERIAL_ROLE_GHOST) {
-        model.serial_connected = true;
-        model.serial_remote_is_pacman = false;
+        model.serial.connected = true;
+        model.serial.remote_is_pacman = false;
     } else if (byte == SERIAL_START) {
         model_start_game();
     }
@@ -112,23 +112,17 @@ static void reset_blinky_home(void) {
 static void handle_command_byte(uint8_t byte) {
     switch (byte) {
         case SERIAL_PAUSE:
-            if (model.state == STATE_PLAYING) {
-                model.state = STATE_PAUSED;
-                model.pause_selected = 0;
-                model.mouse_x = PAUSE_OPT_X + PAUSE_OPT_W / 2;
-                model.mouse_y = PAUSE_OPT_Y0 + PAUSE_OPT_H / 2;
-            }
+            if (model.ui.state == STATE_PLAYING) ui_enter_paused();
             break;
         case SERIAL_RESUME:
-            if (model.state == STATE_PAUSED) model.state = STATE_PLAYING;
+            if (model.ui.state == STATE_PAUSED) ui_enter_playing();
             break;
         case SERIAL_RESTART:
             model_start_game();
             break;
         case SERIAL_MENU:
-            model.serial_multiplayer = false;
-            model.serial_connected   = false;
-            model.state = STATE_MENU;
+            serial_state_disconnect();
+            ui_enter_menu();
             break;
         case SERIAL_LIFE_LOST:    /* Pacman died → everything resets, but we only own Blinky */
         case SERIAL_BLINKY_EATEN: /* host ate our scared Blinky (in cooldown until we reset it) */
@@ -138,25 +132,25 @@ static void handle_command_byte(uint8_t byte) {
          * flags and the sprite in the STATE fruit_vis bitmask, both by level. */
         /* Serial is Pacman (host) vs Ghost (client): the host sends its own
          * outcome, so the client — always the Ghost — shows the opposite. */
-        case SERIAL_WIN:       model.state = STATE_LOSE; break;
-        case SERIAL_LOSE:      model.state = STATE_WIN;  break;
+        case SERIAL_WIN:       model.ui.state = STATE_LOSE; break;
+        case SERIAL_LOSE:      model.ui.state = STATE_WIN;  break;
         case SERIAL_REMATCH:
             /* Opponent wants to play again.  If we were already waiting, both
              * sides agree — fire the start so we restart in lockstep. */
-            model.serial_remote_rematch = true;
-            if (model.state == STATE_WAIT_REMATCH) {
+            model.serial.remote_rematch = true;
+            if (model.ui.state == STATE_WAIT_REMATCH) {
                 serial_send(SERIAL_START);
                 model_start_game();
             }
             break;
         case SERIAL_START:
             /* Peer kicked off the rematch (ignore if we already restarted). */
-            if (model.state != STATE_PLAYING)
+            if (model.ui.state != STATE_PLAYING)
                 model_start_game();
             break;
         default:
             /* Start collecting a multi-byte packet (only while in-game). */
-            if (model.state != STATE_PLAYING) {
+            if (model.ui.state != STATE_PLAYING) {
                 packet_pos = 0;
                 break;
             }
@@ -181,18 +175,18 @@ static void handle_command_byte(uint8_t byte) {
 }
 
 void serial_sync_handle_byte(uint8_t byte) {
-    if (model.state == STATE_MP_SETUP && model.serial_multiplayer) {
+    if (model.ui.state == STATE_MP_SETUP && model.serial.multiplayer) {
         handle_setup_byte(byte);
         return;
     }
-    if (!model.serial_multiplayer)
+    if (!model.serial.multiplayer)
         return;
 
     /* Payload bytes of a multi-byte packet must be consumed before the command
      * dispatch can misinterpret them as protocol commands.  The length depends
      * on the packet type (set when its header arrived). */
     uint8_t plen = payload_len(packet_id);
-    if (packet_pos >= 1 && packet_pos <= plen && model.state == STATE_PLAYING) {
+    if (packet_pos >= 1 && packet_pos <= plen && model.ui.state == STATE_PLAYING) {
         packet_buf[packet_pos - 1] = byte;
         if (++packet_pos == plen + 1) {
             apply_sync_packet();
@@ -264,9 +258,9 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
 
     /* 4. Event signals — only for things not carried as state every frame. */
     if (model.lives < before.lives && model.lives > 0)    serial_send(SERIAL_LIFE_LOST);
-    if (model.blinky_eaten) { serial_send(SERIAL_BLINKY_EATEN); model.blinky_eaten = false; }
-    if (model.state == STATE_WIN)                          serial_send(SERIAL_WIN);
-    if (model.state == STATE_LOSE)                         serial_send(SERIAL_LOSE);
+    if (model.serial.blinky_eaten) { serial_send(SERIAL_BLINKY_EATEN); model.serial.blinky_eaten = false; }
+    if (model.ui.state == STATE_WIN)                          serial_send(SERIAL_WIN);
+    if (model.ui.state == STATE_LOSE)                         serial_send(SERIAL_LOSE);
 }
 
 void serial_sync_send_blinky(void) {

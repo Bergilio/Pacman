@@ -3,6 +3,14 @@
 
 #include <lcom/lcf.h>
 #include "view/layout.h"
+#include "model/serialModel.h"
+
+void ui_enter_menu(void);
+void ui_enter_paused(void);
+void ui_enter_playing(void);
+void ui_enter_settings(void);
+void ui_enter_mp_setup(void);
+void ui_enter_wait_rematch(void);
 
 void menu_handle_kbd(uint8_t scancode);
 void menu_handle_mouse(struct packet *pp);

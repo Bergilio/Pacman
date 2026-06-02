@@ -20,7 +20,7 @@ void render_pause(void) {
         uint16_t tx = (uint16_t)(PAUSE_OPT_X + (PAUSE_OPT_W - len * 9) / 2);
         uint16_t ty = (uint16_t)(oy + (PAUSE_OPT_H - 8) / 2);
 
-        if (i == model.pause_selected) {
+        if (i == model.ui.pause_selected) {
             vg_draw_rectangle(PAUSE_OPT_X - 4, oy - 4, PAUSE_OPT_W + 8, PAUSE_OPT_H + 8, 0xFFFFFF);
             vg_draw_rectangle(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, COLOR_SEL[i]);
         } else {

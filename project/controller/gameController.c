@@ -28,34 +28,31 @@ static void apply_input(InputScheme scheme, uint8_t scancode, Entity *entity) {
 
 void game_handle_kbd(uint8_t scancode) {
     if (model.multiplayer) {
-        apply_input(model.mp_pacman_input, scancode, &model.pacman);
-        apply_input(model.mp_blinky_input, scancode, &model.blinky);
-    } else if (model.serial_multiplayer) {
-        Entity *local = model.serial_is_pacman ? &model.pacman : &model.blinky;
-        apply_input(model.sp_input, scancode, local);
+        apply_input(model.settings.mp_pacman_input, scancode, &model.pacman);
+        apply_input(model.settings.mp_blinky_input, scancode, &model.blinky);
+    } else if (model.serial.multiplayer) {
+        Entity *local = model.serial.is_pacman ? &model.pacman : &model.blinky;
+        apply_input(model.settings.sp_input, scancode, local);
     } else {
-        apply_input(model.sp_input, scancode, &model.pacman);
+        apply_input(model.settings.sp_input, scancode, &model.pacman);
     }
     if (scancode == ESC_MAKE) {
-        if (model.serial_multiplayer) serial_send(SERIAL_PAUSE);
-        model.state = STATE_PAUSED;
-        model.pause_selected = 0;
-        model.mouse_x = PAUSE_OPT_X + PAUSE_OPT_W / 2;
-        model.mouse_y = PAUSE_OPT_Y0 + PAUSE_OPT_H / 2;
+        if (model.serial.multiplayer) serial_send(SERIAL_PAUSE);
+        ui_enter_paused();
     }
 }
 
 void controller_update_game(void) {
     /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
-    if (model.state == STATE_MP_SETUP && model.serial_multiplayer) {
+    if (model.ui.state == STATE_MP_SETUP && model.serial.multiplayer) {
         static uint32_t hb = 0;
         if (++hb >= 60) {
             hb = 0;
-            serial_send(model.serial_is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
+            serial_send(model.serial.is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
         }
     }
 
-    if (model.state != STATE_PLAYING) return;
+    if (model.ui.state != STATE_PLAYING) return;
 
     /* The Ghost machine simulates only Blinky: it drives it (blinky_drive),
      * ticks the cosmetic effect timers (effects_tick) and ships Blinky's
@@ -72,7 +69,7 @@ void controller_update_game(void) {
 
     entity_step_controlled(&model.pacman);
     model.animation_tick++;
-    model.ghost_release_timer++;
+    model.ghost_ai.release_timer++;
     if (effect_on(EFF_SPEED))
         entity_step_controlled(&model.pacman);
 

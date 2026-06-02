@@ -1,5 +1,5 @@
 #include "controllerInternal.h"
-#include "model/ghost.h"
+#include "model/model.h"
 
 /* Drive the player-controlled Blinky: frozen still, half speed while scared.
  * Shared by local 2P (via ghost_update_all) and the serial client. */
@@ -16,16 +16,16 @@ static void update_scatter_chase(void) {
         return;
 
     if (effect_on(EFF_INVIS)) {
-        model.scatter_mode = true;
-        model.mode_timer = 0;
+        model.ghost_ai.scatter_mode = true;
+        model.ghost_ai.mode_timer = 0;
     } else {
-        model.mode_timer++;
-        if (model.scatter_mode && model.mode_timer >= 180) {
-            model.scatter_mode = false;
-            model.mode_timer = 0;
-        } else if (!model.scatter_mode && model.mode_timer >= 1200) {
-            model.scatter_mode = true;
-            model.mode_timer = 0;
+        model.ghost_ai.mode_timer++;
+        if (model.ghost_ai.scatter_mode && model.ghost_ai.mode_timer >= 180) {
+            model.ghost_ai.scatter_mode = false;
+            model.ghost_ai.mode_timer = 0;
+        } else if (!model.ghost_ai.scatter_mode && model.ghost_ai.mode_timer >= 1200) {
+            model.ghost_ai.scatter_mode = true;
+            model.ghost_ai.mode_timer = 0;
         }
     }
 }
@@ -113,13 +113,13 @@ static const GhostDesc ghost_table[GHOST_COUNT] = {
 static void ghost_ai_step(GhostId id) {
     const GhostDesc *d = &ghost_table[id];
 
-    if (model.ghost_release_timer < d->release_delay) {
+    if (model.ghost_ai.release_timer < d->release_delay) {
         ghost_move_towards(d->e, d->exit_row, d->exit_col, ghost_is_inside_house(d->e));
         return;
     }
     if (ghost_is_inside_house(d->e)) {
         ghost_move_towards(d->e, GHOST_HOUSE_ROW, GHOST_HOUSE_COL, true);
-    } else if (model.scatter_mode) {
+    } else if (model.ghost_ai.scatter_mode) {
         ghost_move_towards(d->e, d->scatter_row, d->scatter_col, false);
     } else {
         int tr, tc;
@@ -148,7 +148,7 @@ void ghost_update_all(void) {
         if (effect_timer(EFF_SCARED) % 2 == 0) {
             for (int i = 0; i < GHOST_COUNT; i++) {
                 /* Blinky is player-controlled in 2P/serial — skip AI movement. */
-                if (i == GHOST_BLINKY && (model.multiplayer || model.serial_multiplayer))
+                if (i == GHOST_BLINKY && (model.multiplayer || model.serial.multiplayer))
                     continue;
                 const GhostDesc *d = &ghost_table[i];
                 ghost_move_random(d->e, ghost_is_inside_house(d->e));
@@ -157,7 +157,7 @@ void ghost_update_all(void) {
         return;
     }
 
-    if (!model.multiplayer && !model.serial_multiplayer)
+    if (!model.multiplayer && !model.serial.multiplayer)
         ghost_ai_step(GHOST_BLINKY);   /* single-player Blinky */
 
     ghost_ai_step(GHOST_PINKY);
