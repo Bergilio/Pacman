@@ -11,11 +11,11 @@
 #include "view/view.h"
 #include "controller/controller.h"
 
-int (main)(int argc, char *argv[]) {
+int main ( int argc , char * argv []) {
   lcf_set_language("EN-US");
-  if (lcf_start(argc, argv) != 0) return 1;
-  lcf_cleanup();
-  return 0;
+  lcf_log_output("/home/lcom/labs/project/output/output.txt");
+  if (lcf_start(argc,argv)) return 1;
+  return lcf_cleanup() ;
 }
 
 int (proj_main_loop)(int argc, char *argv[]) {

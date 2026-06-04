@@ -13,37 +13,37 @@ int new_mode(uint16_t mode) {
     return 0;
 }
 
-static char *video_mem;
-static char *back_buffer;
+static char           *video_mem;
+static char           *pages[2];
+static int             front_page;
 static vbe_mode_info_t vmi;
-static unsigned bytes_per_pixel;
-static unsigned vram_size;
+static unsigned        bytes_per_pixel;
+static unsigned        vram_size;
 
 void *(vg_init)(uint16_t mode) {
     if (vbe_get_mode_info(mode, &vmi) != 0)
         return NULL;
 
     bytes_per_pixel = (vmi.BitsPerPixel + 7) / 8;
-
-    unsigned int vram_base = vmi.PhysBasePtr;
     vram_size = vmi.XResolution * vmi.YResolution * bytes_per_pixel;
 
     struct minix_mem_range mr;
-    mr.mr_base = vram_base;
-    mr.mr_limit = mr.mr_base + vram_size;
+    mr.mr_base  = vmi.PhysBasePtr;
+    mr.mr_limit = mr.mr_base + 2 * vram_size;
 
     int r;
     if (OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mr)))
         panic("sys_privctl (ADD_MEM) failed: %d\n", r);
 
-    video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
+    video_mem = vm_map_phys(SELF, (void *)mr.mr_base, 2 * vram_size);
     if (video_mem == MAP_FAILED)
         panic("couldn't map video memory");
 
-    back_buffer = malloc(vram_size);
-    if (back_buffer == NULL)
-        panic("couldn't allocate back buffer");
-    memset(back_buffer, 0, vram_size);
+    pages[0]   = video_mem;
+    pages[1]   = video_mem + vram_size;
+    front_page = 0;
+
+    memset(video_mem, 0, 2 * vram_size);
 
     if (new_mode(mode) != 0)
         return NULL;
@@ -51,20 +51,30 @@ void *(vg_init)(uint16_t mode) {
 }
 
 void (vg_clear)(void) {
-    memset(back_buffer, 0, vram_size);
+    memset(pages[1 - front_page], 0, vram_size);
 }
 
 void (vg_flip)(void) {
-    memcpy(video_mem, back_buffer, vram_size);
+    front_page = 1 - front_page;
+
+    reg86_t r86;
+    memset(&r86, 0, sizeof(r86));
+    r86.intno = 0x10;
+    r86.ah    = 0x4F;
+    r86.al    = 0x07;
+    r86.bh    = 0x00;
+    r86.cx    = 0;
+    r86.dx    = (uint16_t)(front_page * vmi.YResolution);
+    sys_int86(&r86);
 }
 
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     if (x >= vmi.XResolution || y >= vmi.YResolution)
         return 1;
+    char    *back  = pages[1 - front_page];
     uint32_t index = (y * vmi.XResolution + x) * bytes_per_pixel;
-    for (unsigned i = 0; i < bytes_per_pixel; i++) {
-        back_buffer[index + i] = (color >> (8 * i)) & 0xFF;
-    }
+    for (unsigned i = 0; i < bytes_per_pixel; i++)
+        back[index + i] = (color >> (8 * i)) & 0xFF;
     return 0;
 }
 
@@ -88,24 +98,60 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 }
 
 int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
-    uint32_t *pixels = (uint32_t *) img.bytes;
-    for (int i = 0; i < img.height; i++) {
-        for (int j = 0; j < img.width; j++) {
-            uint32_t color = pixels[i * img.width + j];
-            if (color == 0xFF000000) continue;
-            vg_draw_pixel(x + j, y + i, color);  /* out-of-bounds pixels are clipped */
+    const uint32_t *pixels = (const uint32_t *) img.bytes;
+    char    *back     = pages[1 - front_page];
+    unsigned screen_w = vmi.XResolution;
+    unsigned screen_h = vmi.YResolution;
+    unsigned bpp      = bytes_per_pixel;
+
+    /* Clip the sprite rectangle to the screen once, up front, so the inner
+     * loops carry no per-pixel bounds check, multiply, or call overhead.
+     * x/y are unsigned, so an off-screen origin yields an empty range. */
+    if (x >= screen_w || y >= screen_h) return 0;
+    unsigned w = img.width, h = img.height;
+    if (x + w > screen_w) w = screen_w - x;
+    if (y + h > screen_h) h = screen_h - y;
+
+    for (unsigned i = 0; i < h; i++) {
+        const uint32_t *src = pixels + i * img.width;
+        char           *dst = back + ((y + i) * screen_w + x) * bpp;
+        for (unsigned j = 0; j < w; j++) {
+            uint32_t color = src[j];
+            if (color != 0xFF000000)                 /* skip transparent pixels */
+                for (unsigned k = 0; k < bpp; k++)
+                    dst[k] = (color >> (8 * k)) & 0xFF;
+            dst += bpp;
         }
     }
     return 0;
 }
 
 int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
-    uint32_t *pixels = (uint32_t *) img.bytes;
-    for (int i = 0; i < img.height; i++) {
-        for (int j = 0; j < img.width; j++) {
-            uint32_t color = pixels[i * img.width + j];
-            if (color == 0xFF000000) continue;
-            vg_draw_rectangle(x + j * scale, y + i * scale, scale, scale, color);
+    if (scale <= 0) return 0;
+    const uint32_t *pixels = (const uint32_t *) img.bytes;
+    char    *back     = pages[1 - front_page];
+    unsigned screen_w = vmi.XResolution;
+    unsigned screen_h = vmi.YResolution;
+    unsigned bpp      = bytes_per_pixel;
+
+    /* Same approach as draw_xpm: clip once, hoist the row pointer, write direct.
+     * Each source pixel covers a scale x scale block, so we walk the scaled
+     * destination rectangle and map each dest pixel back to its source via /scale. */
+    if (x >= screen_w || y >= screen_h) return 0;
+    unsigned w = (unsigned) img.width  * scale;
+    unsigned h = (unsigned) img.height * scale;
+    if (x + w > screen_w) w = screen_w - x;
+    if (y + h > screen_h) h = screen_h - y;
+
+    for (unsigned dy = 0; dy < h; dy++) {
+        const uint32_t *src = pixels + (dy / scale) * img.width;
+        char           *dst = back + ((y + dy) * screen_w + x) * bpp;
+        for (unsigned dx = 0; dx < w; dx++) {
+            uint32_t color = src[dx / scale];
+            if (color != 0xFF000000)                 /* skip transparent pixels */
+                for (unsigned k = 0; k < bpp; k++)
+                    dst[k] = (color >> (8 * k)) & 0xFF;
+            dst += bpp;
         }
     }
     return 0;
