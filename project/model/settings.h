@@ -6,6 +6,7 @@
 typedef enum {
     INPUT_WASD = 0,
     INPUT_ARROWS,
+    INPUT_MOUSE,
     INPUT_SCHEME_COUNT
 } InputScheme;
 

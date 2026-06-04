@@ -7,23 +7,63 @@
 #include "serialController.h"
 
 static void apply_input(InputScheme scheme, uint8_t scancode, Entity *entity) {
-    if (scheme == INPUT_WASD) {
-        switch (scancode) {
-            case W_MAKE: entity->next_dir = DIR_UP;    break;
-            case A_MAKE: entity->next_dir = DIR_LEFT;  break;
-            case S_MAKE: entity->next_dir = DIR_DOWN;  break;
-            case D_MAKE: entity->next_dir = DIR_RIGHT; break;
-            default: break;
-        }
-    } else {
-        switch (scancode) {
-            case UP_MAKE:    entity->next_dir = DIR_UP;    break;
-            case LEFT_MAKE:  entity->next_dir = DIR_LEFT;  break;
-            case DOWN_MAKE:  entity->next_dir = DIR_DOWN;  break;
-            case RIGHT_MAKE: entity->next_dir = DIR_RIGHT; break;
-            default: break;
-        }
+    switch (scheme) {
+        case INPUT_WASD:
+            switch (scancode) {
+                case W_MAKE: entity->next_dir = DIR_UP;    break;
+                case A_MAKE: entity->next_dir = DIR_LEFT;  break;
+                case S_MAKE: entity->next_dir = DIR_DOWN;  break;
+                case D_MAKE: entity->next_dir = DIR_RIGHT; break;
+                default: break;
+            }
+            break;
+        case INPUT_ARROWS:
+            switch (scancode) {
+                case UP_MAKE:    entity->next_dir = DIR_UP;    break;
+                case LEFT_MAKE:  entity->next_dir = DIR_LEFT;  break;
+                case DOWN_MAKE:  entity->next_dir = DIR_DOWN;  break;
+                case RIGHT_MAKE: entity->next_dir = DIR_RIGHT; break;
+                default: break;
+            }
+            break;
+        case INPUT_MOUSE:
+        default:
+            break;
     }
+}
+
+/* Derive a direction from the mouse position relative to the entity's centre:
+ * whichever axis has the larger delta wins (horizontal ties go horizontal). */
+static Direction mouse_click_direction(const Entity *entity) {
+    int dx = model.ui.mouse_x - (entity->x + ENTITY_CENTER);
+    int dy = model.ui.mouse_y - (entity->y + ENTITY_CENTER);
+    if (abs(dx) >= abs(dy))
+        return dx > 0 ? DIR_RIGHT : DIR_LEFT;
+    return dy > 0 ? DIR_DOWN : DIR_UP;
+}
+
+static void try_set_mouse_next_dir(Entity *entity) {
+    entity->next_dir = mouse_click_direction(entity);
+}
+
+void game_handle_mouse(struct packet *pp) {
+    if (!ui_clicked(pp)) return;
+
+    if (mode_is_local_2p()) {
+        if (model.settings.mp_pacman_input == INPUT_MOUSE)
+            try_set_mouse_next_dir(&model.pacman);
+        if (model.settings.mp_blinky_input == INPUT_MOUSE)
+            try_set_mouse_next_dir(&model.ghosts[GHOST_BLINKY]);
+        return;
+    }
+    if (mode_is_serial()) {
+        if (model.settings.sp_input != INPUT_MOUSE) return;
+        Entity *local = model.serial.is_pacman ? &model.pacman : &model.ghosts[GHOST_BLINKY];
+        try_set_mouse_next_dir(local);
+        return;
+    }
+    if (model.settings.sp_input == INPUT_MOUSE)
+        try_set_mouse_next_dir(&model.pacman);
 }
 
 void game_handle_kbd(uint8_t scancode) {
@@ -45,10 +85,21 @@ void game_handle_kbd(uint8_t scancode) {
 void controller_update_game(void) {
     /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
     if (model.ui.state == STATE_MP_SETUP && mode_is_serial()) {
+        model.animation_tick++;   /* needed for blinking animations on the setup screen */
+
+        /* Heartbeat: announce our role once a second so the peer keeps seeing us. */
         static uint32_t hb = 0;
         if (++hb >= 60) {
             hb = 0;
             serial_send(model.serial.is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
+        }
+
+        /* Presence timeout: if the peer stops heartbeating (left serial mode or
+         * never arrived), drop back to the WAITING state.  150 frames = 2.5 s,
+         * comfortably more than the 1 s heartbeat so a dropped byte won't flicker. */
+        if (++model.serial.peer_silence > 150 && model.serial.connected) {
+            model.serial.connected    = false;
+            model.serial.remote_ready = false;
         }
     }
 

@@ -126,8 +126,8 @@ void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale) {
 
 void draw_input_row(const char *label, int label_len, InputScheme selected,
                     InputScheme other, uint16_t y, bool focused) {
-    static const char *names[] = { "WASD", "ARROWS" };
-    static const int   nlens[] = { 4, 6 };
+    static const char *names[] = { "WASD", "ARROWS", "MOUSE" };
+    static const int   nlens[] = { 4, 6, 5 };
 
     if (focused)
         vg_draw_rectangle(GRID_LEFT - 14, y - 2, 6, GRID_BTN_H + 4, 0xFFCC00);

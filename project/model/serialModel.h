@@ -15,6 +15,9 @@ typedef struct {
     bool     remote_rematch;
     bool     blinky_eaten;           /* protocol artefact: host ate scared Blinky */
     uint32_t blinky_eat_cooldown;
+    bool     local_ready;            /* local player confirmed role+controls with Enter */
+    bool     remote_ready;           /* peer sent SERIAL_READY */
+    uint32_t peer_silence;           /* frames since last byte from peer; presence timeout */
 } SerialState;
 
 /*

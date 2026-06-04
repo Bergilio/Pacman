@@ -30,6 +30,7 @@ void settings_handle_kbd(uint8_t scancode);
 void settings_handle_mouse(struct packet *pp);
 
 void game_handle_kbd(uint8_t scancode);
+void game_handle_mouse(struct packet *pp);
 
 void endscreen_handle_kbd(uint8_t scancode);
 void endscreen_handle_mouse(struct packet *pp);

@@ -24,18 +24,32 @@ static void render_serial_setup(void) {
     vg_draw_rectangle(right_x, btn_y, btn_w, btn_h, ghost_color);
     draw_string("GHOST", right_x + (btn_w - 5 * 9) / 2, btn_y + (btn_h - 8) / 2);
 
-    /* estado da ligação */
-    if (model.serial.connected) {
-        bool conflict = (model.serial.is_pacman == model.serial.remote_is_pacman);
-        if (conflict) {
-            draw_string_scaled("CONFLICT", (SCREEN_W - 8 * 18) / 2, 340, 2);
-        } else {
-            draw_string_scaled("CONNECTED", (SCREEN_W - 9 * 18) / 2, 340, 2);
-            draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
-        }
-    } else {
+    /* estado da ligação — só o WAITING pisca, o resto é estático */
+    if (!model.serial.connected) {
         if ((model.animation_tick / 30) % 2 == 0)
             draw_string_scaled("WAITING", (SCREEN_W - 7 * 18) / 2, 340, 2);
+    } else {
+        bool conflict = (model.serial.is_pacman == model.serial.remote_is_pacman);
+        if (conflict) {
+            draw_string_scaled("CONFLICT", (SCREEN_W - 8 * 18) / 2, 310, 2);
+            draw_string("SAME ROLE - PRESS A-D TO CHANGE", (SCREEN_W - 31 * 9) / 2, 380);
+        } else if (model.serial.local_ready) {
+            draw_string_scaled("YOU ARE READY", (SCREEN_W - 13 * 18) / 2, 310, 2);
+            if (model.serial.remote_ready) {
+                draw_string_scaled("STARTING", (SCREEN_W - 8 * 18) / 2, 390, 2);
+            } else {
+                draw_string_scaled("WAITING FOR PEER", (SCREEN_W - 16 * 18) / 2, 390, 2);
+                draw_string_scaled("ENTER-CANCEL", (SCREEN_W - 12 * 18) / 2, 460, 2);
+            }
+        } else {
+            draw_string_scaled("CONNECTED", (SCREEN_W - 9 * 18) / 2, 310, 2);
+            if (model.serial.remote_ready) {
+                draw_string_scaled("PEER READY", (SCREEN_W - 10 * 18) / 2, 390, 2);
+                draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 460, 2);
+            } else {
+                draw_string_scaled("ENTER-READY", (SCREEN_W - 11 * 18) / 2, 390, 2);
+            }
+        }
     }
 
     draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);

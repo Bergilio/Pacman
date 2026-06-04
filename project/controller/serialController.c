@@ -84,14 +84,30 @@ static void apply_sync_packet(void) {
 
 /* Handshake bytes exchanged on the MP setup screen. */
 static void handle_setup_byte(uint8_t byte) {
-    if (byte == SERIAL_ROLE_PACMAN) {
+    /* Any byte means the peer is alive — refresh the presence timeout. */
+    model.serial.peer_silence = 0;
+
+    if (byte == SERIAL_ROLE_PACMAN || byte == SERIAL_ROLE_GHOST) {
+        /* Role announcement: update who the peer is. Does NOT affect ready state —
+         * SERIAL_UNREADY is the explicit signal for that. */
         model.serial.connected = true;
-        model.serial.remote_is_pacman = true;
-    } else if (byte == SERIAL_ROLE_GHOST) {
-        model.serial.connected = true;
-        model.serial.remote_is_pacman = false;
+        model.serial.remote_is_pacman = (byte == SERIAL_ROLE_PACMAN);
+    } else if (byte == SERIAL_READY) {
+        model.serial.remote_ready = true;
+        if (model.serial.local_ready) {
+            serial_send(SERIAL_START);
+            model_start_game();
+        }
+    } else if (byte == SERIAL_UNREADY) {
+        model.serial.remote_ready = false;
     } else if (byte == SERIAL_START) {
         model_start_game();
+    } else if (byte == SERIAL_MENU) {
+        /* Peer left — full reset to clean waiting state, stay in setup. */
+        model.serial.connected        = false;
+        model.serial.local_ready      = false;
+        model.serial.remote_ready     = false;
+        model.serial.remote_is_pacman = false;
     }
 }
 

@@ -64,4 +64,11 @@ void render_playing(void) {
         vg_draw_rectangle(10, hud_y + 12, rem,   BAR_H, d->bar_color);
         hud_y += 25;
     }
+
+    /* Draw the crosshair only when at least one active player uses the mouse. */
+    bool show_cursor = mode_is_local_2p()
+        ? (model.settings.mp_pacman_input == INPUT_MOUSE || model.settings.mp_blinky_input == INPUT_MOUSE)
+        : (model.settings.sp_input == INPUT_MOUSE);
+    if (show_cursor)
+        draw_cursor();
 }

@@ -92,5 +92,7 @@
 #define SERIAL_WIN          'W'
 #define SERIAL_LOSE         'L'
 #define SERIAL_REMATCH      'R'  /* end screen: "play again" request; both → restart */
+#define SERIAL_READY        'Y'  /* setup: local player confirmed role+controls, waiting for peer */
+#define SERIAL_UNREADY      'N'  /* setup: local player cancelled their ready confirmation */
 
 #endif

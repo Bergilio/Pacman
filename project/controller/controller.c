@@ -67,6 +67,7 @@ void controller_handle_mouse(struct packet *pp) {
         case STATE_MP_SETUP: mp_setup_handle_mouse(pp);  break;
         case STATE_WIN:
         case STATE_LOSE:     endscreen_handle_mouse(pp); break;
+        case STATE_PLAYING:  game_handle_mouse(pp);           break;
         case STATE_WAIT_REMATCH: wait_rematch_handle_mouse(pp); break;
         default: break;
     }

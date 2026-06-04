@@ -35,7 +35,13 @@ void mp_setup_handle_mouse(struct packet *pp) {
             bool old = model.serial.is_pacman;
             if (model.ui.mouse_x >= left_x  && model.ui.mouse_x < left_x  + btn_w) model.serial.is_pacman = true;
             if (model.ui.mouse_x >= right_x && model.ui.mouse_x < right_x + btn_w) model.serial.is_pacman = false;
-            if (model.serial.is_pacman != old) serial_send_role();
+            if (model.serial.is_pacman != old) {
+                if (model.serial.local_ready) {
+                    model.serial.local_ready = false;
+                    serial_send(SERIAL_UNREADY);
+                }
+                serial_send_role();
+            }
         }
         return;
     }
@@ -67,18 +73,32 @@ void mp_setup_handle_kbd(uint8_t scancode) {
             case RIGHT_MAKE:
             case D_MAKE:
                 model.serial.is_pacman = !model.serial.is_pacman;
+                /* Changing role while ready implicitly cancels ready. */
+                if (model.serial.local_ready) {
+                    model.serial.local_ready = false;
+                    serial_send(SERIAL_UNREADY);
+                }
                 serial_send_role();
                 break;
             case ENTER_MAKE: {
                 bool conflict = model.serial.connected &&
                                 (model.serial.is_pacman == model.serial.remote_is_pacman);
-                if (model.serial.connected && !conflict) {
-                    serial_send(SERIAL_START);
-                    model_start_game();
+                if (!model.serial.connected || conflict) break;
+                if (model.serial.local_ready) {
+                    model.serial.local_ready = false;
+                    serial_send(SERIAL_UNREADY);
+                } else {
+                    model.serial.local_ready = true;
+                    serial_send(SERIAL_READY);
+                    if (model.serial.remote_ready) {
+                        serial_send(SERIAL_START);
+                        model_start_game();
+                    }
                 }
                 break;
             }
             case ESC_MAKE:
+                serial_send(SERIAL_MENU);   /* tell the peer we're leaving */
                 serial_state_disconnect();
                 ui_enter_menu();
                 break;
