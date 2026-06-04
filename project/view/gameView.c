@@ -27,7 +27,7 @@ void render_playing(void) {
             if (cell == '.') {
                 draw_xpm(img_pellet_small, col_to_pixel(c), row_to_pixel(r));
             } else if (cell == 'o') {
-                if ((model.animation_tick / 15) % 2 == 0)
+                if (anim_blink(model.animation_tick, 15))
                     draw_xpm(img_pellet_large, col_to_pixel(c), row_to_pixel(r));
             }
         }
@@ -47,7 +47,7 @@ void render_playing(void) {
     draw_number(model.score, 58, 10);
     draw_string("LIVES", 10, 25);
     draw_number(model.lives, 58, 25);
-    if (effect_on(EFF_1UP) && (effect_timer(EFF_1UP) / 10) % 2 == 0)
+    if (effect_on(EFF_1UP) && anim_blink(effect_timer(EFF_1UP), 10))
         draw_string("1UP", 72, 25);
 
     /* power-up HUD: one labelled drain bar per active effect (1UP has no label

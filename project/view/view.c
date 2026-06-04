@@ -80,14 +80,19 @@ void view_init(void) {
 xpm_image_t *current_pac_img(void) {
     bool inv = effect_on(EFF_INVIS);
     Direction dir = (model.pacman.dir != DIR_NONE) ? model.pacman.dir : model.pacman.last_dir;
-    if ((model.animation_tick / 8) % 2 == 0)
-        return inv ? &img_invis_closed : &img_closed;
+
+    xpm_image_t *closed = inv ? &img_invis_closed : &img_closed;
+    xpm_image_t *open;
     switch (dir) {
-        case DIR_LEFT:  return inv ? &img_invis_left  : &img_left;
-        case DIR_UP:    return inv ? &img_invis_up    : &img_up;
-        case DIR_DOWN:  return inv ? &img_invis_down  : &img_down;
-        default:        return inv ? &img_invis_right : &img_right;
+        case DIR_LEFT:  open = inv ? &img_invis_left  : &img_left;  break;
+        case DIR_UP:    open = inv ? &img_invis_up    : &img_up;    break;
+        case DIR_DOWN:  open = inv ? &img_invis_down  : &img_down;  break;
+        default:        open = inv ? &img_invis_right : &img_right; break;
     }
+
+    xpm_image_t *frames[2] = { closed, open };   /* 2-frame mouth cycle */
+    AnimSprite mouth = { frames, 2, 8 };
+    return anim_current(&mouth, model.animation_tick);
 }
 
 /* White crosshair at the current mouse position. */
@@ -149,8 +154,7 @@ void draw_input_row(const char *label, int label_len, InputScheme selected,
     for (int s = 0; s < INPUT_SCHEME_COUNT; s++) {
         uint16_t bx = (uint16_t)(GRID_BTNS_X + s * (GRID_BTN_W + GRID_BTN_GAP));
         bool is_sel = ((int)selected == s);
-        bool is_dis = ((int)other < INPUT_SCHEME_COUNT) && ((int)other == s);
-        uint32_t color = is_sel ? 0x00AA00 : (is_dis ? 0x1A1A1A : 0x005500);
+        uint32_t color = is_sel ? 0x00AA00 : 0x1A1A1A;
         draw_button(bx, y, GRID_BTN_W, GRID_BTN_H, names[s], color, is_sel);
     }
 }
@@ -165,11 +169,18 @@ static int dir_to_index(Direction dir) {
     }
 }
 
+/* Frightened flash near the end of the scared window: alternate white/blue. */
+static xpm_image_t * const scared_flash_frames[] = { &img_scared_white, &img_scared_blue };
+static const AnimSprite scared_flash = { scared_flash_frames, 2, 10 };
+
+xpm_image_t *anim_current(const AnimSprite *a, uint32_t tick) {
+    return a->frames[(tick / a->ticks_per_frame) % a->n_frames];
+}
+
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost) {
     if (effect_on(EFF_SCARED)) {
-        if (effect_timer(EFF_SCARED) >= SCARED_FLASH_START &&
-            (effect_timer(EFF_SCARED) / 10) % 2 == 0)
-            return &img_scared_white;
+        if (effect_timer(EFF_SCARED) >= SCARED_FLASH_START)
+            return anim_current(&scared_flash, effect_timer(EFF_SCARED));
         return &img_scared_blue;
     }
     return &sprites[dir_to_index(ghost->dir)];

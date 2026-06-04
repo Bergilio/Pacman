@@ -16,7 +16,7 @@ static void render_serial_setup(void) {
 
     /* estado da ligação — só o WAITING pisca, o resto é estático */
     if (!model.serial.connected) {
-        if ((model.animation_tick / 30) % 2 == 0)
+        if (anim_blink(model.animation_tick, 30))
             draw_string_scaled("WAITING", (SCREEN_W - 7 * 18) / 2, 340, 2);
     } else {
         bool conflict = (model.serial.is_pacman == model.serial.remote_is_pacman);
