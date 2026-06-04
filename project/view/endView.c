@@ -20,18 +20,9 @@ static void render_end_screen(const char *title, int title_len, uint32_t bg,
 
     for (int i = 0; i < END_OPT_COUNT; i++) {
         int oy = END_OPT_Y0 + i * END_OPT_GAP;
-        int len = 0;
-        while (labels[i][len]) len++;
-        uint16_t tx = (uint16_t)(END_OPT_X + (END_OPT_W - len * 9) / 2);
-        uint16_t ty = (uint16_t)(oy + (END_OPT_H - 8) / 2);
-
-        if (i == model.ui.end_selected) {
-            vg_draw_rectangle(END_OPT_X - 4, oy - 4, END_OPT_W + 8, END_OPT_H + 8, 0xFFFFFF);
-            vg_draw_rectangle(END_OPT_X, oy, END_OPT_W, END_OPT_H, col_sel[i]);
-        } else {
-            vg_draw_rectangle(END_OPT_X, oy, END_OPT_W, END_OPT_H, col[i]);
-        }
-        draw_string(labels[i], tx, ty);
+        bool sel = (i == model.ui.end_selected);
+        draw_button(END_OPT_X, oy, END_OPT_W, END_OPT_H, labels[i],
+                    sel ? col_sel[i] : col[i], sel);
     }
 
     draw_cursor();
@@ -62,13 +53,7 @@ void render_wait_rematch(void) {
     draw_string("OPPONENT",    (SCREEN_W - 8  * 9) / 2, END_PANEL_Y + 105);
 
     int oy = END_OPT_Y0 + END_OPT_GAP;
-    const char *label = "CANCEL";
-    int len = 6;
-    uint16_t tx = (uint16_t)(END_OPT_X + (END_OPT_W - len * 9) / 2);
-    uint16_t ty = (uint16_t)(oy + (END_OPT_H - 8) / 2);
-    vg_draw_rectangle(END_OPT_X - 4, oy - 4, END_OPT_W + 8, END_OPT_H + 8, 0xFFFFFF);
-    vg_draw_rectangle(END_OPT_X, oy, END_OPT_W, END_OPT_H, 0xAA0000);
-    draw_string(label, tx, ty);
+    draw_button(END_OPT_X, oy, END_OPT_W, END_OPT_H, "CANCEL", 0xAA0000, true);
 
     draw_cursor();
 }

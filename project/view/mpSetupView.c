@@ -10,19 +10,9 @@ static void render_serial_setup(void) {
     int right_x = left_x + btn_w + btn_gap;
     int btn_y   = GRID_START_Y;
 
-    /* PACMAN */
-    uint32_t pac_color = model.serial.is_pacman ? 0x00AA00 : 0x005500;
-    if (model.serial.is_pacman)
-        vg_draw_rectangle(left_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
-    vg_draw_rectangle(left_x, btn_y, btn_w, btn_h, pac_color);
-    draw_string("PACMAN", left_x + (btn_w - 6 * 9) / 2, btn_y + (btn_h - 8) / 2);
-
-    /* GHOST */
-    uint32_t ghost_color = !model.serial.is_pacman ? 0x00AA00 : 0x005500;
-    if (!model.serial.is_pacman)
-        vg_draw_rectangle(right_x - 3, btn_y - 3, btn_w + 6, btn_h + 6, 0xFFFFFF);
-    vg_draw_rectangle(right_x, btn_y, btn_w, btn_h, ghost_color);
-    draw_string("GHOST", right_x + (btn_w - 5 * 9) / 2, btn_y + (btn_h - 8) / 2);
+    bool pac_sel = model.serial.is_pacman;
+    draw_button(left_x,  btn_y, btn_w, btn_h, "PACMAN", pac_sel ? 0x00AA00 : 0x005500, pac_sel);
+    draw_button(right_x, btn_y, btn_w, btn_h, "GHOST",  pac_sel ? 0x005500 : 0x00AA00, !pac_sel);
 
     /* estado da ligação — só o WAITING pisca, o resto é estático */
     if (!model.serial.connected) {

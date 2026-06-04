@@ -21,18 +21,9 @@ void render_pause(void) {
 
     for (int i = 0; i < PAUSE_MENU_OPTION_COUNT; i++) {
         int oy = PAUSE_OPT_Y0 + i * PAUSE_OPT_GAP;
-        int len = 0;
-        while (labels[i][len]) len++;
-        uint16_t tx = (uint16_t)(PAUSE_OPT_X + (PAUSE_OPT_W - len * 9) / 2);
-        uint16_t ty = (uint16_t)(oy + (PAUSE_OPT_H - 8) / 2);
-
-        if (i == model.ui.pause_selected) {
-            vg_draw_rectangle(PAUSE_OPT_X - 4, oy - 4, PAUSE_OPT_W + 8, PAUSE_OPT_H + 8, 0xFFFFFF);
-            vg_draw_rectangle(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, COLOR_SEL[i]);
-        } else {
-            vg_draw_rectangle(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, COLOR[i]);
-        }
-        draw_string(labels[i], tx, ty);
+        bool sel = (i == model.ui.pause_selected);
+        draw_button(PAUSE_OPT_X, oy, PAUSE_OPT_W, PAUSE_OPT_H, labels[i],
+                    sel ? COLOR_SEL[i] : COLOR[i], sel);
     }
 
     draw_cursor();

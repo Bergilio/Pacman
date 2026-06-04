@@ -22,6 +22,9 @@ void draw_number(int num, uint16_t x, uint16_t y);
 void draw_cursor(void);
 void draw_string(const char *s, uint16_t x, uint16_t y);
 void draw_string_scaled(const char *s, uint16_t x, uint16_t y, int scale);
+/* A labelled menu button: white selection outline (when selected), filled
+ * background, centred text.  Shared by every menu-style screen. */
+void draw_button(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char *label, uint32_t bg, bool selected);
 xpm_image_t *current_pac_img(void);
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost);
 void draw_input_row(const char *label, int label_len, InputScheme selected, InputScheme other, uint16_t y, bool focused);
