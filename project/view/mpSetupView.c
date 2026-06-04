@@ -46,8 +46,7 @@ static void render_serial_setup(void) {
 }
 
 void render_mp_setup(void) {
-    vg_clear();
-    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
+    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);  /* full-screen fill = implicit clear */
 
     if (mode_is_serial()) {
         render_serial_setup();
@@ -61,7 +60,12 @@ void render_mp_setup(void) {
         draw_input_row("GHOST",  5, model.settings.mp_blinky_input, model.settings.mp_pacman_input,
                        GRID_START_Y + GRID_ROW_STEP, model.ui.mp_setup_cursor == 1);
 
-        draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
+        if (model.settings.mp_pacman_input == model.settings.mp_blinky_input) {
+            draw_string_scaled("CONFLICT", (SCREEN_W - 8 * 18) / 2, 420, 2);
+            draw_string("SAME INPUT - CHANGE ONE", (SCREEN_W - 23 * 9) / 2, 470);
+        } else {
+            draw_string_scaled("ENTER-START", (SCREEN_W - 11 * 18) / 2, 440, 2);
+        }
         draw_string("ESC-BACK", (SCREEN_W - 8 * 9) / 2, 530);
     }
 

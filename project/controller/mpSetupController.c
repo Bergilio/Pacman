@@ -14,11 +14,9 @@ static void serial_send_role(void) {
 
 static void mp_cycle(int dir) {
     InputScheme *focused = (model.ui.mp_setup_cursor == 0) ? &model.settings.mp_pacman_input : &model.settings.mp_blinky_input;
-    InputScheme *other   = (model.ui.mp_setup_cursor == 0) ? &model.settings.mp_blinky_input : &model.settings.mp_pacman_input;
-    InputScheme  new_val = (InputScheme)(((int)*focused + dir + INPUT_SCHEME_COUNT) % INPUT_SCHEME_COUNT);
-    if (new_val == *other)
-        *other = *focused;
-    *focused = new_val;
+    /* Duplicates are allowed; an equal pick is flagged as a conflict that blocks
+     * START (see render_mp_setup), instead of silently swapping the other player. */
+    *focused = (InputScheme)(((int)*focused + dir + INPUT_SCHEME_COUNT) % INPUT_SCHEME_COUNT);
 }
 
 /* --- Mouse handler --- */
@@ -55,9 +53,7 @@ void mp_setup_handle_mouse(struct packet *pp) {
             int bx = GRID_BTNS_X + s * (GRID_BTN_W + GRID_BTN_GAP);
             if (model.ui.mouse_x >= bx && model.ui.mouse_x < bx + GRID_BTN_W) {
                 InputScheme *focused = (row == 0) ? &model.settings.mp_pacman_input : &model.settings.mp_blinky_input;
-                InputScheme *other   = (row == 0) ? &model.settings.mp_blinky_input : &model.settings.mp_pacman_input;
-                if ((InputScheme)s == *other) *other = *focused;
-                *focused = (InputScheme)s;
+                *focused = (InputScheme)s;   /* duplicates allowed; conflict blocks START */
             }
         }
     }
@@ -117,7 +113,10 @@ void mp_setup_handle_kbd(uint8_t scancode) {
         case A_MAKE:     mp_cycle(-1); break;
         case RIGHT_MAKE:
         case D_MAKE:     mp_cycle(+1); break;
-        case ENTER_MAKE: model_start_game(); break;
+        case ENTER_MAKE:
+            if (model.settings.mp_pacman_input != model.settings.mp_blinky_input)
+                model_start_game();
+            break;
         case ESC_MAKE:
             model.mode = MODE_SINGLE;
             model.settings.mp_pacman_input = INPUT_WASD;

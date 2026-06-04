@@ -20,6 +20,19 @@ static vbe_mode_info_t vmi;
 static unsigned        bytes_per_pixel;
 static unsigned        vram_size;
 
+/* --- Back-page pixel access, shared by every draw primitive below --- */
+
+/* Address of pixel (x,y) on the hidden page. */
+static inline char *back_at(unsigned x, unsigned y) {
+    return pages[1 - front_page] + (y * vmi.XResolution + x) * bytes_per_pixel;
+}
+
+/* Write one pixel (bytes_per_pixel bytes) at dst. */
+static inline void put_px(char *dst, uint32_t color) {
+    for (unsigned k = 0; k < bytes_per_pixel; k++)
+        dst[k] = (color >> (8 * k)) & 0xFF;
+}
+
 void *(vg_init)(uint16_t mode) {
     if (vbe_get_mode_info(mode, &vmi) != 0)
         return NULL;
@@ -71,18 +84,22 @@ void (vg_flip)(void) {
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     if (x >= vmi.XResolution || y >= vmi.YResolution)
         return 1;
-    char    *back  = pages[1 - front_page];
-    uint32_t index = (y * vmi.XResolution + x) * bytes_per_pixel;
-    for (unsigned i = 0; i < bytes_per_pixel; i++)
-        back[index + i] = (color >> (8 * i)) & 0xFF;
+    put_px(back_at(x, y), color);
     return 0;
 }
 
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
-    for (int i = 0; i < len; i++) {
-        if (vg_draw_pixel(x + i, y, color) != 0) {
-            return 1;
-        }
+    /* Clip once, then write the run sequentially from a single base address
+     * (back_at) instead of one vg_draw_pixel per pixel.  This is the hot path
+     * behind every vg_draw_rectangle: panels, HUD bars, full-screen fills. */
+    if (x >= vmi.XResolution || y >= vmi.YResolution) return 0;
+    unsigned w = len;
+    if (x + w > vmi.XResolution) w = vmi.XResolution - x;
+
+    char *dst = back_at(x, y);
+    for (unsigned i = 0; i < w; i++) {
+        put_px(dst, color);
+        dst += bytes_per_pixel;
     }
     return 0;
 }
@@ -99,7 +116,6 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 
 int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
     const uint32_t *pixels = (const uint32_t *) img.bytes;
-    char    *back     = pages[1 - front_page];
     unsigned screen_w = vmi.XResolution;
     unsigned screen_h = vmi.YResolution;
     unsigned bpp      = bytes_per_pixel;
@@ -114,12 +130,11 @@ int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
 
     for (unsigned i = 0; i < h; i++) {
         const uint32_t *src = pixels + i * img.width;
-        char           *dst = back + ((y + i) * screen_w + x) * bpp;
+        char           *dst = back_at(x, y + i);
         for (unsigned j = 0; j < w; j++) {
             uint32_t color = src[j];
             if (color != 0xFF000000)                 /* skip transparent pixels */
-                for (unsigned k = 0; k < bpp; k++)
-                    dst[k] = (color >> (8 * k)) & 0xFF;
+                put_px(dst, color);
             dst += bpp;
         }
     }
@@ -129,7 +144,6 @@ int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
 int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
     if (scale <= 0) return 0;
     const uint32_t *pixels = (const uint32_t *) img.bytes;
-    char    *back     = pages[1 - front_page];
     unsigned screen_w = vmi.XResolution;
     unsigned screen_h = vmi.YResolution;
     unsigned bpp      = bytes_per_pixel;
@@ -145,12 +159,11 @@ int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
 
     for (unsigned dy = 0; dy < h; dy++) {
         const uint32_t *src = pixels + (dy / scale) * img.width;
-        char           *dst = back + ((y + dy) * screen_w + x) * bpp;
+        char           *dst = back_at(x, y + dy);
         for (unsigned dx = 0; dx < w; dx++) {
             uint32_t color = src[dx / scale];
             if (color != 0xFF000000)                 /* skip transparent pixels */
-                for (unsigned k = 0; k < bpp; k++)
-                    dst[k] = (color >> (8 * k)) & 0xFF;
+                put_px(dst, color);
             dst += bpp;
         }
     }

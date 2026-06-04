@@ -6,8 +6,7 @@ static void render_end_screen(const char *title, int title_len, uint32_t bg,
                               const uint32_t col_sel[END_OPT_COUNT]) {
     static const char *labels[END_OPT_COUNT] = { "PLAY AGAIN", "MENU" };
 
-    vg_clear();
-    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, bg);
+    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, bg);  /* full-screen fill = implicit clear */
 
     vg_draw_rectangle(END_PANEL_X - 3, END_PANEL_Y - 3, END_PANEL_W + 6, END_PANEL_H + 6, border);
     vg_draw_rectangle(END_PANEL_X, END_PANEL_Y, END_PANEL_W, END_PANEL_H, 0x000011);
@@ -43,8 +42,7 @@ void render_lose(void) {
 /* Serial rematch: we asked to play again and wait for the opponent to agree or
  * leave.  A single CANCEL button drops back to the menu (and takes them too). */
 void render_wait_rematch(void) {
-    vg_clear();
-    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
+    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);  /* full-screen fill = implicit clear */
 
     vg_draw_rectangle(END_PANEL_X - 3, END_PANEL_Y - 3, END_PANEL_W + 6, END_PANEL_H + 6, 0xFFCC00);
     vg_draw_rectangle(END_PANEL_X, END_PANEL_Y, END_PANEL_W, END_PANEL_H, 0x000011);

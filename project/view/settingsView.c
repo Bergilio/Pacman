@@ -1,8 +1,7 @@
 #include "viewInternal.h"
 
 void render_settings(void) {
-    vg_clear();
-    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);
+    vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000011);  /* full-screen fill = implicit clear */
 
     draw_string_scaled("SETTINGS", (SCREEN_W - 8 * 27) / 2, 60, 3);
     vg_draw_rectangle((SCREEN_W - 220) / 2, 60 + 24 + 6, 220, 3, 0xFFCC00);
