@@ -7,6 +7,12 @@ void render_pause(void) {
     static const uint32_t COLOR[PAUSE_MENU_OPTION_COUNT]     = { 0x005500, 0x000055, 0x550000 };
     static const uint32_t COLOR_SEL[PAUSE_MENU_OPTION_COUNT] = { 0x00AA00, 0x0000AA, 0xAA0000 };
 
+    /* Pause is an overlay on the frozen game.  With page flipping each page must
+     * be a self-contained frame, so redraw the (frozen) game first, then the
+     * panel on top — otherwise the two pages hold two different pre-pause frames
+     * and the scene behind the panel shimmers between them at 60Hz. */
+    render_playing();
+
     vg_draw_rectangle(PAUSE_PANEL_X - 3, PAUSE_PANEL_Y - 3, PAUSE_PANEL_W + 6, PAUSE_PANEL_H + 6, 0xFFCC00);
     vg_draw_rectangle(PAUSE_PANEL_X, PAUSE_PANEL_Y, PAUSE_PANEL_W, PAUSE_PANEL_H, 0x000011);
 
