@@ -93,8 +93,7 @@ int (draw_xpm)(xpm_image_t img, uint16_t x, uint16_t y) {
         for (int j = 0; j < img.width; j++) {
             uint32_t color = pixels[i * img.width + j];
             if (color == 0xFF000000) continue;
-            if (vg_draw_pixel(x + j, y + i, color) != 0)
-                return 1;
+            vg_draw_pixel(x + j, y + i, color);  /* out-of-bounds pixels are clipped */
         }
     }
     return 0;
@@ -106,8 +105,7 @@ int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
         for (int j = 0; j < img.width; j++) {
             uint32_t color = pixels[i * img.width + j];
             if (color == 0xFF000000) continue;
-            if (vg_draw_rectangle(x + j * scale, y + i * scale, scale, scale, color) != 0)
-                return 1;
+            vg_draw_rectangle(x + j * scale, y + i * scale, scale, scale, color);
         }
     }
     return 0;

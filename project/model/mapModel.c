@@ -17,11 +17,20 @@ int pixel_to_row(int16_t y) {
 }
 
 char model_get_tile(int row, int col) {
-    if (col < 0 || col >= 28 || row < 0 || row >= 36) return 0;
+    if (col < 0 || col >= MAP_COLS || row < 0 || row >= MAP_ROWS) return 0;
     return model.map[row][col];
 }
 
 void model_set_tile(int row, int col, char val) {
-    if (col >= 0 && col < 28 && row >= 0 && row < 36)
+    if (col >= 0 && col < MAP_COLS && row >= 0 && row < MAP_ROWS)
         model.map[row][col] = val;
+}
+
+void model_count_pellets(void) {
+    int count = 0;
+    for (int r = 0; r < MAP_ROWS; r++)
+        for (int c = 0; c < MAP_COLS; c++)
+            if (model.map[r][c] == '.' || model.map[r][c] == 'o')
+                count++;
+    model.pellets_remaining = count;
 }

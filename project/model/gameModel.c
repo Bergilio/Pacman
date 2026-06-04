@@ -8,168 +8,86 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
              ghost->y + PAC_SIZE - margin <= model.pacman.y + margin);
 }
 
-void model_game_update(void) {
-    if (model.lives > 0) {
-        bool blinky_hit = model_pacman_ghost_collision(&model.blinky);
-        bool pinky_hit  = model_pacman_ghost_collision(&model.pinky);
-        bool inky_hit   = model_pacman_ghost_collision(&model.inky);
-        bool clyde_hit  = model_pacman_ghost_collision(&model.clyde);
-
-        if (blinky_hit || pinky_hit || inky_hit || clyde_hit) {
-            if (model.ghosts_scared) {
-                if (blinky_hit) { 
-                    model.blinky.x = col_to_pixel(13) + 8; model.blinky.y = row_to_pixel(13); model.score += 200; 
-                    if (model.multiplayer){
-                        model.blinky.dir = DIR_NONE;
-                        model.blinky.next_dir = DIR_NONE;
-                        model.blinky.last_dir = DIR_RIGHT;
-                    }
-                }
-                if (pinky_hit)  { 
-                    model.pinky.x  = col_to_pixel(13) + 8; 
-                    model.pinky.y  = row_to_pixel(16); 
-                    model.score += 200; }
-                if (inky_hit)   { 
-                    model.inky.x   = col_to_pixel(11) + 8; 
-                    model.inky.y   = row_to_pixel(16); 
-                    model.score += 200; }
-                if (clyde_hit)  {
-                     model.clyde.x  = col_to_pixel(15) + 8; 
-                     model.clyde.y  = row_to_pixel(16); 
-                     model.score += 200; }
-            } else if (!model.invisibility_active) {
-                model.lives--;
-                if (model.lives <= 0)
-                    model.state = STATE_LOSE;
-                else
-                    model_reset_positions();
-            }
-        }
+/* Extra bookkeeping when the player-controlled Blinky is the ghost eaten. */
+static void blinky_eaten(void) {
+    model.serial.blinky_eaten = true;
+    /* Cooldown only matters over serial (bridges the round-trip until the client
+     * resets Blinky); in local play the reset is instant. */
+    if (mode_is_serial())
+        model.serial.blinky_eat_cooldown = 30;
+    if (blinky_is_player_controlled()) {
+        Entity *b = &model.ghosts[GHOST_BLINKY];
+        b->dir = DIR_NONE;
+        b->next_dir = DIR_NONE;
+        b->last_dir = DIR_RIGHT;
     }
+}
 
-    int pac_col = pixel_to_col(model.pacman.x + 8);
-    int pac_row = pixel_to_row(model.pacman.y + 8);
-    char cell   = model_get_tile(pac_row, pac_col);
+/* Pacman vs ghosts: eat scared ghosts (host-authority) or lose a life. */
+static void handle_ghost_collisions(void) {
+    if (model.serial.blinky_eat_cooldown > 0) model.serial.blinky_eat_cooldown--;
 
+    if (model.lives <= 0)
+        return;
+
+    bool hit[GHOST_COUNT];
+    bool any = false;
+    for (int i = 0; i < GHOST_COUNT; i++) {
+        hit[i] = model_pacman_ghost_collision(&model.ghosts[i]);
+        /* Blinky's incoming serial position keeps overlapping Pacman after we eat
+         * it; the cooldown stops us re-scoring until the client resets it. */
+        if (i == GHOST_BLINKY && model.serial.blinky_eat_cooldown != 0)
+            hit[i] = false;
+        any = any || hit[i];
+    }
+    if (!any)
+        return;
+
+    if (effect_on(EFF_SCARED)) {
+        for (int i = 0; i < GHOST_COUNT; i++) {
+            if (!hit[i]) continue;
+            ghost_send_home((GhostId) i);
+            model.score += GHOST_EAT_SCORE;
+            if (i == GHOST_BLINKY)
+                blinky_eaten();
+        }
+    } else if (!effect_on(EFF_INVIS)) {
+        model.lives--;
+        if (model.lives > 0)
+            model_reset_positions();
+        /* lives == 0: game over — the controller switches to STATE_LOSE. */
+    }
+}
+
+/* Pacman eats pellets / power pellets and breaks walls, and declares a win when
+ * the board is clear.  Host-authority only — the client's map arrives via deltas
+ * and its win/lose via SERIAL_WIN/LOSE. */
+static void handle_pellets(int pac_row, int pac_col, char cell) {
     if (cell == '.') {
         model_set_tile(pac_row, pac_col, ' ');
         model.score += 10;
     } else if (cell == 'o') {
         model_set_tile(pac_row, pac_col, ' ');
         model.score += 50;
-        model.ghosts_scared = true;
-        model.scared_timer  = 0;
+        effect_start(EFF_SCARED);
     } else if (cell == '#') {
         model_set_tile(pac_row, pac_col, '*');
     }
 
-    if (cell == '.' || cell == 'o') {
-        bool pellets_remaining = false;
-        for (int r = 0; r < 36 && !pellets_remaining; r++)
-            for (int c = 0; c < 28 && !pellets_remaining; c++)
-                if (model_get_tile(r, c) == '.' || model_get_tile(r, c) == 'o')
-                    pellets_remaining = true;
-        if (!pellets_remaining)
-            model.state = STATE_WIN;
-    }
+    if (cell == '.' || cell == 'o')
+        --model.pellets_remaining;   /* reaching 0 is a win, detected by the controller */
+}
 
-    if (!model.cherry_active && !model.cherry_used && model.score >= CHERRY_SCORE_THRESHOLD)
-        model.cherry_active = true;
+/* Host / single-player / local 2P only.  The serial client receives all of this
+ * as authoritative state and instead calls effects_tick() on its own. */
+void model_game_update(void) {
+    handle_ghost_collisions();
 
-    if (model.cherry_active) {
-        if (pac_row == CHERRY_ROW && pac_col == CHERRY_COL) {
-            model.cherry_active = false;
-            model.cherry_used = true;
-            model.speed_boost = true;
-            model.speed_timer = 0;
-            model.score += 100;
-        }
-    }
+    int  pac_col = entity_col(&model.pacman);
+    int  pac_row = entity_row(&model.pacman);
+    char cell    = model_get_tile(pac_row, pac_col);
 
-    if (model.speed_boost) {
-        model.speed_timer++;
-        if (model.speed_timer >= SPEED_BOOST_DURATION)
-            model.speed_boost = false;
-    }
-
-    if (!model.strawberry_active && !model.strawberry_used && model.score >= STRAWBERRY_SCORE_THRESHOLD) {
-        model.strawberry_active = true;
-    }
-
-    if (model.strawberry_active){
-        if(pac_row == STRAWBERRY_ROW && pac_col == STRAWBERRY_COL){
-            model.strawberry_active = false;
-            model.strawberry_used = true;
-            model.freeze_active = true;
-            model.freeze_timer = 0;
-            model.score += 150;
-        }
-    }
-
-    if (model.freeze_active){
-        model.freeze_timer++;
-        if(model.freeze_timer >= FREEZE_DURATION)
-            model.freeze_active = false; 
-    }
-
-    if (!model.apple_active && !model.apple_used && model.score >= APPLE_SCORE_THRESHOLD) {
-        model.apple_active = true;
-    }
-
-    if (model.apple_active) {
-        if (pac_row == APPLE_ROW && pac_col == APPLE_COL) {
-            model.apple_active = false;
-            model.apple_used = true;
-            model.lives++;
-            model.life_gained = true;
-            model.life_timer = 0;
-            model.score += 200;
-        }
-    }
-
-    if (model.life_gained) {
-        model.life_timer++;
-        if (model.life_timer >= LIFE_FLASH_DURATION)
-            model.life_gained = false;
-    }
-
-    if (!model.melon_active && !model.melon_used && model.score >= MELON_SCORE_THRESHOLD)
-        model.melon_active = true;
-
-    if (model.melon_active) {
-        if (pac_row == MELON_ROW && pac_col == MELON_COL) {
-            model.melon_active = false;
-            model.melon_used = true;
-            model.wall_break = true;
-            model.wall_break_timer = 0;
-            model.score += 200;
-        }
-    }
-
-    if (model.wall_break) {
-        model.wall_break_timer++;
-        if (model.wall_break_timer >= WALL_BREAK_DURATION)
-            model.wall_break = false;
-    }
-
-    if (!model.invis_active && !model.invis_used && model.score >= INVIS_SCORE_THRESHOLD)
-        model.invis_active = true;
-
-    if (model.invis_active) {
-        if (pac_row == INVIS_ROW && pac_col == INVIS_COL) {
-            model.invis_active = false;
-            model.invis_used = true;
-            model.invisibility_active = true;
-            model.invis_timer = 0;
-            model.scatter_mode = true;
-            model.mode_timer = 0;
-            model.score += 250;
-        }
-    }
-
-    if (model.invisibility_active) {
-        model.invis_timer++;
-        if (model.invis_timer >= INVIS_DURATION)
-            model.invisibility_active = false;
-    }
+    handle_pellets(pac_row, pac_col, cell);
+    fruits_update(pac_row, pac_col);
+    effects_tick();
 }
