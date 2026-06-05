@@ -1,6 +1,6 @@
 /**
  * @file gameView.c
- * @brief Renders the in-game screen: maze, pellets, fruits, entities and the HUD.
+ * @brief Renders the in-game screen: maze, pellets, fruits, entities and the HUD. Doesn't draw pacman when INVIS is active on a serial client.
  */
 #include "viewInternal.h"
 
@@ -45,7 +45,8 @@ void render_playing(void) {
     for (int i = 0; i < GHOST_COUNT; i++)
         draw_xpm(*get_ghost_sprite(img_ghost[i], &model.ghosts[i]),
                  model.ghosts[i].x, model.ghosts[i].y);
-    draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
+    if(!(model_is_serial_client() && effect_on(EFF_INVIS)))
+        draw_xpm(*current_pac_img(), model.pacman.x, model.pacman.y);
 
     draw_string("SCORE", 10, 10);
     draw_number(model.score, 58, 10);
