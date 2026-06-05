@@ -1,3 +1,13 @@
+/**
+ * @file gameController.c
+ * @brief In-game input handling and the per-frame update orchestration.
+ *
+ * Translates keyboard/mouse input into entity directions according to the active mode
+ * and input scheme (game_handle_kbd/mouse), and drives one frame of the game from the
+ * timer tick (controller_update_game): the serial-setup heartbeat, the host/client
+ * split (the client simulates only Blinky and streams it; the host advances the whole
+ * game and ships the authoritative state), and the win/lose decision.
+ */
 #include "controller.h"
 #include "controllerInternal.h"
 #include "model/model.h"

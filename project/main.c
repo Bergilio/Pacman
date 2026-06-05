@@ -58,13 +58,13 @@ int (proj_main_loop)(int argc, char *argv[]) {
     (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   if (mouse_enable_data_report() != 0) {
-    mouse_unsubscribe_int(); (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
-  }
-  if (mouse_subscribe_int(&mouse_bit) != 0) {
     (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
+  if (mouse_subscribe_int(&mouse_bit) != 0) {
+    mouse_disable_data_report(); (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
+  }
   if (serial_subscribe_int(&serial_bit) != 0) {
-    mouse_unsubscribe_int(); timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
+    mouse_unsubscribe_int(); mouse_disable_data_report(); (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   serial_init();
 
