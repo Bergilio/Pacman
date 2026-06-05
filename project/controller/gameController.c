@@ -93,7 +93,7 @@ void game_handle_kbd(uint8_t scancode) {
 }
 
 void controller_update_game(void) {
-    /* heartbeat durante o ecrã de setup serial: anuncia o role a cada segundo */
+    /* heartbeat during the serial setup screen: announce our role once a second */
     if (model.ui.state == STATE_MP_SETUP && mode_is_serial()) {
         model.animation_tick++;   /* needed for blinking animations on the setup screen */
 

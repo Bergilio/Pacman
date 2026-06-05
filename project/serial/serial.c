@@ -26,15 +26,15 @@ int serial_unsubscribe_int(void) {
 }
 
 void serial_init(void) {
-    sys_outb(COM1_BASE + UART_IER, 0x00);            /* 1. desliga interrupções enquanto configura   */
+    sys_outb(COM1_BASE + UART_IER, 0x00);            /* 1. disable interrupts while configuring      */
 
-    sys_outb(COM1_BASE + UART_LCR, UART_LCR_DLAB);  /* 2. liga DLAB para aceder ao baud rate        */
-    sys_outb(COM1_BASE + UART_DLL, UART_BAUD_DLL);  /* 3. escreve divisor LSB (1 para 115200 baud)  */
-    sys_outb(COM1_BASE + UART_DLM, UART_BAUD_DLM);  /* 4. escreve divisor MSB (0)                   */
+    sys_outb(COM1_BASE + UART_LCR, UART_LCR_DLAB);  /* 2. set DLAB to access the baud-rate divisor  */
+    sys_outb(COM1_BASE + UART_DLL, UART_BAUD_DLL);  /* 3. write divisor LSB (1 for 115200 baud)     */
+    sys_outb(COM1_BASE + UART_DLM, UART_BAUD_DLM);  /* 4. write divisor MSB (0)                     */
 
-    sys_outb(COM1_BASE + UART_LCR, UART_LCR_8BIT);  /* 5. desliga DLAB + define 8N1                 */
-    sys_outb(COM1_BASE + UART_FCR, UART_FCR_INIT);  /* 6. activa FIFO e limpa os buffers            */
-    sys_outb(COM1_BASE + UART_IER, UART_IER_RX);    /* 7. activa interrupção de receção             */
+    sys_outb(COM1_BASE + UART_LCR, UART_LCR_8BIT);  /* 5. clear DLAB + set 8N1                       */
+    sys_outb(COM1_BASE + UART_FCR, UART_FCR_INIT);  /* 6. enable FIFO and clear the buffers          */
+    sys_outb(COM1_BASE + UART_IER, UART_IER_RX);    /* 7. enable the receive interrupt              */
 }
 
 /* Bounded spin so a stalled link can never hang the game loop forever.  At
@@ -57,11 +57,11 @@ void serial_ih(void) {
     uint32_t iir, lsr, data;
 
     sys_inb(COM1_BASE + UART_IIR, &iir);
-    if (iir & UART_IIR_NOINT) return;  /* bit 0 = 1 → sem interrupção pendente */
+    if (iir & UART_IIR_NOINT) return;  /* bit 0 = 1 → no interrupt pending */
 
     switch (iir & UART_IIR_ID) {
-        case UART_IIR_RX:       /* byte(s) disponíveis no FIFO */
-        case UART_IIR_TIMEOUT:  /* FIFO tem bytes mas não chegaram mais */
+        case UART_IIR_RX:       /* byte(s) available in the FIFO */
+        case UART_IIR_TIMEOUT:  /* FIFO has bytes but no more arrived */
             sys_inb(COM1_BASE + UART_LSR, &lsr);
             while (lsr & UART_LSR_RX_RDY) {
                 sys_inb(COM1_BASE + UART_RBR, &data);

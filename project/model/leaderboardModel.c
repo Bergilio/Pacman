@@ -10,11 +10,13 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Stored in the repo's project/ folder (the LCF service runs with cwd=/home, so a
- * relative path wouldn't land here). Being on the real filesystem rather than /tmp,
- * the leaderboard survives across reboots; fopen fails gracefully if the path is
- * absent, so a clone in a different location simply starts with an empty board. */
-#define LB_PATH "/home/lcom/labs/project/leaderboard.txt"
+/* Fixed absolute path, deliberately decoupled from where the repo is cloned: proj
+ * runs as a Minix system service (minix-service run), so its cwd is "/" and there is
+ * no way to locate the project dir at runtime. A clone-independent path under /home
+ * (always present and writable) means persistence works wherever the project lives.
+ * On the real filesystem rather than /tmp, the board survives across reboots; fopen
+ * fails gracefully if the file is absent, so the first run simply starts empty. */
+#define LB_PATH "/home/leaderboard.txt"
 
 void leaderboard_load(void) {
     model.lb_count = 0;

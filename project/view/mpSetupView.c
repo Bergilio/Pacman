@@ -9,7 +9,7 @@ static void render_serial_setup(void) {
     draw_string_scaled("SERIAL", (SCREEN_W - 6 * 27) / 2, 60, 3);
     vg_draw_rectangle((SCREEN_W - 180) / 2, 60 + 24 + 6, 180, 3, 0x00AAAA);
 
-    /* botões de role */
+    /* role buttons */
     int btn_w = 160, btn_h = GRID_BTN_H, btn_gap = 40;
     int left_x  = (SCREEN_W - 2 * btn_w - btn_gap) / 2;
     int right_x = left_x + btn_w + btn_gap;
@@ -19,7 +19,7 @@ static void render_serial_setup(void) {
     draw_button(left_x,  btn_y, btn_w, btn_h, "PACMAN", pac_sel ? 0x00AA00 : 0x005500, pac_sel);
     draw_button(right_x, btn_y, btn_w, btn_h, "GHOST",  pac_sel ? 0x005500 : 0x00AA00, !pac_sel);
 
-    /* estado da ligação — só o WAITING pisca, o resto é estático */
+    /* connection status — only WAITING blinks, the rest is static */
     if (!model.serial.connected) {
         if (anim_blink(model.animation_tick, 30))
             draw_string_scaled("WAITING", (SCREEN_W - 7 * 18) / 2, 340, 2);

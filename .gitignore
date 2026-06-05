@@ -15,9 +15,6 @@ io_experiment
 trace.txt
 output.txt
 
-# Dados gerados em runtime
-project/leaderboard.txt
-
 # Editor
 .vscode/
 .minix-src/

@@ -38,7 +38,7 @@ void mp_setup_handle_mouse(struct packet *pp) {
     if (!ui_clicked(pp)) return;
 
     if (mode_is_serial()) {
-        /* clica no botão PACMAN ou GHOST */
+        /* click on the PACMAN or GHOST button */
         int btn_w = 160, btn_gap = 40;
         int left_x  = (SCREEN_W - 2 * btn_w - btn_gap) / 2;
         int right_x = left_x + btn_w + btn_gap;
