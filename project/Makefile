@@ -8,19 +8,19 @@ RM = rm -f
 
 DPADD += ${LIBLCF} ../lab2/libtimer.a ../lab4/libmouse.a ../lab5/libgraphics.a ../lab3/libkbc.a
 LDADD += serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         gameController.o mpSetupController.o serialController.o uiController.o \
+         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o \
          -L../lab2 -ltimer -L../lab4 -lmouse -L../lab5 -lgraphics -L../lab3 -lkbc -llcf
 
 .include <minix.lcom.mk>
 
 ${PROG}: serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         gameController.o mpSetupController.o serialController.o uiController.o
+         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o
 
 serial.o: serial/serial.c serial/serial.h serial/uart.h
 	${CC} ${CFLAGS} -c serial/serial.c -o serial.o
@@ -55,6 +55,9 @@ fruitModel.o: model/fruitModel.c model/model.h model/fruits.h
 serialModel.o: model/serialModel.c model/serialModel.h model/model.h
 	${CC} ${CFLAGS} -c model/serialModel.c -o serialModel.o
 
+leaderboardModel.o: model/leaderboardModel.c model/model.h
+	${CC} ${CFLAGS} -c model/leaderboardModel.c -o leaderboardModel.o
+
 view.o: view/view.c view/view.h view/viewInternal.h sprites/wall_tiles.h
 	${CC} ${CFLAGS} -c view/view.c -o view.o
 
@@ -76,6 +79,9 @@ endView.o: view/endView.c view/viewInternal.h
 mpSetupView.o: view/mpSetupView.c view/viewInternal.h
 	${CC} ${CFLAGS} -c view/mpSetupView.c -o mpSetupView.o
 
+leaderboardView.o: view/leaderboardView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/leaderboardView.c -o leaderboardView.o
+
 controller.o: controller/controller.c controller/controller.h controller/controllerInternal.h
 	${CC} ${CFLAGS} -c controller/controller.c -o controller.o
 
@@ -91,9 +97,11 @@ settingsController.o: controller/settingsController.c controller/controllerInter
 endController.o: controller/endController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/endController.c -o endController.o
 
-
 gameController.o: controller/gameController.c controller/controller.h controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/gameController.c -o gameController.o
 
 mpSetupController.o: controller/mpSetupController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/mpSetupController.c -o mpSetupController.o
+
+leaderboardController.o: controller/leaderboardController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/leaderboardController.c -o leaderboardController.o

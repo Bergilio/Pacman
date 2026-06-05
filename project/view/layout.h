@@ -12,10 +12,10 @@
 #include "../model/model.h"
 
 #define MENU_OPT_X   250
-#define MENU_OPT_Y0  260
+#define MENU_OPT_Y0  220
 #define MENU_OPT_W   300
 #define MENU_OPT_H   44
-#define MENU_OPT_GAP 64
+#define MENU_OPT_GAP 56
 
 /* geometria do painel de pausa – partilhada entre view.c e controller.c */
 #define PAUSE_PANEL_W  340

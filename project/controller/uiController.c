@@ -41,5 +41,13 @@ static void ui_enter_end(GameState result) {
     model.ui.mouse_y      = END_OPT_Y0 + END_OPT_H / 2;
 }
 
-void ui_enter_win(void)  { ui_enter_end(STATE_WIN); }
-void ui_enter_lose(void) { ui_enter_end(STATE_LOSE); }
+void ui_enter_win(void) {
+    if (model.mode == MODE_SINGLE) leaderboard_insert(model.score);
+    ui_enter_end(STATE_WIN);
+}
+void ui_enter_lose(void) {
+    if (model.mode == MODE_SINGLE) leaderboard_insert(model.score);
+    ui_enter_end(STATE_LOSE);
+}
+
+void ui_enter_leaderboard(void) { model.ui.state = STATE_LEADERBOARD; }
