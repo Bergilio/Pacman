@@ -20,7 +20,7 @@
 #include "controller/controller.h"
 
 /**
- * @brief LCF entry point: configure logging/language and hand control to the framework.
+ * @brief LCF entry point: configure the language and hand control to the framework.
  * @param argc Argument count.
  * @param argv Argument vector.
  * @return 0 on success, 1 on startup failure.

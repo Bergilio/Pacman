@@ -10,7 +10,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#define LB_PATH "/tmp/pacman_lb.txt"
+/* Stored in the repo's project/ folder (the LCF service runs with cwd=/home, so a
+ * relative path wouldn't land here). Being on the real filesystem rather than /tmp,
+ * the leaderboard survives across reboots; fopen fails gracefully if the path is
+ * absent, so a clone in a different location simply starts with an empty board. */
+#define LB_PATH "/home/lcom/labs/project/leaderboard.txt"
 
 void leaderboard_load(void) {
     model.lb_count = 0;
@@ -69,21 +73,10 @@ void leaderboard_insert(int score) {
     for (i = end; i > pos; i--)
         model.lb[i] = model.lb[i - 1];
 
-    /* build "USER-N" name */
-    int n = model.lb_next_user;
-    model.lb[pos].name[0] = 'U';
-    model.lb[pos].name[1] = 'S';
-    model.lb[pos].name[2] = 'E';
-    model.lb[pos].name[3] = 'R';
-    model.lb[pos].name[4] = '-';
-    if (n < 10) {
-        model.lb[pos].name[5] = '0' + n;
-        model.lb[pos].name[6] = '\0';
-    } else {
-        model.lb[pos].name[5] = '0' + n / 10;
-        model.lb[pos].name[6] = '0' + n % 10;
-        model.lb[pos].name[7] = '\0';
-    }
+    /* build "USER-N" name; snprintf scales to any digit count the buffer holds
+     * (up to "USER-9999") and stays bounded, so the id keeps formatting correctly
+     * as the persistent counter grows across sessions. */
+    snprintf(model.lb[pos].name, sizeof(model.lb[pos].name), "USER-%d", model.lb_next_user);
 
     model.lb[pos].score = score;
     current_date(model.lb[pos].date);

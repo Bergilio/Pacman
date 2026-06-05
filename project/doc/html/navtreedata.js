@@ -52,8 +52,8 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "ghost_8h.html#acdc10da0dc3467795f883e80d4c004af",
-"pacman_8h.html#a282693379be367591f8f0387d289711b",
-"ui_8h.html#affca60d8780231b083c26c7bea0dec2cabfb83fda1b2c04be640f61bbc6e363ae"
+"mp_setup_controller_8c.html#a9a79fded324f0a848fd265ce2893bb58",
+"ui_8h.html#a7899b65f1ea0f655e4bbf8d2a5714285abce8f8b4da295036fc23b20afa14c10e"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

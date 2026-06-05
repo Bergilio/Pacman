@@ -126,6 +126,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('leaderboard_vi
 </div>
 <p><a href="leaderboard_view_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a7c9c8ba260ca11988512d8b82a257786" id="r_a7c9c8ba260ca11988512d8b82a257786"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a7c9c8ba260ca11988512d8b82a257786">LB_ROW_W</a>&#160;&#160;&#160;420</td></tr>
+<tr class="memitem:aa03e525c92c5fda397961e40d5aa59a9" id="r_aa03e525c92c5fda397961e40d5aa59a9"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a>&#160;&#160;&#160;((<a class="el" href="model_8h.html#a9b6bc9242882d1e758e06ed751a2e8ec">SCREEN_W</a> - <a class="el" href="#a7c9c8ba260ca11988512d8b82a257786">LB_ROW_W</a>) / 2)</td></tr>
+<tr class="memitem:a3b77ea82bb15031bea5a4594cc95f00a" id="r_a3b77ea82bb15031bea5a4594cc95f00a"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a3b77ea82bb15031bea5a4594cc95f00a">LB_ROW_H</a>&#160;&#160;&#160;30</td></tr>
+<tr class="memitem:aa64cfd9efd220e79c03d4aa28a600ca9" id="r_aa64cfd9efd220e79c03d4aa28a600ca9"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#aa64cfd9efd220e79c03d4aa28a600ca9">LB_ROW_PITCH</a>&#160;&#160;&#160;36</td></tr>
+<tr class="memitem:a71e45e2e91412c8966ea35a75a073624" id="r_a71e45e2e91412c8966ea35a75a073624"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a71e45e2e91412c8966ea35a75a073624">LB_TEXT_DY</a>&#160;&#160;&#160;((<a class="el" href="#a3b77ea82bb15031bea5a4594cc95f00a">LB_ROW_H</a> - 8) / 2)</td></tr>
+<tr class="memitem:a29ddc49d8df3f33f203c1c54db38295d" id="r_a29ddc49d8df3f33f203c1c54db38295d"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a29ddc49d8df3f33f203c1c54db38295d">LB_HEADER_Y</a>&#160;&#160;&#160;116</td></tr>
+<tr class="memitem:af4b805788f446a1cde270f756b1b1bdd" id="r_af4b805788f446a1cde270f756b1b1bdd"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#af4b805788f446a1cde270f756b1b1bdd">LB_LIST_Y</a>&#160;&#160;&#160;140</td></tr>
+<tr class="memitem:a05989636d832e2964d4878de351b96db" id="r_a05989636d832e2964d4878de351b96db"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a05989636d832e2964d4878de351b96db">LB_COL_RANK</a>&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 16)</td></tr>
+<tr class="memitem:a7da2c4a758fa1006039327d15cbc874c" id="r_a7da2c4a758fa1006039327d15cbc874c"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a7da2c4a758fa1006039327d15cbc874c">LB_COL_NAME</a>&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 72)</td></tr>
+<tr class="memitem:a221aeea46b60b3ae5410741eb6e42735" id="r_a221aeea46b60b3ae5410741eb6e42735"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a221aeea46b60b3ae5410741eb6e42735">LB_COL_SCORE_R</a>&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 300)   /* right edge of the right-aligned score */</td></tr>
+<tr class="memitem:adfe6a7c69b930a93c115795f8f1f758b" id="r_adfe6a7c69b930a93c115795f8f1f758b"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#adfe6a7c69b930a93c115795f8f1f758b">LB_COL_DATE</a>&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 320)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ac4cc76b2a27a477338bcfee4f2e34032" id="r_ac4cc76b2a27a477338bcfee4f2e34032"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac4cc76b2a27a477338bcfee4f2e34032">render_leaderboard</a> (void)</td></tr>
@@ -135,7 +149,206 @@ Functions</h2></td></tr>
 <div class="textblock"><p>Renders the leaderboard: ranked rows with name, score and date. </p>
 
 <p class="definition">Definition in file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+</div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="adfe6a7c69b930a93c115795f8f1f758b" name="adfe6a7c69b930a93c115795f8f1f758b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfe6a7c69b930a93c115795f8f1f758b">&#9670;&#160;</a></span>LB_COL_DATE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_COL_DATE&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 320)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00020">20</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a7da2c4a758fa1006039327d15cbc874c" name="a7da2c4a758fa1006039327d15cbc874c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7da2c4a758fa1006039327d15cbc874c">&#9670;&#160;</a></span>LB_COL_NAME</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_COL_NAME&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 72)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00018">18</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a05989636d832e2964d4878de351b96db" name="a05989636d832e2964d4878de351b96db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05989636d832e2964d4878de351b96db">&#9670;&#160;</a></span>LB_COL_RANK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_COL_RANK&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 16)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00017">17</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a221aeea46b60b3ae5410741eb6e42735" name="a221aeea46b60b3ae5410741eb6e42735"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a221aeea46b60b3ae5410741eb6e42735">&#9670;&#160;</a></span>LB_COL_SCORE_R</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_COL_SCORE_R&#160;&#160;&#160;(<a class="el" href="#aa03e525c92c5fda397961e40d5aa59a9">LB_ROW_X</a> + 300)   /* right edge of the right-aligned score */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00019">19</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a29ddc49d8df3f33f203c1c54db38295d" name="a29ddc49d8df3f33f203c1c54db38295d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29ddc49d8df3f33f203c1c54db38295d">&#9670;&#160;</a></span>LB_HEADER_Y</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_HEADER_Y&#160;&#160;&#160;116</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00015">15</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="af4b805788f446a1cde270f756b1b1bdd" name="af4b805788f446a1cde270f756b1b1bdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4b805788f446a1cde270f756b1b1bdd">&#9670;&#160;</a></span>LB_LIST_Y</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_LIST_Y&#160;&#160;&#160;140</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00016">16</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a3b77ea82bb15031bea5a4594cc95f00a" name="a3b77ea82bb15031bea5a4594cc95f00a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b77ea82bb15031bea5a4594cc95f00a">&#9670;&#160;</a></span>LB_ROW_H</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_ROW_H&#160;&#160;&#160;30</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00012">12</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="aa64cfd9efd220e79c03d4aa28a600ca9" name="aa64cfd9efd220e79c03d4aa28a600ca9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa64cfd9efd220e79c03d4aa28a600ca9">&#9670;&#160;</a></span>LB_ROW_PITCH</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_ROW_PITCH&#160;&#160;&#160;36</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00013">13</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a7c9c8ba260ca11988512d8b82a257786" name="a7c9c8ba260ca11988512d8b82a257786"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c9c8ba260ca11988512d8b82a257786">&#9670;&#160;</a></span>LB_ROW_W</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_ROW_W&#160;&#160;&#160;420</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00010">10</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="aa03e525c92c5fda397961e40d5aa59a9" name="aa03e525c92c5fda397961e40d5aa59a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa03e525c92c5fda397961e40d5aa59a9">&#9670;&#160;</a></span>LB_ROW_X</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_ROW_X&#160;&#160;&#160;((<a class="el" href="model_8h.html#a9b6bc9242882d1e758e06ed751a2e8ec">SCREEN_W</a> - <a class="el" href="#a7c9c8ba260ca11988512d8b82a257786">LB_ROW_W</a>) / 2)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00011">11</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a id="a71e45e2e91412c8966ea35a75a073624" name="a71e45e2e91412c8966ea35a75a073624"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71e45e2e91412c8966ea35a75a073624">&#9670;&#160;</a></span>LB_TEXT_DY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LB_TEXT_DY&#160;&#160;&#160;((<a class="el" href="#a3b77ea82bb15031bea5a4594cc95f00a">LB_ROW_H</a> - 8) / 2)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00014">14</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="leaderboard_view_8c_source.html#l00022">render_leaderboard()</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ac4cc76b2a27a477338bcfee4f2e34032" name="ac4cc76b2a27a477338bcfee4f2e34032"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac4cc76b2a27a477338bcfee4f2e34032">&#9670;&#160;</a></span>render_leaderboard()</h2>
 
@@ -153,9 +366,9 @@ Functions</h2></td></tr>
 
 <p>Render the leaderboard screen. </p>
 
-<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00007">7</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="leaderboard_view_8c_source.html#l00022">22</a> of file <a class="el" href="leaderboard_view_8c_source.html">leaderboardView.c</a>.</p>
 
-<p class="reference">References <a class="el" href="view_8c_source.html#l00113">draw_number()</a>, <a class="el" href="view_8c_source.html#l00120">draw_string()</a>, <a class="el" href="view_8c_source.html#l00130">draw_string_scaled()</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, and <a class="el" href="model_8h_source.html#l00023">SCREEN_W</a>.</p>
+<p class="reference">References <a class="el" href="view_8c_source.html#l00113">draw_number()</a>, <a class="el" href="view_8c_source.html#l00120">draw_string()</a>, <a class="el" href="view_8c_source.html#l00130">draw_string_scaled()</a>, <a class="el" href="leaderboard_view_8c_source.html#l00020">LB_COL_DATE</a>, <a class="el" href="leaderboard_view_8c_source.html#l00018">LB_COL_NAME</a>, <a class="el" href="leaderboard_view_8c_source.html#l00017">LB_COL_RANK</a>, <a class="el" href="leaderboard_view_8c_source.html#l00019">LB_COL_SCORE_R</a>, <a class="el" href="leaderboard_view_8c_source.html#l00015">LB_HEADER_Y</a>, <a class="el" href="leaderboard_view_8c_source.html#l00016">LB_LIST_Y</a>, <a class="el" href="leaderboard_view_8c_source.html#l00012">LB_ROW_H</a>, <a class="el" href="leaderboard_view_8c_source.html#l00013">LB_ROW_PITCH</a>, <a class="el" href="leaderboard_view_8c_source.html#l00010">LB_ROW_W</a>, <a class="el" href="leaderboard_view_8c_source.html#l00011">LB_ROW_X</a>, <a class="el" href="leaderboard_view_8c_source.html#l00014">LB_TEXT_DY</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="model_8h_source.html#l00024">SCREEN_H</a>, and <a class="el" href="model_8h_source.html#l00023">SCREEN_W</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="view_8c_source.html#l00197">view_draw_game()</a>.</p>
 

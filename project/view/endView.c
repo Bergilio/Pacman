@@ -27,7 +27,11 @@ static void render_end_screen(const char *title, int title_len, uint32_t bg,
     vg_draw_rectangle((SCREEN_W - 260) / 2, END_PANEL_Y + 30 + 24 + 10, 260, 3, border);
 
     draw_string("SCORE", (SCREEN_W - 5 * 9) / 2, END_PANEL_Y + 100);
-    draw_number(model.score, (uint16_t)(SCREEN_W / 2 - 25), END_PANEL_Y + 120);
+
+    /* centre the score on screen by its digit count (draw_number steps 10px/digit) */
+    int digits = 1, tmp = model.score;
+    while (tmp >= 10) { digits++; tmp /= 10; }
+    draw_number(model.score, (uint16_t)(SCREEN_W / 2 - digits * 10 / 2), END_PANEL_Y + 120);
 
     for (int i = 0; i < END_OPT_COUNT; i++) {
         int oy = END_OPT_Y0 + i * END_OPT_GAP;
