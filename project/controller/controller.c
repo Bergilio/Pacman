@@ -1,7 +1,6 @@
 #include "controller.h"
 #include "controllerInternal.h"
 #include "model/model.h"
-#include "mouse&keyboard/i8042.h"
 
 bool exit_game = false;
 

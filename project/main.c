@@ -1,10 +1,9 @@
 #include <lcom/lcf.h>
 #include <lcom/proj.h>
 
-#include "mouse&keyboard/i8042.h"
-#include "mouse&keyboard/kbc.h"
-#include "mouse&keyboard/mouse.h"
-#include "timer/timer.h"
+#include "kbc.h"
+#include "mouse.h"
+#include "timer.h"
 #include "serial/serial.h"
 #include "controller/serialController.h"
 #include "model/model.h"
@@ -32,17 +31,17 @@ int (proj_main_loop)(int argc, char *argv[]) {
   if (kbd_subscribe_int(&kbd_bit) != 0) {
     vg_exit(); return 1;
   }
-  if (timer_subscribe_int(&timer_bit) != 0) {
+  if ((timer_subscribe_int)(&timer_bit) != 0) {
     kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   if (timer_set_frequency(0, 60) != 0) {
-    timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
+    (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   if (mouse_enable_data_report() != 0) {
-    mouse_unsubscribe_int(); timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
+    mouse_unsubscribe_int(); (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   if (mouse_subscribe_int(&mouse_bit) != 0) {
-    timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
+    (timer_unsubscribe_int)(); kbd_unsubscribe_int(); vg_exit(); return 1;
   }
   if (serial_subscribe_int(&serial_bit) != 0) {
     mouse_unsubscribe_int(); timer_unsubscribe_int(); kbd_unsubscribe_int(); vg_exit(); return 1;
@@ -103,7 +102,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
   serial_unsubscribe_int();
   mouse_unsubscribe_int();
   mouse_disable_data_report();
-  timer_unsubscribe_int();
+  (timer_unsubscribe_int)();
   kbd_unsubscribe_int();
   vg_exit();
   return 0;

@@ -1,7 +1,7 @@
 #include "controllerInternal.h"
 #include "controller.h"
 #include "model/model.h"
-#include "mouse&keyboard/i8042.h"
+#include "keys.h"
 
 static void activate_menu_option(void) {
     switch (model.ui.menu_selected) {

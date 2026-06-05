@@ -11,7 +11,7 @@ void (kbc_ih)() {
     uint8_t status;
     if (util_sys_inb(KBC_STATUS_REG, &status) != OK)
         return;
-    if (status & KBC_OBF) {
+    if ((status & KBC_OBF) && !(status & KBC_AUX)) {
         if ( (status & (KBC_PAR_ERR | KBC_TO_ERR)) == 0 ) {
             util_sys_inb(KBC_OUT_BUF, &scancode);
             scancode_ready = true;

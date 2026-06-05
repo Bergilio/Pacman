@@ -1,7 +1,7 @@
 #include "controllerInternal.h"
 #include "controller.h"
 #include "model/model.h"
-#include "mouse&keyboard/i8042.h"
+#include "keys.h"
 #include "serial/serial.h"
 #include "serial/uart.h"
 

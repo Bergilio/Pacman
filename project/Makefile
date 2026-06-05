@@ -1,38 +1,26 @@
 PROG = proj
 
-SRCS = main.c utils.c
+SRCS = main.c
 
-CFLAGS += -pedantic -I. -Igraphics -Itimer -I"mouse&keyboard" -Imodel -Iview -Icontroller -Iserial
+CFLAGS += -pedantic -I. -Imodel -Iview -Icontroller -Iserial -I../lab2 -I../lab3 -I../lab4 -I../lab5
 
 RM = rm -f
 
-DPADD += ${LIBLCF}
-LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
+DPADD += ${LIBLCF} ../lab2/libtimer.a ../lab4/libmouse.a ../lab5/libgraphics.a ../lab3/libkbc.a
+LDADD += serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
          gameController.o mpSetupController.o serialController.o uiController.o \
-         -llcf
+         -L../lab2 -ltimer -L../lab4 -lmouse -L../lab5 -lgraphics -L../lab3 -lkbc -llcf
 
 .include <minix.lcom.mk>
 
-${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
+${PROG}: serial.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
          gameController.o mpSetupController.o serialController.o uiController.o
-
-graphics.o: graphics/graphics.c graphics/graphics.h
-	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
-
-kbc.o: mouse&keyboard/kbc.c mouse&keyboard/kbc.h mouse&keyboard/i8042.h
-	${CC} ${CFLAGS} -c "mouse&keyboard/kbc.c" -o kbc.o
-
-mouse.o: mouse&keyboard/mouse.c mouse&keyboard/mouse.h mouse&keyboard/i8042.h
-	${CC} ${CFLAGS} -c "mouse&keyboard/mouse.c" -o mouse.o
-
-timer.o: timer/timer.c timer/timer.h timer/i8254.h
-	${CC} ${CFLAGS} -c timer/timer.c -o timer.o
 
 serial.o: serial/serial.c serial/serial.h serial/uart.h
 	${CC} ${CFLAGS} -c serial/serial.c -o serial.o

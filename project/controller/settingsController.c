@@ -1,6 +1,6 @@
 #include "controllerInternal.h"
 #include "model/model.h"
-#include "mouse&keyboard/i8042.h"
+#include "keys.h"
 
 void settings_handle_kbd(uint8_t scancode) {
     switch (scancode) {

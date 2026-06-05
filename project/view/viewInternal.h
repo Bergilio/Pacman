@@ -3,7 +3,7 @@
 
 #include <lcom/lcf.h>
 #include "model/model.h"
-#include "graphics/graphics.h"
+#include "graphics.h"
 #include "view/layout.h"
 
 /* sprites definidos em view.c */
@@ -32,17 +32,6 @@ void draw_button(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char *lab
 static inline bool anim_blink(uint32_t tick, int period) {
     return (tick / period) % 2 == 0;
 }
-
-/* A looping animated sprite: cycles `frames` (an array of frame pointers, cf.
- * the sprite_t** in the lecture) one frame every `ticks_per_frame`. */
-typedef struct {
-    xpm_image_t * const *frames;
-    int n_frames;
-    int ticks_per_frame;
-} AnimSprite;
-
-/* The frame of `a` that should show at the given tick. */
-xpm_image_t *anim_current(const AnimSprite *a, uint32_t tick);
 xpm_image_t *current_pac_img(void);
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost);
 void draw_input_row(const char *label, int label_len, InputScheme selected, InputScheme other, uint16_t y, bool focused);

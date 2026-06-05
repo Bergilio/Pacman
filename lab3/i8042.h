@@ -13,6 +13,8 @@
 #define KBC_PAR_ERR BIT(7)   
 #define KBC_TO_ERR  BIT(6)   
 
+#define KBC_AUX     BIT(5)
+
 #define ESC_BREAK 0x81
 
 #define DELAY_US 20000
