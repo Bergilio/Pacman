@@ -168,6 +168,11 @@ void draw_input_row(const char *label, int label_len, InputScheme selected,
     }
 }
 
+/**
+ * @brief Map a direction to the sprite-array index (right, left, up, down).
+ * @param dir The facing direction.
+ * @return Index 0-3; defaults to 0 (right) for DIR_NONE.
+ */
 static int dir_to_index(Direction dir) {
     switch (dir) {
         case DIR_RIGHT: return 0;

@@ -1,3 +1,7 @@
+/**
+ * @file menuView.c
+ * @brief Renders the main menu: title, the option buttons and the cursor.
+ */
 #include "viewInternal.h"
 
 void render_menu(void) {

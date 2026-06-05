@@ -1,3 +1,7 @@
+/**
+ * @file leaderboardView.c
+ * @brief Renders the leaderboard: ranked rows with name, score and date.
+ */
 #include "viewInternal.h"
 
 void render_leaderboard(void) {

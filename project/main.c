@@ -1,3 +1,12 @@
+/**
+ * @file main.c
+ * @brief Program entry point and the main interrupt-driven game loop.
+ *
+ * Wires the project to the LCF runtime, subscribes the timer/keyboard/mouse/serial
+ * interrupts, then loops on driver_receive(): the 60 Hz timer drives one game update and
+ * redraw, while keyboard, mouse and serial interrupts feed input to the controller. The
+ * MVC split is: model/ owns state, view/ renders it, controller/ mutates it from input.
+ */
 #include <lcom/lcf.h>
 #include <lcom/proj.h>
 
@@ -10,6 +19,12 @@
 #include "view/view.h"
 #include "controller/controller.h"
 
+/**
+ * @brief LCF entry point: configure logging/language and hand control to the framework.
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return 0 on success, 1 on startup failure.
+ */
 int main ( int argc , char * argv []) {
   lcf_set_language("EN-US");
   lcf_log_output("/home/lcom/labs/project/output/output.txt");
@@ -17,6 +32,12 @@ int main ( int argc , char * argv []) {
   return lcf_cleanup() ;
 }
 
+/**
+ * @brief The game's main loop: set up video and interrupts, run until exit, then tear down.
+ * @param argc Unused.
+ * @param argv Unused.
+ * @return 0 on clean exit, 1 if initialisation failed.
+ */
 int (proj_main_loop)(int argc, char *argv[]) {
   (void) argc; (void) argv;
 

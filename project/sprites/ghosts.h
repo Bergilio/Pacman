@@ -1,6 +1,8 @@
 #ifndef GHOSTS_H
 #define GHOSTS_H
 
+/** @file ghosts.h @brief XPM sprite data: the four ghosts (per direction), frightened frames and eyes. */
+
 static const char *ghost_red_right_xpm[] = {
   "16 16 6 1",
   "  c None",

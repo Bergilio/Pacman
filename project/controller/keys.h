@@ -1,8 +1,12 @@
 #ifndef KEYS_H
 #define KEYS_H
 
-/* Keyboard make-code scancodes used by the game's input handlers.
- * Application-domain key bindings — kept out of the KBC driver (lab3). */
+/**
+ * @file keys.h
+ * @brief Keyboard make-code scancodes used by the game's input handlers.
+ *
+ * Application-domain key bindings — kept out of the KBC driver (lab3).
+ */
 #define W_MAKE     0x11
 #define A_MAKE     0x1E
 #define S_MAKE     0x1F

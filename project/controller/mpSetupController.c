@@ -1,21 +1,34 @@
+/**
+ * @file mpSetupController.c
+ * @brief Multiplayer-setup input for both branches: serial role/ready handshake and
+ *        local 2P control assignment.
+ */
 #include "controllerInternal.h"
 #include "model/model.h"
 #include "keys.h"
 #include "serial/serial.h"
 #include "serial/uart.h"
 
-/* Announce our serial role immediately (on top of the 1s heartbeat) so the
- * other machine sees a role change without waiting for the next beat. */
+/**
+ * @brief Announce our serial role immediately (on top of the 1 s heartbeat).
+ *
+ * Lets the other machine see a role change without waiting for the next beat.
+ */
 static void serial_send_role(void) {
     serial_send(model.serial.is_pacman ? SERIAL_ROLE_PACMAN : SERIAL_ROLE_GHOST);
 }
 
 /* --- Local multiplayer helpers --- */
 
+/**
+ * @brief Cycle the focused local-2P player's input scheme.
+ *
+ * Duplicates are allowed; an equal pick is flagged as a conflict that blocks START (see
+ * render_mp_setup) instead of silently swapping the other player.
+ * @param dir Direction to cycle (+1 / -1).
+ */
 static void mp_cycle(int dir) {
     InputScheme *focused = (model.ui.mp_setup_cursor == 0) ? &model.settings.mp_pacman_input : &model.settings.mp_blinky_input;
-    /* Duplicates are allowed; an equal pick is flagged as a conflict that blocks
-     * START (see render_mp_setup), instead of silently swapping the other player. */
     *focused = (InputScheme)(((int)*focused + dir + INPUT_SCHEME_COUNT) % INPUT_SCHEME_COUNT);
 }
 

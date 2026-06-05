@@ -1,6 +1,8 @@
 #ifndef MAP_H
 #define MAP_H
 
+/** @file map.h @brief The initial board layout (initial_map) copied into the model at game start. */
+
 // Initial grid layout for collision and game logic
 // '#': Wall, '.': Pellet/Dot, 'o': Energizer, '=': Gate, ' ': Corridor
 static const char initial_map[36][29] = {

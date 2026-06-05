@@ -1,6 +1,8 @@
 #ifndef ITEMS_H
 #define ITEMS_H
 
+/** @file items.h @brief XPM sprite data: pellets and the collectible fruits. */
+
 // Small Pellet (Square, 4x4 pixels center)
 static const char *pellet_small_xpm[] = {
   "16 16 2 1",

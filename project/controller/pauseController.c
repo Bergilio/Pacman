@@ -1,3 +1,7 @@
+/**
+ * @file pauseController.c
+ * @brief Pause-menu input: resume, restart or exit (mirroring the action over serial).
+ */
 #include "controllerInternal.h"
 #include "controller.h"
 #include "model/model.h"
@@ -5,6 +9,7 @@
 #include "serial/serial.h"
 #include "serial/uart.h"
 
+/** @brief Act on the highlighted pause option (resume / restart / exit to menu). */
 static void activate_pause_option(void) {
     switch (model.ui.pause_selected) {
         case PAUSE_MENU_OPTION_RESUME:

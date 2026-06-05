@@ -1,6 +1,8 @@
 #ifndef PACMAN_H
 #define PACMAN_H
 
+/** @file pacman.h @brief XPM sprite data: Pacman per direction, the closed frame and invis variants. */
+
 static const char *pacman_right_xpm[] = {
     "16 16 2 1",
     "  c None",

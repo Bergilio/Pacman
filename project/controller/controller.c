@@ -1,7 +1,16 @@
+/**
+ * @file controller.c
+ * @brief Top-level input routing plus the shared menu-list widget helpers.
+ *
+ * controller_handle_kbd/mouse dispatch to the per-screen handlers by UI state; the
+ * ui_* helpers (hit-testing, cursor clamping, click-edge detection, selection nav) are
+ * reused by every menu-style screen.
+ */
 #include "controller.h"
 #include "controllerInternal.h"
 #include "model/model.h"
 
+/** @brief Set true to request the main loop exit. */
 bool exit_game = false;
 
 /* ---- Shared menu-list widget helpers (menu / pause / end screens) ---- */

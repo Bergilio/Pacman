@@ -1,3 +1,7 @@
+/**
+ * @file settingsController.c
+ * @brief Settings-screen input: cycle the single-player control scheme via keys or clicks.
+ */
 #include "controllerInternal.h"
 #include "model/model.h"
 #include "keys.h"

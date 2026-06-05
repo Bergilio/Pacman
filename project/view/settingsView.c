@@ -1,3 +1,7 @@
+/**
+ * @file settingsView.c
+ * @brief Renders the settings screen: the single-player control-scheme selector.
+ */
 #include "viewInternal.h"
 
 void render_settings(void) {

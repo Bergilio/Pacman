@@ -1,5 +1,10 @@
+/**
+ * @file mpSetupView.c
+ * @brief Renders the multiplayer setup screen: serial role/handshake or local 2P controls.
+ */
 #include "viewInternal.h"
 
+/** @brief Render the serial branch: role buttons and the live connection/handshake status. */
 static void render_serial_setup(void) {
     draw_string_scaled("SERIAL", (SCREEN_W - 6 * 27) / 2, 60, 3);
     vg_draw_rectangle((SCREEN_W - 180) / 2, 60 + 24 + 6, 180, 3, 0x00AAAA);

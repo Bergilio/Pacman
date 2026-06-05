@@ -1,6 +1,8 @@
 #ifndef FONT_H
 #define FONT_H
 
+/** @file font.h @brief XPM glyph data: the A-Z letters, 0-9 digits and the hyphen. */
+
 /* 8x8 pixel font sprites - yellow (0xFFFF00) on transparent background */
 
 static const char *digit_0_xpm[] = {

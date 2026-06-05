@@ -1,6 +1,18 @@
+/**
+ * @file endView.c
+ * @brief Renders the win / lose / waiting-for-rematch end screens.
+ */
 #include "viewInternal.h"
 
-/* Shared win/lose layout: panel, big title, final score, two buttons, cursor. */
+/**
+ * @brief Shared win/lose layout: panel, big title, final score, two buttons, cursor.
+ * @param title Screen title text.
+ * @param title_len Title length in characters (for centring).
+ * @param bg Full-screen background colour.
+ * @param border Panel border / underline colour.
+ * @param col Per-option button colours when unselected.
+ * @param col_sel Per-option button colours when selected.
+ */
 static void render_end_screen(const char *title, int title_len, uint32_t bg,
                               uint32_t border, const uint32_t col[END_OPT_COUNT],
                               const uint32_t col_sel[END_OPT_COUNT]) {

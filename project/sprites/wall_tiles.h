@@ -1,6 +1,8 @@
 #ifndef WALL_TILES_H
 #define WALL_TILES_H
 
+/** @file wall_tiles.h @brief XPM wall-tile data, indexed by the open-neighbour bitmask. */
+
 /*
  * 16 wall tile XPMs indexed by open-side bitmask:
  *   bit 0 (1) = UP open    (no wall above  → top border)

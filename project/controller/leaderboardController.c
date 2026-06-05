@@ -1,3 +1,7 @@
+/**
+ * @file leaderboardController.c
+ * @brief Leaderboard-screen input: any confirm/back key or click returns to the menu.
+ */
 #include "controllerInternal.h"
 #include "keys.h"
 

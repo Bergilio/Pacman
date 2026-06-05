@@ -1,8 +1,13 @@
+/**
+ * @file menuController.c
+ * @brief Main-menu input: navigate the option list and activate the selected entry.
+ */
 #include "controllerInternal.h"
 #include "controller.h"
 #include "model/model.h"
 #include "keys.h"
 
+/** @brief Act on the highlighted menu option (start a game, open a sub-screen, or exit). */
 static void activate_menu_option(void) {
     switch (model.ui.menu_selected) {
         case MENU_SINGLEPLAYER:

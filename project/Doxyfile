@@ -1,0 +1,66 @@
+# Doxyfile for the LCOM Pacman project.
+# Run from this directory:  doxygen Doxyfile
+# Output is written to ./doc/html/index.html
+#
+# Only non-default options are set, so this stays portable across Doxygen
+# versions (omitted tags keep their built-in defaults).
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Pacman"
+PROJECT_BRIEF          = "LCOM project — MVC Pacman with serial multiplayer"
+OUTPUT_DIRECTORY       = doc
+OUTPUT_LANGUAGE        = English
+
+#---------------------------------------------------------------------------
+# Input: the whole project, recursively (drivers live in ../labN and are out of scope)
+#---------------------------------------------------------------------------
+INPUT                  = main.c controller model serial sprites view
+FILE_PATTERNS          = *.c *.h
+RECURSIVE              = YES
+EXCLUDE                = output
+
+#---------------------------------------------------------------------------
+# Extraction — it's a C project; document static (file-local) functions too
+#---------------------------------------------------------------------------
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+TYPEDEF_HIDES_STRUCT   = YES
+JAVADOC_AUTOBRIEF      = YES
+
+#---------------------------------------------------------------------------
+# Warnings — quiet progress, but flag any function whose params don't match the docs
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+
+#---------------------------------------------------------------------------
+# Source browser — clickable, cross-referenced source listings
+#---------------------------------------------------------------------------
+SOURCE_BROWSER         = YES
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+
+#---------------------------------------------------------------------------
+# HTML output (the one you'll open / submit)
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+
+#---------------------------------------------------------------------------
+# LaTeX/PDF — off by default (needs a TeX install). Flip to YES to build a PDF,
+# then run `make` inside doc/latex to get refman.pdf.
+#---------------------------------------------------------------------------
+GENERATE_LATEX         = NO
+
+#---------------------------------------------------------------------------
+# Diagrams — no Graphviz/dot dependency (built-in include graphs still render)
+#---------------------------------------------------------------------------
+HAVE_DOT               = NO

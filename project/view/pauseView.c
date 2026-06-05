@@ -1,3 +1,7 @@
+/**
+ * @file pauseView.c
+ * @brief Renders the pause overlay (the frozen game plus a centred option panel).
+ */
 #include "viewInternal.h"
 
 void render_pause(void) {

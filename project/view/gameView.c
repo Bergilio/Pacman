@@ -1,3 +1,7 @@
+/**
+ * @file gameView.c
+ * @brief Renders the in-game screen: maze, pellets, fruits, entities and the HUD.
+ */
 #include "viewInternal.h"
 
 void render_playing(void) {

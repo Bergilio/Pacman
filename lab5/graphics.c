@@ -20,8 +20,6 @@ static vbe_mode_info_t vmi;
 static unsigned        bytes_per_pixel;
 static unsigned        vram_size;
 
-/* --- Back-page pixel access, shared by every draw primitive below --- */
-
 /* Address of pixel (x,y) on the hidden page. */
 static inline char *back_at(unsigned x, unsigned y) {
     return pages[1 - front_page] + (y * vmi.XResolution + x) * bytes_per_pixel;
@@ -148,9 +146,6 @@ int (draw_xpm_scaled)(xpm_image_t img, uint16_t x, uint16_t y, int scale) {
     unsigned screen_h = vmi.YResolution;
     unsigned bpp      = bytes_per_pixel;
 
-    /* Same approach as draw_xpm: clip once, hoist the row pointer, write direct.
-     * Each source pixel covers a scale x scale block, so we walk the scaled
-     * destination rectangle and map each dest pixel back to its source via /scale. */
     if (x >= screen_w || y >= screen_h) return 0;
     unsigned w = (unsigned) img.width  * scale;
     unsigned h = (unsigned) img.height * scale;

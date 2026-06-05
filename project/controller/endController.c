@@ -1,10 +1,15 @@
+/**
+ * @file endController.c
+ * @brief End-screen and waiting-for-rematch input: play again or return to the menu,
+ *        coordinating the rematch handshake over serial.
+ */
 #include "controllerInternal.h"
 #include "model/model.h"
 #include "keys.h"
 #include "serial/serial.h"
 #include "serial/uart.h"
 
-/* Back to the main menu.  In serial, tell the opponent to leave too. */
+/** @brief Return to the main menu; in serial, tell the opponent to leave too. */
 static void go_to_menu(void) {
     if (mode_is_serial())
         serial_send(SERIAL_MENU);
@@ -12,6 +17,7 @@ static void go_to_menu(void) {
     ui_enter_menu();
 }
 
+/** @brief Restart the match: solo restarts now; serial negotiates a rematch; local 2P reconfigures. */
 static void play_again(void) {
     if (mode_is_serial()) {
         serial_send(SERIAL_REMATCH);
@@ -30,6 +36,7 @@ static void play_again(void) {
     }
 }
 
+/** @brief Run the highlighted end-screen option (play again or back to menu). */
 static void activate_end_option(void) {
     if (model.ui.end_selected == END_OPT_PLAY_AGAIN)
         play_again();

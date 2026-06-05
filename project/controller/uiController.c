@@ -1,3 +1,10 @@
+/**
+ * @file uiController.c
+ * @brief UI state-transition functions (ui_enter_*): switch screen and do entry setup.
+ *
+ * Centralising each entry point keeps a locally decided outcome and a serial-received one
+ * landing in exactly the same state (selection reset, cursor placed, leaderboard updated).
+ */
 #include "controllerInternal.h"
 
 void ui_enter_menu(void) {
@@ -31,9 +38,10 @@ void ui_enter_wait_rematch(void) {
     model.ui.state = STATE_WAIT_REMATCH;
 }
 
-/* Win and Lose share the end screen: set the outcome, reset the selection and
- * drop the cursor onto the buttons.  Centralised so a locally decided outcome and
- * a serial-received one land identically. */
+/**
+ * @brief Enter the shared win/lose end screen: set the outcome, reset selection, place cursor.
+ * @param result STATE_WIN or STATE_LOSE.
+ */
 static void ui_enter_end(GameState result) {
     model.ui.state        = result;
     model.ui.end_selected = END_OPT_PLAY_AGAIN;
