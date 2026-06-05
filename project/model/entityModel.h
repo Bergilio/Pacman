@@ -16,6 +16,7 @@ typedef struct {
     Direction dir;
     Direction next_dir;
     Direction last_dir;
+    bool eaten;
 } Entity;
 
 /* Row/column deltas indexed by Direction — eliminates repeated switch statements. */

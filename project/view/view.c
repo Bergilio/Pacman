@@ -12,6 +12,7 @@ xpm_image_t img_invis_right, img_invis_left, img_invis_up, img_invis_down, img_i
 xpm_image_t img_wall[16];
 xpm_image_t img_ghost[GHOST_COUNT][4];   /* [GhostId][dir]: red, pink, cyan, orange */
 xpm_image_t img_scared_blue, img_scared_white;
+xpm_image_t img_eyes[4]; /* [dir_to_index]: right, left, up, down */
 xpm_image_t img_pellet_small, img_pellet_large;
 xpm_image_t img_fruit[FRUIT_COUNT];   /* indexed by FruitId */
 xpm_image_t digit_imgs[10];
@@ -54,6 +55,11 @@ void view_init(void) {
 
     xpm_load((xpm_map_t) ghost_scared_blue_xpm,  XPM_8_8_8_8, &img_scared_blue);
     xpm_load((xpm_map_t) ghost_scared_white_xpm, XPM_8_8_8_8, &img_scared_white);
+
+    xpm_load((xpm_map_t) ghost_eyes_right_xpm, XPM_8_8_8_8, &img_eyes[0]);
+    xpm_load((xpm_map_t) ghost_eyes_left_xpm,  XPM_8_8_8_8, &img_eyes[1]);
+    xpm_load((xpm_map_t) ghost_eyes_up_xpm,    XPM_8_8_8_8, &img_eyes[2]);
+    xpm_load((xpm_map_t) ghost_eyes_down_xpm,  XPM_8_8_8_8, &img_eyes[3]);
 
     xpm_load((xpm_map_t) pellet_small_xpm,  XPM_8_8_8_8, &img_pellet_small);
     xpm_load((xpm_map_t) pellet_large_xpm,  XPM_8_8_8_8, &img_pellet_large);
@@ -162,6 +168,8 @@ static int dir_to_index(Direction dir) {
 }
 
 xpm_image_t *get_ghost_sprite(xpm_image_t *sprites, const Entity *ghost) {
+    if (ghost->eaten)
+        return &img_eyes[dir_to_index(ghost->dir)];
     if (effect_on(EFF_SCARED)) {
         if (effect_timer(EFF_SCARED) >= SCARED_FLASH_START &&
             (effect_timer(EFF_SCARED) / 10) % 2 == 0)

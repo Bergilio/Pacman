@@ -34,8 +34,7 @@ static void handle_ghost_collisions(void) {
     bool any = false;
     for (int i = 0; i < GHOST_COUNT; i++) {
         hit[i] = model_pacman_ghost_collision(&model.ghosts[i]);
-        /* Blinky's incoming serial position keeps overlapping Pacman after we eat
-         * it; the cooldown stops us re-scoring until the client resets it. */
+        if (model.ghosts[i].eaten) hit[i] = false;
         if (i == GHOST_BLINKY && model.serial.blinky_eat_cooldown != 0)
             hit[i] = false;
         any = any || hit[i];
@@ -46,10 +45,13 @@ static void handle_ghost_collisions(void) {
     if (effect_on(EFF_SCARED)) {
         for (int i = 0; i < GHOST_COUNT; i++) {
             if (!hit[i]) continue;
-            ghost_send_home((GhostId) i);
             model.score += GHOST_EAT_SCORE;
-            if (i == GHOST_BLINKY)
+            if (i == GHOST_BLINKY && blinky_is_player_controlled()) {
+                ghost_send_home((GhostId) i);
                 blinky_eaten();
+            } else {
+                model.ghosts[i].eaten = true;
+            }
         }
     } else if (!effect_on(EFF_INVIS)) {
         model.lives--;
