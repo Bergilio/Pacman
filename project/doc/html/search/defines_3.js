@@ -11,5 +11,7 @@ var searchData=
   ['end_5fpanel_5fy_8',['END_PANEL_Y',['../layout_8h.html#abad2bb133f1b27dea38c3eab1e047506',1,'layout.h']]],
   ['enter_5fmake_9',['ENTER_MAKE',['../keys_8h.html#a39dc690d592fb207f7ffdd79a212b59b',1,'keys.h']]],
   ['entity_5fcenter_10',['ENTITY_CENTER',['../model_8h.html#a2198cd353779ff86a45209df5fd179a9',1,'model.h']]],
-  ['esc_5fmake_11',['ESC_MAKE',['../keys_8h.html#a168fd0a54619731c76c386a7f1bde2b1',1,'keys.h']]]
+  ['esc_5fmake_11',['ESC_MAKE',['../keys_8h.html#a168fd0a54619731c76c386a7f1bde2b1',1,'keys.h']]],
+  ['eye_5fhome_5fcol_12',['EYE_HOME_COL',['../ghost_model_8c.html#ad3d950a8732cd740a89975c922c89c8f',1,'ghostModel.c']]],
+  ['eye_5fhome_5frow_13',['EYE_HOME_ROW',['../ghost_model_8c.html#a978bee427d1452b52484498c272035e8',1,'ghostModel.c']]]
 ];

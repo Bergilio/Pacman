@@ -44,9 +44,20 @@ void blinky_drive(void);
 
 /**
  * @brief Navigate one eaten ghost a single step toward the house (call twice for double speed).
- * @param id The ghost to move; revives it once it reaches the house interior.
+ *
+ * Follows the shortest path home (BFS field) and revives the ghost once it reaches the
+ * house interior. A no-op while FREEZE is active, so the eyes freeze with everything else.
+ * @param id The ghost to move.
  */
 void update_eaten_ghost(GhostId id);
+
+/**
+ * @brief Mark the eyes' BFS path field stale so it rebuilds on next use.
+ *
+ * Called when the walkable map changes (a wall broken into '*'); pellet edits don't
+ * affect walkability and need not invalidate.
+ */
+void eyes_path_invalidate(void);
 
 /** @brief Reset every ghost to its spawn tile and facing (new game / life lost). */
 void ghosts_reset_positions(void);

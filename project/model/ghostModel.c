@@ -231,9 +231,112 @@ void ghost_send_home(GhostId id) {
     model.ghosts[id].y = row_to_pixel(d->spawn_row);
 }
 
-/* Eaten ghost: navigate back into the house at double speed, revive at the
- * bottom of the interior (row 18). */
+/* ====================================================================== */
+/*  Eaten-ghost ("eyes") return: BFS shortest path back to the house       */
+/* ====================================================================== */
+
+/* The eyes' destination tile (bottom of the house interior). */
+#define EYE_HOME_ROW 18
+#define EYE_HOME_COL 13
+
+/* Distance, in tiles, from every walkable tile to EYE_HOME, filled by a BFS
+ * flood-fill from the house. Unlike the greedy Euclidean mover the AI ghosts use, a
+ * BFS distance field has no local minima except the goal: descending it always
+ * yields the true shortest path home, with none of the back-and-forth jitter the
+ * eyes showed near the gate. (Greedy is kept for the chase AI on purpose — its
+ * imperfection is the authentic Pac-Man behaviour that gives each ghost its
+ * personality; the eyes are a non-gameplay return transition, so there only a clean
+ * path matters.) Built lazily from the live map and rebuilt via eyes_path_invalidate
+ * whenever a wall is broken ('#'->'*'), so it never goes stale. */
+static int  eye_dist[MAP_ROWS][MAP_COLS];
+static bool eye_dist_ready = false;
+
+static const Direction dirs4[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+
+void eyes_path_invalidate(void) {
+    eye_dist_ready = false;
+}
+
+/**
+ * @brief (Re)build the eyes' distance field by a BFS flood-fill from the house tile.
+ *
+ * Fills eye_dist with each reachable tile's tile-distance to EYE_HOME over the live
+ * map (walls block; the '=' gate and broken '*' walls are passable), wrapping at the
+ * side tunnel. Unreachable tiles stay -1. Cheap (~1000 tiles) and run only on first
+ * use or after eyes_path_invalidate, so it is never on a hot path.
+ */
+static void eye_dist_build(void) {
+    for (int r = 0; r < MAP_ROWS; r++)
+        for (int c = 0; c < MAP_COLS; c++)
+            eye_dist[r][c] = -1;
+
+    static int queue[MAP_ROWS * MAP_COLS];   /* FIFO of tile indices r*COLS+c */
+    int head = 0, tail = 0;
+
+    eye_dist[EYE_HOME_ROW][EYE_HOME_COL] = 0;
+    queue[tail++] = EYE_HOME_ROW * MAP_COLS + EYE_HOME_COL;
+
+    while (head < tail) {
+        int cur = queue[head++];
+        int r = cur / MAP_COLS, c = cur % MAP_COLS;
+        for (int i = 0; i < 4; i++) {
+            int nr = r + DROW[dirs4[i]];
+            int nc = c + DCOL[dirs4[i]];
+            if (nr < 0 || nr >= MAP_ROWS) continue;
+            if (nc < 0)          nc = MAP_COLS - 1;  /* tunnel wrap */
+            if (nc >= MAP_COLS)  nc = 0;
+            if (eye_dist[nr][nc] != -1) continue;    /* already visited */
+            if (model.map[nr][nc] == '#') continue;  /* wall ('=' gate stays passable) */
+            eye_dist[nr][nc] = eye_dist[r][c] + 1;
+            queue[tail++] = nr * MAP_COLS + nc;
+        }
+    }
+    eye_dist_ready = true;
+}
+
+/**
+ * @brief Advance one eaten ghost a step along the shortest path back to the house.
+ *
+ * Between tiles it just keeps moving; at a decision point it turns toward the legal
+ * neighbour with the smallest home-distance, descending the BFS field (built lazily
+ * on first use). The field has no local minima, so the eyes head straight home with
+ * none of the jitter the greedy Euclidean mover showed near the gate.
+ * @param ghost The eaten ghost ("eyes") to move.
+ */
+static void eye_step(Entity *ghost) {
+    if (!eye_dist_ready) eye_dist_build();
+
+    if (!entity_is_at_decision_point(ghost)) {
+        entity_update_position(ghost);
+        return;
+    }
+
+    int r = entity_row(ghost), c = entity_col(ghost);
+    Direction best = DIR_NONE;
+    int best_d = MAP_ROWS * MAP_COLS + 1;   /* larger than any real distance */
+
+    for (int i = 0; i < 4; i++) {
+        if (!entity_can_move(ghost, dirs4[i], true)) continue;
+        int nr = r + DROW[dirs4[i]];
+        int nc = c + DCOL[dirs4[i]];
+        if (nc < 0)         nc = MAP_COLS - 1;
+        if (nc >= MAP_COLS) nc = 0;
+        int d = eye_dist[nr][nc];
+        if (d >= 0 && d < best_d) { best_d = d; best = dirs4[i]; }
+    }
+
+    if (best != DIR_NONE)
+        ghost->dir = best;
+    entity_update_position(ghost);
+}
+
+/* Eaten ghost: navigate back into the house at double speed (the caller steps it
+ * twice per frame), revive at the bottom of the interior (row 18).  Freeze halts the
+ * eyes too: the host already early-returns in ghost_update_all, and this guard also
+ * covers the serial client, which steps Blinky's eyes here directly. */
 void update_eaten_ghost(GhostId id) {
+    if (effect_on(EFF_FREEZE)) return;
+
     Entity *ghost = &model.ghosts[id];
     int row = entity_row(ghost);
     int col = entity_col(ghost);
@@ -242,7 +345,7 @@ void update_eaten_ghost(GhostId id) {
         ghost->dir   = DIR_UP;
         return;
     }
-    ghost_move(ghost, 18, 13, true, false);
+    eye_step(ghost);
 }
 
 void ghosts_reset_positions(void) {

@@ -26,8 +26,13 @@ char model_get_tile(int row, int col) {
 }
 
 void model_set_tile(int row, int col, char val) {
-    if (col >= 0 && col < MAP_COLS && row >= 0 && row < MAP_ROWS)
+    if (col >= 0 && col < MAP_COLS && row >= 0 && row < MAP_ROWS) {
+        /* A wall appearing or disappearing changes walkability, so the eyes' BFS
+         * path field must rebuild; pellet/corridor edits don't, so skip those. */
+        if (model.map[row][col] == '#' || val == '#')
+            eyes_path_invalidate();
         model.map[row][col] = val;
+    }
 }
 
 void model_count_pellets(void) {

@@ -15,6 +15,7 @@ var ghost_8h =
       [ "GHOST_COUNT", "ghost_8h.html#aaaca0fc2342fa9fc7f10602d7629d48ba6fb1ef855ff376b06fea104a61cc0453", null ]
     ] ],
     [ "blinky_drive", "ghost_8h.html#a546afc122292f38cde7d7b886ea8ff2d", null ],
+    [ "eyes_path_invalidate", "ghost_8h.html#a8031e5b86380342d1a3d4391f5ef83e8", null ],
     [ "ghost_send_home", "ghost_8h.html#afce7f8100b55cd8e2d215702b3934130", null ],
     [ "ghost_update_all", "ghost_8h.html#acba3c266a7de3465c8300e8996ebea1a", null ],
     [ "ghosts_reset_positions", "ghost_8h.html#acdc10da0dc3467795f883e80d4c004af", null ],

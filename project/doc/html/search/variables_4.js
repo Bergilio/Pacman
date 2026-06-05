@@ -6,5 +6,7 @@ var searchData=
   ['end_5fselected_3',['end_selected',['../struct_ui_state.html#a5208599186ca413dae7981d6f6b61923',1,'UiState']]],
   ['exit_5fcol_4',['exit_col',['../struct_ghost_desc.html#aad72941985a422dc5ae85eeff4e57b76',1,'GhostDesc']]],
   ['exit_5fgame_5',['exit_game',['../controller_8c.html#accff237892d192ff512d54bd8e118601',1,'exit_game:&#160;controller.c'],['../controller_8h.html#accff237892d192ff512d54bd8e118601',1,'exit_game:&#160;controller.c']]],
-  ['exit_5frow_6',['exit_row',['../struct_ghost_desc.html#af54240db563f357d18475e31b332b406',1,'GhostDesc']]]
+  ['exit_5frow_6',['exit_row',['../struct_ghost_desc.html#af54240db563f357d18475e31b332b406',1,'GhostDesc']]],
+  ['eye_5fdist_7',['eye_dist',['../ghost_model_8c.html#a45b78df8a74dd73b62cabd4cbdf5977a',1,'ghostModel.c']]],
+  ['eye_5fdist_5fready_8',['eye_dist_ready',['../ghost_model_8c.html#a1782b4f5ffbe0b68cf94c31bb39345f4',1,'ghostModel.c']]]
 ];

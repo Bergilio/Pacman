@@ -131,6 +131,11 @@ Data Structures</h2></td></tr>
 <tr class="memitem:GhostDesc" id="r_GhostDesc"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_ghost_desc.html">GhostDesc</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-ghost constant descriptor: release timing, spawn/scatter tiles and chase AI.  <a href="struct_ghost_desc.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a978bee427d1452b52484498c272035e8" id="r_a978bee427d1452b52484498c272035e8"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a978bee427d1452b52484498c272035e8">EYE_HOME_ROW</a>&#160;&#160;&#160;18</td></tr>
+<tr class="memitem:ad3d950a8732cd740a89975c922c89c8f" id="r_ad3d950a8732cd740a89975c922c89c8f"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#ad3d950a8732cd740a89975c922c89c8f">EYE_HOME_COL</a>&#160;&#160;&#160;13</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:af418034389c076537b3528cdb9252c3e" id="r_af418034389c076537b3528cdb9252c3e"><td class="memItemLeft">typedef void(*&#160;</td><td class="memItemRight"><a class="el" href="#af418034389c076537b3528cdb9252c3e">ChaseFn</a>) (int *tr, int *tc)</td></tr>
@@ -160,6 +165,12 @@ Functions</h2></td></tr>
 <tr class="memdesc:afd1346c67f6d2cbf2e825861699e8602"><td class="mdescLeft">&#160;</td><td class="mdescRight">CLYDE (orange) chase target: chases up close, but flees to his corner within 8 tiles.  <br /></td></tr>
 <tr class="memitem:afce7f8100b55cd8e2d215702b3934130" id="r_afce7f8100b55cd8e2d215702b3934130"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afce7f8100b55cd8e2d215702b3934130">ghost_send_home</a> (<a class="el" href="ghost_8h.html#aaaca0fc2342fa9fc7f10602d7629d48b">GhostId</a> id)</td></tr>
 <tr class="memdesc:afce7f8100b55cd8e2d215702b3934130"><td class="mdescLeft">&#160;</td><td class="mdescRight">Teleport one ghost back to its spawn tile (position only, no state change).  <br /></td></tr>
+<tr class="memitem:a8031e5b86380342d1a3d4391f5ef83e8" id="r_a8031e5b86380342d1a3d4391f5ef83e8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8031e5b86380342d1a3d4391f5ef83e8">eyes_path_invalidate</a> (void)</td></tr>
+<tr class="memdesc:a8031e5b86380342d1a3d4391f5ef83e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark the eyes' BFS path field stale so it rebuilds on next use.  <br /></td></tr>
+<tr class="memitem:a3868b3541060a67546711e6c77ae7f96" id="r_a3868b3541060a67546711e6c77ae7f96"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a3868b3541060a67546711e6c77ae7f96">eye_dist_build</a> (void)</td></tr>
+<tr class="memdesc:a3868b3541060a67546711e6c77ae7f96"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Re)build the eyes' distance field by a BFS flood-fill from the house tile.  <br /></td></tr>
+<tr class="memitem:af4f1aeebba82fadaf30d028f85255441" id="r_af4f1aeebba82fadaf30d028f85255441"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#af4f1aeebba82fadaf30d028f85255441">eye_step</a> (<a class="el" href="struct_entity.html">Entity</a> *ghost)</td></tr>
+<tr class="memdesc:af4f1aeebba82fadaf30d028f85255441"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance one eaten ghost a step along the shortest path back to the house.  <br /></td></tr>
 <tr class="memitem:a2385878fccc8da446d4ded9c60dbdba6" id="r_a2385878fccc8da446d4ded9c60dbdba6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2385878fccc8da446d4ded9c60dbdba6">update_eaten_ghost</a> (<a class="el" href="ghost_8h.html#aaaca0fc2342fa9fc7f10602d7629d48b">GhostId</a> id)</td></tr>
 <tr class="memdesc:a2385878fccc8da446d4ded9c60dbdba6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Navigate one eaten ghost a single step toward the house (call twice for double speed).  <br /></td></tr>
 <tr class="memitem:acdc10da0dc3467795f883e80d4c004af" id="r_acdc10da0dc3467795f883e80d4c004af"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acdc10da0dc3467795f883e80d4c004af">ghosts_reset_positions</a> (void)</td></tr>
@@ -172,13 +183,53 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a79377f8947269370c66d91e4e26201cd" id="r_a79377f8947269370c66d91e4e26201cd"><td class="memItemLeft">static const <a class="el" href="struct_ghost_desc.html">GhostDesc</a>&#160;</td><td class="memItemRight"><a class="el" href="#a79377f8947269370c66d91e4e26201cd">ghost_table</a> [<a class="el" href="ghost_8h.html#aaaca0fc2342fa9fc7f10602d7629d48ba6fb1ef855ff376b06fea104a61cc0453">GHOST_COUNT</a>]</td></tr>
+<tr class="memitem:a45b78df8a74dd73b62cabd4cbdf5977a" id="r_a45b78df8a74dd73b62cabd4cbdf5977a"><td class="memItemLeft">static int&#160;</td><td class="memItemRight"><a class="el" href="#a45b78df8a74dd73b62cabd4cbdf5977a">eye_dist</a> [<a class="el" href="model_8h.html#abeb9c94c1e5b0cb6b5aea0884b1fb942">MAP_ROWS</a>][<a class="el" href="model_8h.html#a0c8fa5f924e3cb0ab18aa9ef5563ec23">MAP_COLS</a>]</td></tr>
+<tr class="memitem:a1782b4f5ffbe0b68cf94c31bb39345f4" id="r_a1782b4f5ffbe0b68cf94c31bb39345f4"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a1782b4f5ffbe0b68cf94c31bb39345f4">eye_dist_ready</a> = false</td></tr>
+<tr class="memitem:ab944a08d716960a0d194f63b86a96ceb" id="r_ab944a08d716960a0d194f63b86a96ceb"><td class="memItemLeft">static const <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aa">Direction</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab944a08d716960a0d194f63b86a96ceb">dirs4</a> [4] = { <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa0b76fb863426c07c6c997a8d9523257b">DIR_UP</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaab1bf68da897d09488069dd40e54f442d">DIR_DOWN</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa1307dc42d06472935155dcbe283bc660">DIR_LEFT</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa5dd21ef3d450f62c44082756cab8f6f8">DIR_RIGHT</a> }</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Ghost simulation: movement primitives, the scatter/chase cycle, per-ghost targeting AI, the human-driven Blinky and eaten-ghost return-to-house logic. </p>
 <p>The four ghosts share one greedy one-step mover (ghost_move) and a descriptor table (ghost_table) that holds each ghost's release delay, spawn/scatter tiles and chase function. <a class="el" href="#acba3c266a7de3465c8300e8996ebea1a" title="Per-frame ghost simulation (AI movement, mode cycle) — host / single-player / local 2P.">ghost_update_all()</a> runs the whole flock on the host/single-player/local-2P; the serial client instead drives only Blinky via <a class="el" href="#a546afc122292f38cde7d7b886ea8ff2d" title="Advance the human-controlled Blinky one step (local 2P + serial client).">blinky_drive()</a>. </p>
 
 <p class="definition">Definition in file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
-</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+</div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="ad3d950a8732cd740a89975c922c89c8f" name="ad3d950a8732cd740a89975c922c89c8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3d950a8732cd740a89975c922c89c8f">&#9670;&#160;</a></span>EYE_HOME_COL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EYE_HOME_COL&#160;&#160;&#160;13</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00240">240</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>.</p>
+
+</div>
+</div>
+<a id="a978bee427d1452b52484498c272035e8" name="a978bee427d1452b52484498c272035e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a978bee427d1452b52484498c272035e8">&#9670;&#160;</a></span>EYE_HOME_ROW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EYE_HOME_ROW&#160;&#160;&#160;18</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00239">239</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>.</p>
+
+</div>
+</div>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="af418034389c076537b3528cdb9252c3e" name="af418034389c076537b3528cdb9252c3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af418034389c076537b3528cdb9252c3e">&#9670;&#160;</a></span>ChaseFn</h2>
 
@@ -261,7 +312,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="effects_8h_source.html#l00024">EFF_FREEZE</a>, <a class="el" href="effects_8h_source.html#l00026">EFF_SCARED</a>, <a class="el" href="effect_model_8c_source.html#l00021">effect_on()</a>, <a class="el" href="effect_model_8c_source.html#l00025">effect_timer()</a>, <a class="el" href="entity_model_8c_source.html#l00081">entity_step_controlled()</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_BLINKY</a>, <a class="el" href="ghost_model_8c_source.html#l00022">ghost_is_inside_house()</a>, and <a class="el" href="init_model_8c_source.html#l00010">model</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="game_controller_8c_source.html#l00085">controller_update_game()</a>, and <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="game_controller_8c_source.html#l00085">controller_update_game()</a>, and <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
@@ -307,6 +358,105 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a3868b3541060a67546711e6c77ae7f96" name="a3868b3541060a67546711e6c77ae7f96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3868b3541060a67546711e6c77ae7f96">&#9670;&#160;</a></span>eye_dist_build()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eye_dist_build </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>(Re)build the eyes' distance field by a BFS flood-fill from the house tile. </p>
+<p>Fills eye_dist with each reachable tile's tile-distance to EYE_HOME over the live map (walls block; the '=' gate and broken '*' walls are passable), wrapping at the side tunnel. Unreachable tiles stay -1. Cheap (~1000 tiles) and run only on first use or after eyes_path_invalidate, so it is never on a hot path. </p>
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00268">268</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">References <a class="el" href="entity_model_8c_source.html#l00009">DCOL</a>, <a class="el" href="ghost_model_8c_source.html#l00254">dirs4</a>, <a class="el" href="entity_model_8c_source.html#l00008">DROW</a>, <a class="el" href="ghost_model_8c_source.html#l00251">eye_dist</a>, <a class="el" href="ghost_model_8c_source.html#l00252">eye_dist_ready</a>, <a class="el" href="ghost_model_8c_source.html#l00240">EYE_HOME_COL</a>, <a class="el" href="ghost_model_8c_source.html#l00239">EYE_HOME_ROW</a>, <a class="el" href="model_8h_source.html#l00031">MAP_COLS</a>, <a class="el" href="model_8h_source.html#l00030">MAP_ROWS</a>, and <a class="el" href="init_model_8c_source.html#l00010">model</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00306">eye_step()</a>.</p>
+
+</div>
+</div>
+<a id="af4f1aeebba82fadaf30d028f85255441" name="af4f1aeebba82fadaf30d028f85255441"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4f1aeebba82fadaf30d028f85255441">&#9670;&#160;</a></span>eye_step()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eye_step </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_entity.html">Entity</a> *</td>          <td class="paramname"><span class="paramname"><em>ghost</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Advance one eaten ghost a step along the shortest path back to the house. </p>
+<p>Between tiles it just keeps moving; at a decision point it turns toward the legal neighbour with the smallest home-distance, descending the BFS field (built lazily on first use). The field has no local minima, so the eyes head straight home with none of the jitter the greedy Euclidean mover showed near the gate. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ghost</td><td>The eaten ghost ("eyes") to move. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00306">306</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">References <a class="el" href="entity_model_8c_source.html#l00009">DCOL</a>, <a class="el" href="entity_model_8h_source.html#l00023">Entity::dir</a>, <a class="el" href="entity_model_8h_source.html#l00013">DIR_NONE</a>, <a class="el" href="ghost_model_8c_source.html#l00254">dirs4</a>, <a class="el" href="entity_model_8c_source.html#l00008">DROW</a>, <a class="el" href="entity_model_8c_source.html#l00056">entity_can_move()</a>, <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, <a class="el" href="entity_model_8c_source.html#l00011">entity_is_at_decision_point()</a>, <a class="el" href="model_8h_source.html#l00174">entity_row()</a>, <a class="el" href="entity_model_8c_source.html#l00109">entity_update_position()</a>, <a class="el" href="ghost_model_8c_source.html#l00251">eye_dist</a>, <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>, <a class="el" href="ghost_model_8c_source.html#l00252">eye_dist_ready</a>, <a class="el" href="model_8h_source.html#l00031">MAP_COLS</a>, and <a class="el" href="model_8h_source.html#l00030">MAP_ROWS</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00337">update_eaten_ghost()</a>.</p>
+
+</div>
+</div>
+<a id="a8031e5b86380342d1a3d4391f5ef83e8" name="a8031e5b86380342d1a3d4391f5ef83e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8031e5b86380342d1a3d4391f5ef83e8">&#9670;&#160;</a></span>eyes_path_invalidate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void eyes_path_invalidate </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Mark the eyes' BFS path field stale so it rebuilds on next use. </p>
+<p>Called when the walkable map changes (a wall broken into '*'); pellet edits don't affect walkability and need not invalidate. </p>
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00256">256</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">References <a class="el" href="ghost_model_8c_source.html#l00252">eye_dist_ready</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="map_model_8c_source.html#l00028">model_set_tile()</a>.</p>
+
+</div>
+</div>
 <a id="a54c3119296505ef012cb95dc067f623d" name="a54c3119296505ef012cb95dc067f623d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a54c3119296505ef012cb95dc067f623d">&#9670;&#160;</a></span>ghost_ai_step()</h2>
 
@@ -338,11 +488,11 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00270">270</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00373">373</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ghost_model_8c_source.html#l00214">GhostDesc::chase</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="ghost_model_8c_source.html#l00212">GhostDesc::exit_col</a>, <a class="el" href="ghost_model_8c_source.html#l00212">GhostDesc::exit_row</a>, <a class="el" href="ghost_8h_source.html#l00017">GHOST_HOUSE_COL</a>, <a class="el" href="ghost_8h_source.html#l00016">GHOST_HOUSE_ROW</a>, <a class="el" href="ghost_model_8c_source.html#l00022">ghost_is_inside_house()</a>, <a class="el" href="ghost_model_8c_source.html#l00039">ghost_move()</a>, <a class="el" href="ghost_model_8c_source.html#l00218">ghost_table</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="ghost_model_8c_source.html#l00209">GhostDesc::release_delay</a>, <a class="el" href="ghost_model_8c_source.html#l00213">GhostDesc::scatter_col</a>, and <a class="el" href="ghost_model_8c_source.html#l00213">GhostDesc::scatter_row</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
@@ -382,7 +532,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, and <a class="el" href="model_8h_source.html#l00174">entity_row()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00093">blinky_drive()</a>, <a class="el" href="ghost_model_8c_source.html#l00270">ghost_ai_step()</a>, and <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00093">blinky_drive()</a>, <a class="el" href="ghost_model_8c_source.html#l00373">ghost_ai_step()</a>, and <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
@@ -444,7 +594,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="entity_model_8c_source.html#l00009">DCOL</a>, <a class="el" href="entity_model_8h_source.html#l00023">Entity::dir</a>, <a class="el" href="entity_model_8h_source.html#l00015">DIR_DOWN</a>, <a class="el" href="entity_model_8h_source.html#l00016">DIR_LEFT</a>, <a class="el" href="entity_model_8h_source.html#l00013">DIR_NONE</a>, <a class="el" href="entity_model_8h_source.html#l00039">dir_opposite()</a>, <a class="el" href="entity_model_8h_source.html#l00017">DIR_RIGHT</a>, <a class="el" href="entity_model_8h_source.html#l00014">DIR_UP</a>, <a class="el" href="entity_model_8c_source.html#l00008">DROW</a>, <a class="el" href="entity_model_8c_source.html#l00056">entity_can_move()</a>, <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, <a class="el" href="entity_model_8c_source.html#l00011">entity_is_at_decision_point()</a>, <a class="el" href="model_8h_source.html#l00174">entity_row()</a>, and <a class="el" href="entity_model_8c_source.html#l00109">entity_update_position()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00270">ghost_ai_step()</a>, <a class="el" href="ghost_model_8c_source.html#l00081">ghost_move_scared()</a>, and <a class="el" href="ghost_model_8c_source.html#l00236">update_eaten_ghost()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00373">ghost_ai_step()</a>, and <a class="el" href="ghost_model_8c_source.html#l00081">ghost_move_scared()</a>.</p>
 
 </div>
 </div>
@@ -488,7 +638,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="effects_8h_source.html#l00026">EFF_SCARED</a>, <a class="el" href="effect_model_8c_source.html#l00025">effect_timer()</a>, <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, <a class="el" href="model_8h_source.html#l00174">entity_row()</a>, <a class="el" href="ghost_model_8c_source.html#l00039">ghost_move()</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="entity_model_8h_source.html#l00022">Entity::x</a>, and <a class="el" href="entity_model_8h_source.html#l00022">Entity::y</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
@@ -519,7 +669,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="map_model_8c_source.html#l00007">col_to_pixel()</a>, <a class="el" href="model_8h_source.html#l00028">ENTITY_CENTER</a>, <a class="el" href="ghost_model_8c_source.html#l00218">ghost_table</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="map_model_8c_source.html#l00011">row_to_pixel()</a>, <a class="el" href="ghost_model_8c_source.html#l00210">GhostDesc::spawn_col</a>, and <a class="el" href="ghost_model_8c_source.html#l00210">GhostDesc::spawn_row</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00248">ghosts_reset_positions()</a>, and <a class="el" href="serial_controller_8c_source.html#l00164">handle_command_byte()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00351">ghosts_reset_positions()</a>, and <a class="el" href="serial_controller_8c_source.html#l00164">handle_command_byte()</a>.</p>
 
 </div>
 </div>
@@ -540,9 +690,9 @@ Variables</h2></td></tr>
 
 <p>Per-frame ghost simulation (AI movement, mode cycle) — host / single-player / local 2P. </p>
 
-<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00294">294</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00397">397</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ghost_model_8c_source.html#l00093">blinky_drive()</a>, <a class="el" href="model_8h_source.html#l00107">blinky_is_player_controlled()</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="effects_8h_source.html#l00024">EFF_FREEZE</a>, <a class="el" href="effects_8h_source.html#l00026">EFF_SCARED</a>, <a class="el" href="effect_model_8c_source.html#l00021">effect_on()</a>, <a class="el" href="effect_model_8c_source.html#l00025">effect_timer()</a>, <a class="el" href="ghost_model_8c_source.html#l00270">ghost_ai_step()</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_BLINKY</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_CLYDE</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_COUNT</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_INKY</a>, <a class="el" href="ghost_model_8c_source.html#l00022">ghost_is_inside_house()</a>, <a class="el" href="ghost_model_8c_source.html#l00081">ghost_move_scared()</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_PINKY</a>, <a class="el" href="model_8h_source.html#l00085">mode_is_local_2p()</a>, <a class="el" href="model_8h_source.html#l00083">mode_is_serial()</a>, <a class="el" href="model_8h_source.html#l00044">MODE_SINGLE</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="ghost_model_8c_source.html#l00236">update_eaten_ghost()</a>, and <a class="el" href="ghost_model_8c_source.html#l00113">update_scatter_chase()</a>.</p>
+<p class="reference">References <a class="el" href="ghost_model_8c_source.html#l00093">blinky_drive()</a>, <a class="el" href="model_8h_source.html#l00107">blinky_is_player_controlled()</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="effects_8h_source.html#l00024">EFF_FREEZE</a>, <a class="el" href="effects_8h_source.html#l00026">EFF_SCARED</a>, <a class="el" href="effect_model_8c_source.html#l00021">effect_on()</a>, <a class="el" href="effect_model_8c_source.html#l00025">effect_timer()</a>, <a class="el" href="ghost_model_8c_source.html#l00373">ghost_ai_step()</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_BLINKY</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_CLYDE</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_COUNT</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_INKY</a>, <a class="el" href="ghost_model_8c_source.html#l00022">ghost_is_inside_house()</a>, <a class="el" href="ghost_model_8c_source.html#l00081">ghost_move_scared()</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_PINKY</a>, <a class="el" href="model_8h_source.html#l00085">mode_is_local_2p()</a>, <a class="el" href="model_8h_source.html#l00083">mode_is_serial()</a>, <a class="el" href="model_8h_source.html#l00044">MODE_SINGLE</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, <a class="el" href="ghost_model_8c_source.html#l00337">update_eaten_ghost()</a>, and <a class="el" href="ghost_model_8c_source.html#l00113">update_scatter_chase()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="game_controller_8c_source.html#l00085">controller_update_game()</a>.</p>
 
@@ -565,7 +715,7 @@ Variables</h2></td></tr>
 
 <p>Reset every ghost to its spawn tile and facing (new game / life lost). </p>
 
-<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00248">248</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00351">351</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
 
 <p class="reference">References <a class="el" href="model_8h_source.html#l00107">blinky_is_player_controlled()</a>, <a class="el" href="entity_model_8h_source.html#l00023">Entity::dir</a>, <a class="el" href="entity_model_8h_source.html#l00013">DIR_NONE</a>, <a class="el" href="entity_model_8h_source.html#l00017">DIR_RIGHT</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_BLINKY</a>, <a class="el" href="ghost_8h_source.html#l00030">GHOST_COUNT</a>, <a class="el" href="ghost_model_8c_source.html#l00228">ghost_send_home()</a>, <a class="el" href="ghost_model_8c_source.html#l00218">ghost_table</a>, <a class="el" href="entity_model_8h_source.html#l00025">Entity::last_dir</a>, <a class="el" href="init_model_8c_source.html#l00010">model</a>, and <a class="el" href="entity_model_8h_source.html#l00024">Entity::next_dir</a>.</p>
 
@@ -717,18 +867,18 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Navigate one eaten ghost a single step toward the house (call twice for double speed). </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Follows the shortest path home (BFS field) and revives the ghost once it reaches the house interior. A no-op while FREEZE is active, so the eyes freeze with everything else. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">id</td><td>The ghost to move; revives it once it reaches the house interior. </td></tr>
+    <tr><td class="paramname">id</td><td>The ghost to move. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00236">236</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00337">337</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
 
-<p class="reference">References <a class="el" href="entity_model_8h_source.html#l00023">Entity::dir</a>, <a class="el" href="entity_model_8h_source.html#l00014">DIR_UP</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, <a class="el" href="model_8h_source.html#l00174">entity_row()</a>, <a class="el" href="ghost_model_8c_source.html#l00039">ghost_move()</a>, and <a class="el" href="init_model_8c_source.html#l00010">model</a>.</p>
+<p class="reference">References <a class="el" href="entity_model_8h_source.html#l00023">Entity::dir</a>, <a class="el" href="entity_model_8h_source.html#l00014">DIR_UP</a>, <a class="el" href="entity_model_8h_source.html#l00026">Entity::eaten</a>, <a class="el" href="effects_8h_source.html#l00024">EFF_FREEZE</a>, <a class="el" href="effect_model_8c_source.html#l00021">effect_on()</a>, <a class="el" href="model_8h_source.html#l00168">entity_col()</a>, <a class="el" href="model_8h_source.html#l00174">entity_row()</a>, <a class="el" href="ghost_model_8c_source.html#l00306">eye_step()</a>, and <a class="el" href="init_model_8c_source.html#l00010">model</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="game_controller_8c_source.html#l00085">controller_update_game()</a>, and <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="game_controller_8c_source.html#l00085">controller_update_game()</a>, and <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
@@ -762,11 +912,89 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="effects_8h_source.html#l00027">EFF_INVIS</a>, <a class="el" href="effects_8h_source.html#l00026">EFF_SCARED</a>, <a class="el" href="effect_model_8c_source.html#l00021">effect_on()</a>, <a class="el" href="ghost_8h_source.html#l00026">GHOST_CHASE_FRAMES</a>, <a class="el" href="ghost_8h_source.html#l00025">GHOST_SCATTER_FRAMES</a>, and <a class="el" href="init_model_8c_source.html#l00010">model</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00294">ghost_update_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00397">ghost_update_all()</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="ab944a08d716960a0d194f63b86a96ceb" name="ab944a08d716960a0d194f63b86a96ceb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab944a08d716960a0d194f63b86a96ceb">&#9670;&#160;</a></span>dirs4</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aa">Direction</a> dirs4[4] = { <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa0b76fb863426c07c6c997a8d9523257b">DIR_UP</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaab1bf68da897d09488069dd40e54f442d">DIR_DOWN</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa1307dc42d06472935155dcbe283bc660">DIR_LEFT</a>, <a class="el" href="entity_model_8h.html#a224b9163917ac32fc95a60d8c1eec3aaa5dd21ef3d450f62c44082756cab8f6f8">DIR_RIGHT</a> }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00254">254</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>, and <a class="el" href="ghost_model_8c_source.html#l00306">eye_step()</a>.</p>
+
+</div>
+</div>
+<a id="a45b78df8a74dd73b62cabd4cbdf5977a" name="a45b78df8a74dd73b62cabd4cbdf5977a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45b78df8a74dd73b62cabd4cbdf5977a">&#9670;&#160;</a></span>eye_dist</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int eye_dist[<a class="el" href="model_8h.html#abeb9c94c1e5b0cb6b5aea0884b1fb942">MAP_ROWS</a>][<a class="el" href="model_8h.html#a0c8fa5f924e3cb0ab18aa9ef5563ec23">MAP_COLS</a>]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00251">251</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>, and <a class="el" href="ghost_model_8c_source.html#l00306">eye_step()</a>.</p>
+
+</div>
+</div>
+<a id="a1782b4f5ffbe0b68cf94c31bb39345f4" name="a1782b4f5ffbe0b68cf94c31bb39345f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1782b4f5ffbe0b68cf94c31bb39345f4">&#9670;&#160;</a></span>eye_dist_ready</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool eye_dist_ready = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00252">252</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00268">eye_dist_build()</a>, <a class="el" href="ghost_model_8c_source.html#l00306">eye_step()</a>, and <a class="el" href="ghost_model_8c_source.html#l00256">eyes_path_invalidate()</a>.</p>
+
+</div>
+</div>
 <a id="a79377f8947269370c66d91e4e26201cd" name="a79377f8947269370c66d91e4e26201cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a79377f8947269370c66d91e4e26201cd">&#9670;&#160;</a></span>ghost_table</h2>
 
@@ -807,7 +1035,7 @@ Variables</h2></td></tr>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="ghost_model_8c_source.html#l00218">218</a> of file <a class="el" href="ghost_model_8c_source.html">ghostModel.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00270">ghost_ai_step()</a>, <a class="el" href="ghost_model_8c_source.html#l00228">ghost_send_home()</a>, and <a class="el" href="ghost_model_8c_source.html#l00248">ghosts_reset_positions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ghost_model_8c_source.html#l00373">ghost_ai_step()</a>, <a class="el" href="ghost_model_8c_source.html#l00228">ghost_send_home()</a>, and <a class="el" href="ghost_model_8c_source.html#l00351">ghosts_reset_positions()</a>.</p>
 
 </div>
 </div>

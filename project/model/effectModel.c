@@ -40,9 +40,12 @@ void effect_set(EffectId id, bool on) {
     model.effects[id].active = on;
 }
 
-/* Count down every active effect and clear it when its duration elapses. */
+/* Count down every active effect and clear it when its duration elapses.  FREEZE
+ * holds the SCARED countdown (frozen ghosts shouldn't drain the eat window); every
+ * other effect, FREEZE included, keeps ticking so the freeze itself still ends. */
 void effects_tick(void) {
     for (int i = 0; i < EFFECT_COUNT; i++) {
+        if (i == EFF_SCARED && effect_on(EFF_FREEZE)) continue;
         if (model.effects[i].active &&
             ++model.effects[i].timer >= effect_table[i].duration)
             model.effects[i].active = false;

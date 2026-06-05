@@ -54,5 +54,12 @@ var searchData=
   ['esc_5fmake_51',['ESC_MAKE',['../keys_8h.html#a168fd0a54619731c76c386a7f1bde2b1',1,'keys.h']]],
   ['exit_5fcol_52',['exit_col',['../struct_ghost_desc.html#aad72941985a422dc5ae85eeff4e57b76',1,'GhostDesc']]],
   ['exit_5fgame_53',['exit_game',['../controller_8c.html#accff237892d192ff512d54bd8e118601',1,'exit_game:&#160;controller.c'],['../controller_8h.html#accff237892d192ff512d54bd8e118601',1,'exit_game:&#160;controller.c']]],
-  ['exit_5frow_54',['exit_row',['../struct_ghost_desc.html#af54240db563f357d18475e31b332b406',1,'GhostDesc']]]
+  ['exit_5frow_54',['exit_row',['../struct_ghost_desc.html#af54240db563f357d18475e31b332b406',1,'GhostDesc']]],
+  ['eye_5fdist_55',['eye_dist',['../ghost_model_8c.html#a45b78df8a74dd73b62cabd4cbdf5977a',1,'ghostModel.c']]],
+  ['eye_5fdist_5fbuild_56',['eye_dist_build',['../ghost_model_8c.html#a3868b3541060a67546711e6c77ae7f96',1,'ghostModel.c']]],
+  ['eye_5fdist_5fready_57',['eye_dist_ready',['../ghost_model_8c.html#a1782b4f5ffbe0b68cf94c31bb39345f4',1,'ghostModel.c']]],
+  ['eye_5fhome_5fcol_58',['EYE_HOME_COL',['../ghost_model_8c.html#ad3d950a8732cd740a89975c922c89c8f',1,'ghostModel.c']]],
+  ['eye_5fhome_5frow_59',['EYE_HOME_ROW',['../ghost_model_8c.html#a978bee427d1452b52484498c272035e8',1,'ghostModel.c']]],
+  ['eye_5fstep_60',['eye_step',['../ghost_model_8c.html#af4f1aeebba82fadaf30d028f85255441',1,'ghostModel.c']]],
+  ['eyes_5fpath_5finvalidate_61',['eyes_path_invalidate',['../ghost_8h.html#a8031e5b86380342d1a3d4391f5ef83e8',1,'eyes_path_invalidate(void):&#160;ghostModel.c'],['../ghost_model_8c.html#a8031e5b86380342d1a3d4391f5ef83e8',1,'eyes_path_invalidate(void):&#160;ghostModel.c']]]
 ];

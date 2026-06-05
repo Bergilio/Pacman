@@ -88,7 +88,12 @@ void     effect_stop(EffectId id);
  */
 void     effect_set(EffectId id, bool on);
 
-/** @brief Advance every active effect's timer and expire those that reached their duration. */
+/**
+ * @brief Advance every active effect's timer and expire those that reached their duration.
+ *
+ * While FREEZE is active the SCARED countdown is held, so a freeze grabbed mid-scare
+ * doesn't burn the ghost-eating window — the scared phase resumes when freeze ends.
+ */
 void     effects_tick(void);
 
 /** @brief Reset all effects to inactive (new game / init). */

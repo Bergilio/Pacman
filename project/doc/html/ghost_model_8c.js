@@ -1,10 +1,15 @@
 var ghost_model_8c =
 [
     [ "GhostDesc", "struct_ghost_desc.html", "struct_ghost_desc" ],
+    [ "EYE_HOME_COL", "ghost_model_8c.html#ad3d950a8732cd740a89975c922c89c8f", null ],
+    [ "EYE_HOME_ROW", "ghost_model_8c.html#a978bee427d1452b52484498c272035e8", null ],
     [ "ChaseFn", "ghost_model_8c.html#af418034389c076537b3528cdb9252c3e", null ],
     [ "blinky_chase", "ghost_model_8c.html#ae1c6cb7aa3b56451a005fe420b310594", null ],
     [ "blinky_drive", "ghost_model_8c.html#a546afc122292f38cde7d7b886ea8ff2d", null ],
     [ "clyde_chase", "ghost_model_8c.html#afd1346c67f6d2cbf2e825861699e8602", null ],
+    [ "eye_dist_build", "ghost_model_8c.html#a3868b3541060a67546711e6c77ae7f96", null ],
+    [ "eye_step", "ghost_model_8c.html#af4f1aeebba82fadaf30d028f85255441", null ],
+    [ "eyes_path_invalidate", "ghost_model_8c.html#a8031e5b86380342d1a3d4391f5ef83e8", null ],
     [ "ghost_ai_step", "ghost_model_8c.html#a54c3119296505ef012cb95dc067f623d", null ],
     [ "ghost_is_inside_house", "ghost_model_8c.html#a6a395e5115d50c92855ed50119d958f1", null ],
     [ "ghost_move", "ghost_model_8c.html#a226d499a9404d66afdefdbf8849a0334", null ],
@@ -17,5 +22,8 @@ var ghost_model_8c =
     [ "pinky_chase", "ghost_model_8c.html#a47014ca69c079bbb14022e806a76b2ee", null ],
     [ "update_eaten_ghost", "ghost_model_8c.html#a2385878fccc8da446d4ded9c60dbdba6", null ],
     [ "update_scatter_chase", "ghost_model_8c.html#ab70e74623a9546851f3a1af45f0d8f66", null ],
+    [ "dirs4", "ghost_model_8c.html#ab944a08d716960a0d194f63b86a96ceb", null ],
+    [ "eye_dist", "ghost_model_8c.html#a45b78df8a74dd73b62cabd4cbdf5977a", null ],
+    [ "eye_dist_ready", "ghost_model_8c.html#a1782b4f5ffbe0b68cf94c31bb39345f4", null ],
     [ "ghost_table", "ghost_model_8c.html#a79377f8947269370c66d91e4e26201cd", null ]
 ];
