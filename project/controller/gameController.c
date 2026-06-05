@@ -112,7 +112,12 @@ void controller_update_game(void) {
      * ghost_update_all, model_game_update or the host-frame snapshot. */
     if (model_is_serial_client()) {
         model.animation_tick++;
-        blinky_drive();
+        if (model.ghosts[GHOST_BLINKY].eaten) {
+            update_eaten_ghost(GHOST_BLINKY);
+            update_eaten_ghost(GHOST_BLINKY);
+        } else {
+            blinky_drive();
+        }
         effects_tick();
         serial_sync_send_blinky();
         return;

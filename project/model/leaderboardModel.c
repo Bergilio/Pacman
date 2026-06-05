@@ -1,7 +1,7 @@
 #include "model.h"
+#include "rtc.h"
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 
 #define LB_PATH "/tmp/pacman_lb.txt"
 
@@ -29,16 +29,19 @@ static void leaderboard_save(void) {
 }
 
 static void current_date(char *buf) {
-    time_t t = time(NULL);
-    struct tm *tm = localtime(&t);
-    buf[0] = '0' + tm->tm_mday / 10;
-    buf[1] = '0' + tm->tm_mday % 10;
+    rtc_date d;
+    if (rtc_read_date(&d) != 0) {
+        buf[0] = '\0';
+        return;
+    }
+    buf[0] = '0' + d.day / 10;
+    buf[1] = '0' + d.day % 10;
     buf[2] = '-';
-    buf[3] = '0' + (tm->tm_mon + 1) / 10;
-    buf[4] = '0' + (tm->tm_mon + 1) % 10;
+    buf[3] = '0' + d.month / 10;
+    buf[4] = '0' + d.month % 10;
     buf[5] = '-';
-    buf[6] = '0' + (tm->tm_year % 100) / 10;
-    buf[7] = '0' + (tm->tm_year % 100) % 10;
+    buf[6] = '0' + d.year / 10;
+    buf[7] = '0' + d.year % 10;
     buf[8] = '\0';
 }
 

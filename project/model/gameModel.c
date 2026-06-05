@@ -47,7 +47,7 @@ static void handle_ghost_collisions(void) {
             if (!hit[i]) continue;
             model.score += GHOST_EAT_SCORE;
             if (i == GHOST_BLINKY && blinky_is_player_controlled()) {
-                ghost_send_home((GhostId) i);
+                model.ghosts[i].eaten = true;
                 blinky_eaten();
             } else {
                 model.ghosts[i].eaten = true;

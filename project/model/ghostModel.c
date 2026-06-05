@@ -47,19 +47,6 @@ static void ghost_move(Entity *ghost, int target_row, int target_col,
     entity_update_position(ghost);
 }
 
-/* Eaten ghost: navigate back into the house at double speed, revive at the
- * bottom of the interior (row 18). */
-static void update_eaten_ghost(Entity *ghost) {
-    int row = entity_row(ghost);
-    int col = entity_col(ghost);
-    if (row >= 18 && row <= 19 && col >= 10 && col <= 17) {
-        ghost->eaten = false;
-        ghost->dir   = DIR_UP;
-        return;
-    }
-    ghost_move(ghost, 18, 13, true, false);
-}
-
 /* Scared wandering: flee a point jittered around Pacman, so the ghosts scatter
  * apart instead of clumping onto the same escape route. */
 static void ghost_move_scared(Entity *ghost, bool allow_ghost_door) {
@@ -76,6 +63,7 @@ static void ghost_move_scared(Entity *ghost, bool allow_ghost_door) {
  * ghost_update_all) and the serial client. */
 void blinky_drive(void) {
     Entity *b = &model.ghosts[GHOST_BLINKY];
+    if (b->eaten) return;
     if (effect_on(EFF_FREEZE)) return;
     if (effect_on(EFF_SCARED) && effect_timer(EFF_SCARED) % 2 != 0) return;
     /* Player Blinky may cross the house gate only while inside — enough to climb
@@ -188,6 +176,20 @@ void ghost_send_home(GhostId id) {
     model.ghosts[id].y = row_to_pixel(d->spawn_row);
 }
 
+/* Eaten ghost: navigate back into the house at double speed, revive at the
+ * bottom of the interior (row 18). */
+void update_eaten_ghost(GhostId id) {
+    Entity *ghost = &model.ghosts[id];
+    int row = entity_row(ghost);
+    int col = entity_col(ghost);
+    if (row >= 18 && row <= 19 && col >= 10 && col <= 17) {
+        ghost->eaten = false;
+        ghost->dir   = DIR_UP;
+        return;
+    }
+    ghost_move(ghost, 18, 13, true, false);
+}
+
 void ghosts_reset_positions(void) {
     for (int i = 0; i < GHOST_COUNT; i++) {
         Entity *g = &model.ghosts[i];
@@ -235,18 +237,20 @@ void ghost_update_all(void) {
     if (effect_on(EFF_FREEZE))
         return;
 
-    /* Eaten ghosts navigate back to the house at double speed. */
+    /* Eaten ghosts navigate back to their spawn at double speed.
+     * In serial mode the host does not navigate Blinky — the client owns it. */
     for (int i = 0; i < GHOST_COUNT; i++) {
         if (!model.ghosts[i].eaten) continue;
-        update_eaten_ghost(&model.ghosts[i]);
-        update_eaten_ghost(&model.ghosts[i]);
+        if (mode_is_serial() && i == GHOST_BLINKY) continue;
+        update_eaten_ghost((GhostId) i);
+        update_eaten_ghost((GhostId) i);
     }
 
     update_scatter_chase();
 
     /* Blinky: player-driven in local 2P; AI in single-player; in serial the host
      * receives it from the Ghost machine, so it isn't moved here. */
-    if (mode_is_local_2p())
+    if (mode_is_local_2p() && !model.ghosts[GHOST_BLINKY].eaten)
         blinky_drive();
 
     if (effect_on(EFF_SCARED)) {

@@ -54,7 +54,7 @@
  * 0x05       SERIAL_STATE — header + 5-byte payload, every frame from host:
  *              score_hi | score_lo | lives | flags | fruit_vis
  *              flags:     bit0=scared bit1=speed bit2=freeze bit3=wall_break
- *                         bit4=invisible   (bits 5-7 free for new effect flags)
+ *                         bit4=invisible bit5=pinky_eaten bit6=inky_eaten bit7=clyde_eaten
  *              fruit_vis: bit0=cherry bit1=strawberry bit2=apple bit3=melon
  *                         bit4=galaxian  (1 = sprite visible on the board)
  *
@@ -65,8 +65,9 @@
  *              0x0D SERIAL_BLINKY_EATEN — host ate scared Blinky, client sends it home
  *
  * 0x10-0x60  Entity position packets — header + 4-byte payload x_hi|x_lo|y_hi|y_lo.
- *              header high nibble = id, low nibble = Direction.
+ *              header high nibble = id, low nibble = Direction | (eaten<<3).
  *              Pinky=0x1?, Inky=0x2?, Clyde=0x3?, Pacman=0x4? (host), Blinky=0x6? (client)
+ *              Blinky's low nibble also carries bit3=eaten so the host can draw eyes.
  *
  * 0x45+      Protocol letters (ASCII) — control commands, both machines.
  */

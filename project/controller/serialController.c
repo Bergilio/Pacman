@@ -34,9 +34,10 @@
  * whose values happen to match protocol letters (e.g. 'E'=PAUSE) are not
  * misinterpreted mid-packet.
  */
-static uint8_t   packet_pos = 0;  /* 0=idle, 1..len=collecting payload bytes */
-static uint8_t   packet_id  = 0;  /* packet type: 0=state, 7=map, 1-4/6=entity */
-static Direction packet_dir = DIR_NONE;
+static uint8_t   packet_pos   = 0;     /* 0=idle, 1..len=collecting payload bytes */
+static uint8_t   packet_id    = 0;     /* packet type: 0=state, 7=map, 1-4/6=entity */
+static Direction packet_dir   = DIR_NONE;
+static bool      packet_eaten = false; /* eaten flag carried in Blinky packet's dir nibble bit 3 */
 static uint8_t   packet_buf[5];
 
 /* Payload length in bytes for each packet type. */
@@ -68,6 +69,10 @@ static void apply_sync_packet(void) {
          * HUD bar line up with the host's. */
         if (effect_on(EFF_SCARED) && !was_scared) effect_start(EFF_SCARED);
 
+        model.ghosts[GHOST_PINKY].eaten  = (flags & (1 << 5)) != 0;
+        model.ghosts[GHOST_INKY].eaten   = (flags & (1 << 6)) != 0;
+        model.ghosts[GHOST_CLYDE].eaten  = (flags & (1 << 7)) != 0;
+
         uint8_t fruit_vis = packet_buf[4];   /* sprite on/off, host-authority */
         for (int i = 0; i < FRUIT_COUNT; i++)
             model.fruits[i].active = (fruit_vis & fruit_table[i].serial_bit) != 0;
@@ -79,6 +84,7 @@ static void apply_sync_packet(void) {
                     (packet_id == 3) ? &model.ghosts[GHOST_CLYDE]  :
                     (packet_id == 4) ? &model.pacman : &model.ghosts[GHOST_BLINKY];
         g->x = x; g->y = y; g->dir = packet_dir;
+        if (packet_id == 6) g->eaten = packet_eaten; /* Blinky: sync eaten flag */
     }
 }
 
@@ -116,8 +122,8 @@ static void handle_setup_byte(uint8_t byte) {
  * position packets — only Blinky is ours to reset, so resetting the rest here
  * would just be overwritten by the next host frame. */
 static void reset_blinky_home(void) {
-    ghost_send_home(GHOST_BLINKY);
-    model.ghosts[GHOST_BLINKY].dir = DIR_NONE;
+    model.ghosts[GHOST_BLINKY].eaten    = true;  /* navigate home with eyes, no teleport */
+    model.ghosts[GHOST_BLINKY].dir      = DIR_NONE;
     model.ghosts[GHOST_BLINKY].next_dir = DIR_NONE;
     model.ghosts[GHOST_BLINKY].last_dir = DIR_RIGHT;
 }
@@ -138,8 +144,14 @@ static void handle_command_byte(uint8_t byte) {
             serial_state_disconnect();
             ui_enter_menu();
             break;
-        case SERIAL_LIFE_LOST:    /* Pacman died → everything resets, but we only own Blinky */
-        case SERIAL_BLINKY_EATEN: /* host ate our scared Blinky (in cooldown until we reset it) */
+        case SERIAL_LIFE_LOST:    /* Pacman died → teleport Blinky directly, no eye-navigation */
+            ghost_send_home(GHOST_BLINKY);
+            model.ghosts[GHOST_BLINKY].eaten    = false;
+            model.ghosts[GHOST_BLINKY].dir      = DIR_NONE;
+            model.ghosts[GHOST_BLINKY].next_dir = DIR_NONE;
+            model.ghosts[GHOST_BLINKY].last_dir = DIR_RIGHT;
+            break;
+        case SERIAL_BLINKY_EATEN: /* host ate our scared Blinky → navigate home with eyes */
             reset_blinky_home();
             break;
         /* Fruit pickups are no longer events: the effect arrives in the STATE
@@ -175,13 +187,15 @@ static void handle_command_byte(uint8_t byte) {
                 packet_id  = 7;
                 packet_pos = 1;
             } else {
-                /* Entity position header: high nibble = id, low nibble = dir */
-                uint8_t hi = (byte >> 4) & 0x0F;
-                uint8_t lo = byte & 0x0F;
-                if (((hi >= 1 && hi <= 4) || hi == 6) && lo <= DIR_RIGHT) {
-                    packet_id  = hi;
-                    packet_dir = (Direction) lo;
-                    packet_pos = 1;
+                /* Entity position header: high nibble = id, low nibble = dir | (eaten<<3) */
+                uint8_t hi  = (byte >> 4) & 0x0F;
+                uint8_t lo  = byte & 0x0F;
+                Direction d = (Direction)(lo & 0x07);
+                if (((hi >= 1 && hi <= 4) || hi == 6) && d <= DIR_RIGHT) {
+                    packet_id    = hi;
+                    packet_dir   = d;
+                    packet_eaten = (lo & 0x08) != 0;
+                    packet_pos   = 1;
                 }
             }
             break;
@@ -245,6 +259,9 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
     for (int i = 0; i < EFFECT_COUNT; i++)
         if (effect_table[i].serial_bit && effect_on((EffectId) i))
             flags |= effect_table[i].serial_bit;
+    if (model.ghosts[GHOST_PINKY].eaten)  flags |= (1 << 5);
+    if (model.ghosts[GHOST_INKY].eaten)   flags |= (1 << 6);
+    if (model.ghosts[GHOST_CLYDE].eaten)  flags |= (1 << 7);
     uint8_t fruit_vis = 0;
     for (int i = 0; i < FRUIT_COUNT; i++)
         if (model.fruits[i].active)
@@ -278,5 +295,8 @@ void serial_sync_send_host_frame(SerialSnapshot before) {
 }
 
 void serial_sync_send_blinky(void) {
-    serial_send_entity(SERIAL_BLINKY_POS, &model.ghosts[GHOST_BLINKY]);
+    const Entity *b = &model.ghosts[GHOST_BLINKY];
+    serial_send((uint8_t)(SERIAL_BLINKY_POS | b->dir | (b->eaten ? 0x08 : 0x00)));
+    serial_send_u16((uint16_t) b->x);
+    serial_send_u16((uint16_t) b->y);
 }

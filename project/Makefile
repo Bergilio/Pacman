@@ -2,12 +2,12 @@ PROG = proj
 
 SRCS = main.c
 
-CFLAGS += -pedantic -I. -Imodel -Iview -Icontroller -Iserial -I../lab2 -I../lab3 -I../lab4 -I../lab5
+CFLAGS += -pedantic -I. -Imodel -Iview -Icontroller -Iserial -I../lab1 -I../lab2 -I../lab3 -I../lab4 -I../lab5
 
 RM = rm -f
 
 DPADD += ${LIBLCF} ../lab2/libtimer.a ../lab4/libmouse.a ../lab5/libgraphics.a ../lab3/libkbc.a
-LDADD += serial.o \
+LDADD += serial.o rtc.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
@@ -16,7 +16,7 @@ LDADD += serial.o \
 
 .include <minix.lcom.mk>
 
-${PROG}: serial.o \
+${PROG}: serial.o rtc.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
@@ -24,6 +24,9 @@ ${PROG}: serial.o \
 
 serial.o: serial/serial.c serial/serial.h serial/uart.h
 	${CC} ${CFLAGS} -c serial/serial.c -o serial.o
+
+rtc.o: ../lab1/rtc.c ../lab1/rtc.h
+	${CC} ${CFLAGS} -c ../lab1/rtc.c -o rtc.o
 
 serialController.o: controller/serialController.c controller/serialController.h serial/serial.h serial/uart.h model/model.h
 	${CC} ${CFLAGS} -c controller/serialController.c -o serialController.o

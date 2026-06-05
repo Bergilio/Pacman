@@ -31,6 +31,8 @@ typedef struct {
 void ghost_update_all(void);
 /* One step of the human-controlled Blinky (local 2P + serial client). */
 void blinky_drive(void);
+/* Navigate one eaten ghost one step toward its spawn (call twice for double speed). */
+void update_eaten_ghost(GhostId id);
 
 /* Reset every ghost to its spawn tile and facing (new game / life lost). */
 void ghosts_reset_positions(void);
