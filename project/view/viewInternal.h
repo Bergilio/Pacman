@@ -11,6 +11,7 @@ extern xpm_image_t img_right, img_left, img_up, img_down, img_closed;
 extern xpm_image_t img_wall[16];
 extern xpm_image_t img_ghost[GHOST_COUNT][4];   /* [GhostId][dir] */
 extern xpm_image_t img_scared_blue, img_scared_white;
+extern xpm_image_t img_eyes[4];
 extern xpm_image_t img_pellet_small, img_pellet_large;
 extern xpm_image_t img_fruit[FRUIT_COUNT];   /* indexed by FruitId */
 extern xpm_image_t digit_imgs[10];

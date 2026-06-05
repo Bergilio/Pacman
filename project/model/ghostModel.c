@@ -7,7 +7,7 @@
 static bool ghost_is_inside_house(const Entity *ghost) {
     int col = entity_col(ghost);
     int row = entity_row(ghost);
-    return (row >= 14 && row <= 16 && col >= 10 && col <= 17);
+    return (row >= 14 && row <= 18 && col >= 10 && col <= 17);
 }
 
 /* Greedy one-step move toward a target tile (or away from it when fleeing):
@@ -45,6 +45,19 @@ static void ghost_move(Entity *ghost, int target_row, int target_col,
         ghost->dir = dir_opposite(ghost->dir);
 
     entity_update_position(ghost);
+}
+
+/* Eaten ghost: navigate back into the house at double speed, revive at the
+ * bottom of the interior (row 18). */
+static void update_eaten_ghost(Entity *ghost) {
+    int row = entity_row(ghost);
+    int col = entity_col(ghost);
+    if (row >= 18 && row <= 19 && col >= 10 && col <= 17) {
+        ghost->eaten = false;
+        ghost->dir   = DIR_UP;
+        return;
+    }
+    ghost_move(ghost, 18, 13, true, false);
 }
 
 /* Scared wandering: flee a point jittered around Pacman, so the ghosts scatter
@@ -181,6 +194,7 @@ void ghosts_reset_positions(void) {
         ghost_send_home((GhostId) i);
         g->dir = g->last_dir = ghost_table[i].spawn_dir;
         g->next_dir = DIR_NONE;
+        g->eaten = false;
     }
     /* Blinky faces left and starts moving as AI, but stands still when a human
      * drives it (local 2P or serial). */
@@ -196,6 +210,7 @@ void ghosts_reset_positions(void) {
 static void ghost_ai_step(GhostId id) {
     const GhostDesc *d = &ghost_table[id];
     Entity *g = &model.ghosts[id];
+    if (g->eaten) return;
 
     if (model.ghost_ai.release_timer < d->release_delay) {
         ghost_move(g, d->exit_row, d->exit_col, ghost_is_inside_house(g), false);
@@ -220,6 +235,13 @@ void ghost_update_all(void) {
     if (effect_on(EFF_FREEZE))
         return;
 
+    /* Eaten ghosts navigate back to the house at double speed. */
+    for (int i = 0; i < GHOST_COUNT; i++) {
+        if (!model.ghosts[i].eaten) continue;
+        update_eaten_ghost(&model.ghosts[i]);
+        update_eaten_ghost(&model.ghosts[i]);
+    }
+
     update_scatter_chase();
 
     /* Blinky: player-driven in local 2P; AI in single-player; in serial the host
@@ -231,10 +253,10 @@ void ghost_update_all(void) {
         /* Scared: everyone wanders at half speed. */
         if (effect_timer(EFF_SCARED) % 2 == 0) {
             for (int i = 0; i < GHOST_COUNT; i++) {
-                /* Blinky is player-controlled in 2P/serial — skip AI movement. */
                 if (i == GHOST_BLINKY && blinky_is_player_controlled())
                     continue;
                 Entity *g = &model.ghosts[i];
+                if (g->eaten) continue;
                 ghost_move_scared(g, ghost_is_inside_house(g));
             }
         }
