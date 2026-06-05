@@ -1,3 +1,10 @@
+/**
+ * @file leaderboardModel.c
+ * @brief Persistent leaderboard: load/save to a text file and sorted score insertion.
+ *
+ * Entries are kept sorted high-to-low and capped at LEADERBOARD_MAX. Each new score is
+ * auto-named "USER-N" and dated from the RTC. Stored at LB_PATH between runs.
+ */
 #include "model.h"
 #include "rtc.h"
 #include <stdio.h>
@@ -19,6 +26,7 @@ void leaderboard_load(void) {
     fclose(f);
 }
 
+/** @brief Write the in-memory leaderboard (and the next-user counter) back to LB_PATH. */
 static void leaderboard_save(void) {
     FILE *f = fopen(LB_PATH, "w");
     if (!f) return;
@@ -28,6 +36,10 @@ static void leaderboard_save(void) {
     fclose(f);
 }
 
+/**
+ * @brief Format today's date from the RTC into a "DD-MM-YY" string.
+ * @param buf Output buffer of at least 9 bytes; set to "" if the RTC read fails.
+ */
 static void current_date(char *buf) {
     rtc_date d;
     if (rtc_read_date(&d) != 0) {

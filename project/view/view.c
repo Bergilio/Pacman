@@ -1,3 +1,11 @@
+/**
+ * @file view.c
+ * @brief Sprite loading, shared drawing helpers and the top-level per-frame dispatch.
+ *
+ * Owns the sprite atlas (loaded once by view_init) and the primitives every screen reuses
+ * — text, numbers, buttons, the cursor and entity-sprite selection. view_draw_game()
+ * dispatches to the per-state render_* functions and flips the back buffer.
+ */
 #include "view.h"
 #include "viewInternal.h"
 #include "sprites/pacman.h"

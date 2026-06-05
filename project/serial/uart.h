@@ -1,6 +1,16 @@
 #ifndef UART_H
 #define UART_H
 
+/**
+ * @file uart.h
+ * @brief UART (16550) register map plus the game's serial protocol byte definitions.
+ *
+ * The first half defines the COM1 hardware: register offsets, line/interrupt control
+ * bits and the 115200-baud divisor. The second half (the big comment block below the
+ * registers) specifies the application protocol — packet headers, the STATE/MAP/ENTITY
+ * payloads and the one-byte command codes — shared by both machines.
+ */
+
 /* COM1: base address + IRQ */
 #define COM1_BASE   0x3F8
 #define COM1_IRQ    4

@@ -1,13 +1,13 @@
 #ifndef LAYOUT_H
 #define LAYOUT_H
 
-/*
- * On-screen UI geometry — button/panel positions and the input-scheme grid.
- * Shared by the views (which draw these) and the controllers (which hit-test the
- * mouse against them).  Kept out of model.h so the game/serial/driver layers
- * never depend on where a button happens to sit.
+/**
+ * @file layout.h
+ * @brief On-screen UI geometry — button/panel positions and the input-scheme grid.
  *
- * Needs SCREEN_W/SCREEN_H and INPUT_SCHEME_COUNT from model.h.
+ * Shared by the views (which draw these) and the controllers (which hit-test the mouse
+ * against them). Kept out of model.h so the game/serial/driver layers never depend on
+ * where a button happens to sit. Needs SCREEN_W/SCREEN_H and INPUT_SCHEME_COUNT from model.h.
  */
 #include "../model/model.h"
 

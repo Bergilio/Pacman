@@ -1,18 +1,41 @@
+/**
+ * @file ghostModel.c
+ * @brief Ghost simulation: movement primitives, the scatter/chase cycle, per-ghost
+ *        targeting AI, the human-driven Blinky and eaten-ghost return-to-house logic.
+ *
+ * The four ghosts share one greedy one-step mover (ghost_move) and a descriptor table
+ * (ghost_table) that holds each ghost's release delay, spawn/scatter tiles and chase
+ * function. ghost_update_all() runs the whole flock on the host/single-player/local-2P;
+ * the serial client instead drives only Blinky via blinky_drive().
+ */
 #include "model.h"
 
 /* ====================================================================== */
 /*  Movement primitives                                                   */
 /* ====================================================================== */
 
+/**
+ * @brief Whether a ghost is currently within the ghost-house interior.
+ * @param ghost The ghost to test.
+ * @return true if inside the house.
+ */
 static bool ghost_is_inside_house(const Entity *ghost) {
     int col = entity_col(ghost);
     int row = entity_row(ghost);
     return (row >= 14 && row <= 18 && col >= 10 && col <= 17);
 }
 
-/* Greedy one-step move toward a target tile (or away from it when fleeing):
- * pick the legal, non-reversing direction with the best squared distance, and
- * only reverse when boxed in. */
+/**
+ * @brief Greedy one-step move toward a target tile (or away from it when fleeing).
+ *
+ * At a decision point it picks the legal, non-reversing direction with the best squared
+ * distance to the target, only reversing when boxed in; otherwise it just advances.
+ * @param ghost The ghost to move.
+ * @param target_row Target tile row.
+ * @param target_col Target tile column.
+ * @param allow_ghost_door Whether the '=' house gate is passable this move.
+ * @param flee If true, maximise distance to the target instead of minimising it.
+ */
 static void ghost_move(Entity *ghost, int target_row, int target_col,
                        bool allow_ghost_door, bool flee) {
     static const Direction dirs[4] = { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
@@ -47,8 +70,14 @@ static void ghost_move(Entity *ghost, int target_row, int target_col,
     entity_update_position(ghost);
 }
 
-/* Scared wandering: flee a point jittered around Pacman, so the ghosts scatter
- * apart instead of clumping onto the same escape route. */
+/**
+ * @brief Scared wandering: flee a point jittered around Pacman.
+ *
+ * The per-ghost noise term spreads the ghosts apart instead of clumping them onto the
+ * same escape route.
+ * @param ghost The ghost to move.
+ * @param allow_ghost_door Whether the house gate is passable this move.
+ */
 static void ghost_move_scared(Entity *ghost, bool allow_ghost_door) {
     int noise = (ghost->x * 7 + ghost->y * 13 + effect_timer(EFF_SCARED)) % 5;
     ghost_move(ghost, entity_row(&model.pacman) + noise,
@@ -60,7 +89,7 @@ static void ghost_move_scared(Entity *ghost, bool allow_ghost_door) {
 /* ====================================================================== */
 
 /* Frozen still, half speed while scared.  Shared by local 2P (via
- * ghost_update_all) and the serial client. */
+ * ghost_update_all) and the serial client.  (API documented in ghost.h.) */
 void blinky_drive(void) {
     Entity *b = &model.ghosts[GHOST_BLINKY];
     if (b->eaten) return;
@@ -75,8 +104,12 @@ void blinky_drive(void) {
 /*  AI: scatter/chase cycle + per-ghost targeting                         */
 /* ====================================================================== */
 
-/* Scatter/Chase alternation.  Scared is a timed effect (counted in
- * effects_tick), so it isn't handled here. */
+/**
+ * @brief Advance the scatter/chase phase cycle for the flock.
+ *
+ * Scared is a timed effect (counted in effects_tick), so it isn't handled here; while
+ * INVIS is active the ghosts are pinned in scatter.
+ */
 static void update_scatter_chase(void) {
     if (effect_on(EFF_SCARED))
         return;
@@ -96,18 +129,30 @@ static void update_scatter_chase(void) {
     }
 }
 
-/* Pacman's current tile — the basis for every chase target. */
+/**
+ * @brief Pacman's current tile — the basis for every chase target.
+ * @param pr Out: Pacman's row.
+ * @param pc Out: Pacman's column.
+ */
 static void pacman_tile(int *pr, int *pc) {
     *pr = entity_row(&model.pacman);
     *pc = entity_col(&model.pacman);
 }
 
-/* BLINKY (vermelho): straight at Pacman. */
+/**
+ * @brief BLINKY (red) chase target: straight at Pacman's tile.
+ * @param tr Out: target row.
+ * @param tc Out: target column.
+ */
 static void blinky_chase(int *tr, int *tc) {
     pacman_tile(tr, tc);
 }
 
-/* PINKY (rosa): 4 tiles ahead of Pacman. */
+/**
+ * @brief PINKY (pink) chase target: 4 tiles ahead of Pacman.
+ * @param tr Out: target row.
+ * @param tc Out: target column.
+ */
 static void pinky_chase(int *tr, int *tc) {
     int pr, pc; pacman_tile(&pr, &pc);
     switch (model.pacman.dir) {
@@ -120,7 +165,11 @@ static void pinky_chase(int *tr, int *tc) {
     *tr = pr; *tc = pc;
 }
 
-/* INKY (ciano): the point 2 tiles ahead of Pacman, mirrored through Blinky. */
+/**
+ * @brief INKY (cyan) chase target: the point 2 tiles ahead of Pacman, mirrored through Blinky.
+ * @param tr Out: target row.
+ * @param tc Out: target column.
+ */
 static void inky_chase(int *tr, int *tc) {
     int pr, pc; pacman_tile(&pr, &pc);
     switch (model.pacman.dir) {
@@ -136,7 +185,11 @@ static void inky_chase(int *tr, int *tc) {
     *tc = pc + (pc - bc);
 }
 
-/* CLYDE (laranja): chases up close, flees to his corner within 8 tiles. */
+/**
+ * @brief CLYDE (orange) chase target: chases up close, but flees to his corner within 8 tiles.
+ * @param tr Out: target row.
+ * @param tc Out: target column.
+ */
 static void clyde_chase(int *tr, int *tc) {
     int pr, pc; pacman_tile(&pr, &pc);
     int dr = pr - entity_row(&model.ghosts[GHOST_CLYDE]);
@@ -148,15 +201,17 @@ static void clyde_chase(int *tr, int *tc) {
     }
 }
 
+/** @brief A ghost's chase-target function: writes the target tile via the out-params. */
 typedef void (*ChaseFn)(int *tr, int *tc);
 
+/** @brief Per-ghost constant descriptor: release timing, spawn/scatter tiles and chase AI. */
 typedef struct {
-    uint32_t  release_delay;        /* frames to wait in the house before leaving */
-    int       spawn_row, spawn_col; /* start-of-life + sent-home-when-eaten tile */
-    Direction spawn_dir;            /* facing on (re)spawn; Blinky overridden by mode */
-    int       exit_row, exit_col;   /* target while still waiting to be released */
-    int       scatter_row, scatter_col;
-    ChaseFn   chase;                /* where this ghost heads in chase mode */
+    uint32_t  release_delay;        /**< Frames to wait in the house before leaving. */
+    int       spawn_row, spawn_col; /**< Start-of-life and sent-home-when-eaten tile. */
+    Direction spawn_dir;            /**< Facing on (re)spawn; Blinky's is overridden by mode. */
+    int       exit_row, exit_col;   /**< Target while still waiting to be released. */
+    int       scatter_row, scatter_col; /**< Scatter-mode corner target. */
+    ChaseFn   chase;                /**< Where this ghost heads in chase mode. */
 } GhostDesc;
 
 /* Indexed by GhostId, in lockstep with model.ghosts[]. */
@@ -208,7 +263,10 @@ void ghosts_reset_positions(void) {
     }
 }
 
-/* One AI ghost's move for this frame: wait -> regroup -> scatter -> chase. */
+/**
+ * @brief Advance one AI ghost for this frame: wait → regroup → scatter → chase.
+ * @param id The ghost to step; eaten ghosts are skipped (handled separately).
+ */
 static void ghost_ai_step(GhostId id) {
     const GhostDesc *d = &ghost_table[id];
     Entity *g = &model.ghosts[id];

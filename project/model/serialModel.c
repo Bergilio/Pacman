@@ -1,3 +1,7 @@
+/**
+ * @file serialModel.c
+ * @brief Lifecycle of the serial session state (SerialState): init, disconnect, per-game reset.
+ */
 #include "model.h"
 
 void serial_state_init(void) {

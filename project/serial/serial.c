@@ -1,3 +1,11 @@
+/**
+ * @file serial.c
+ * @brief UART (COM1) transport: interrupt-driven receive into a ring buffer, blocking send.
+ *
+ * Received bytes are pushed by serial_ih() into a fixed ring buffer and consumed by
+ * the game loop. Transmission busy-waits (bounded) on the THR-empty status bit. See
+ * the public API contract in serial.h.
+ */
 #include "serial.h"
 #include "uart.h"
 

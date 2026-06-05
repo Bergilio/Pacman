@@ -1,13 +1,8 @@
-#include "serialController.h"
-#include "controllerInternal.h"
-#include "serial/serial.h"
-#include "serial/uart.h"
-
-/* ====================================================================== */
-/*  Receive side — decode incoming packets into the model                 */
-/* ====================================================================== */
-
-/*
+/**
+ * @file serialController.c
+ * @brief Serial protocol codec: decodes incoming packets into the model and encodes
+ *        the host's per-frame state out to the wire.
+ *
  * Multi-byte packet parser for host-authority data.
  * ------------------------------------------------------------------------
  * The host streams several packet types to the Ghost machine.  Each starts
@@ -19,11 +14,13 @@
  *
  *   id 0  STATE  — 5 bytes: score_hi score_lo lives flags fruit_vis
  *                  flags    bit0 scared  bit1 speed  bit2 freeze
- *                           bit3 wall_break  bit4 invisible   (bits 5-7 free)
+ *                           bit3 wall_break  bit4 invisible
+ *                           bit5 pinky_eaten bit6 inky_eaten bit7 clyde_eaten
  *                  fruit_vis bit0 cherry  bit1 strawberry  bit2 apple
  *                            bit3 melon   bit4 galaxian  (1 = sprite visible)
  *   id 1/2/3/4/6 ENTITY — 4 bytes: x_hi x_lo y_hi y_lo  (Pinky/Inky/Clyde/
- *                  Pacman/Blinky; the direction rode in the header's low nibble)
+ *                  Pacman/Blinky).  The header's low nibble carries the direction;
+ *                  for Blinky it also carries bit3 = eaten so the host draws eyes.
  *   id 7  MAP    — 3 bytes: row col new_tile  (one changed map cell)
  *
  * Effects and fruit visibility travel as STATE every frame (by level), so a
@@ -34,20 +31,39 @@
  * whose values happen to match protocol letters (e.g. 'E'=PAUSE) are not
  * misinterpreted mid-packet.
  */
+#include "serialController.h"
+#include "controllerInternal.h"
+#include "serial/serial.h"
+#include "serial/uart.h"
+
+/* ====================================================================== */
+/*  Receive side — decode incoming packets into the model                 */
+/* ====================================================================== */
+
 static uint8_t   packet_pos   = 0;     /* 0=idle, 1..len=collecting payload bytes */
 static uint8_t   packet_id    = 0;     /* packet type: 0=state, 7=map, 1-4/6=entity */
 static Direction packet_dir   = DIR_NONE;
 static bool      packet_eaten = false; /* eaten flag carried in Blinky packet's dir nibble bit 3 */
 static uint8_t   packet_buf[5];
 
-/* Payload length in bytes for each packet type. */
+/**
+ * @brief Payload length in bytes for a given packet type id.
+ * @param id Packet type (0=state, 7=map delta, otherwise entity position).
+ * @return Number of payload bytes that follow the header.
+ */
 static uint8_t payload_len(uint8_t id) {
     if (id == 0) return 5;   /* state */
     if (id == 7) return 3;   /* map delta */
     return 4;                /* entity position */
 }
 
-/* Apply a completed payload, dispatched by packet_id. */
+/**
+ * @brief Decode a fully-collected payload into the model, dispatched by packet_id.
+ *
+ * Handles the three packet families: map delta (id 7), authoritative state (id 0)
+ * and entity position (id 1-4/6). State applies effects and ghost-eaten flags by
+ * level so a dropped frame self-heals.
+ */
 static void apply_sync_packet(void) {
     if (packet_id == 7) {            /* map delta: row, col, new tile */
         model_set_tile(packet_buf[0], packet_buf[1], (char) packet_buf[2]);
@@ -88,7 +104,13 @@ static void apply_sync_packet(void) {
     }
 }
 
-/* Handshake bytes exchanged on the MP setup screen. */
+/**
+ * @brief Decode a handshake byte exchanged on the MP setup screen.
+ *
+ * Tracks peer presence, role announcements and ready state; when both sides are
+ * ready it fires SERIAL_START and kicks off the game in lockstep.
+ * @param byte The incoming setup-phase byte.
+ */
 static void handle_setup_byte(uint8_t byte) {
     /* Any byte means the peer is alive — refresh the presence timeout. */
     model.serial.peer_silence = 0;
@@ -117,10 +139,13 @@ static void handle_setup_byte(uint8_t byte) {
     }
 }
 
-/* Send the (client-owned) Blinky back to the ghost house.  On a life lost the
- * host also resets Pacman and the AI ghosts, but those reach us via their
- * position packets — only Blinky is ours to reset, so resetting the rest here
- * would just be overwritten by the next host frame. */
+/**
+ * @brief Send the client-owned Blinky back to the ghost house with eyes (eaten).
+ *
+ * On a life lost the host also resets Pacman and the AI ghosts, but those reach us
+ * via their position packets — only Blinky is ours to reset, so resetting the rest
+ * here would just be overwritten by the next host frame.
+ */
 static void reset_blinky_home(void) {
     model.ghosts[GHOST_BLINKY].eaten    = true;  /* navigate home with eyes, no teleport */
     model.ghosts[GHOST_BLINKY].dir      = DIR_NONE;
@@ -128,7 +153,14 @@ static void reset_blinky_home(void) {
     model.ghosts[GHOST_BLINKY].last_dir = DIR_RIGHT;
 }
 
-/* One-byte protocol commands and packet headers (anything not a payload byte). */
+/**
+ * @brief Dispatch a one-byte protocol command, or arm the collector on a packet header.
+ *
+ * Handles standalone command bytes (pause, menu, life-lost, win/lose, rematch...) and,
+ * in the default case, recognises a multi-byte packet header and primes packet_id /
+ * packet_pos so the following payload bytes are buffered by serial_sync_handle_byte().
+ * @param byte The incoming byte, known not to be mid-payload.
+ */
 static void handle_command_byte(uint8_t byte) {
     switch (byte) {
         case SERIAL_PAUSE:
@@ -230,12 +262,21 @@ void serial_sync_handle_byte(uint8_t byte) {
 /*  Send side — encode the host's game state into packets                 */
 /* ====================================================================== */
 
+/**
+ * @brief Send a 16-bit value big-endian (high byte first).
+ * @param v The value to transmit.
+ */
 static void serial_send_u16(uint16_t v) {
     serial_send((uint8_t)(v >> 8));
     serial_send((uint8_t)(v & 0xFF));
 }
 
-/* header's low nibble carries the direction; payload is x_hi x_lo y_hi y_lo */
+/**
+ * @brief Send an entity-position packet: header byte then x, y as big-endian u16s.
+ * @param header Packet header whose high nibble is the entity id; the low nibble is
+ *               OR-ed with the entity's direction.
+ * @param e The entity whose position and direction to transmit.
+ */
 static void serial_send_entity(uint8_t header, const Entity *e) {
     serial_send((uint8_t)(header | e->dir));
     serial_send_u16((uint16_t) e->x);

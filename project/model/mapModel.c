@@ -1,3 +1,7 @@
+/**
+ * @file mapModel.c
+ * @brief Grid/pixel coordinate conversions and bounds-checked map tile access.
+ */
 #include "model.h"
 
 int16_t col_to_pixel(int col) {

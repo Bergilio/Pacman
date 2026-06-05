@@ -1,3 +1,8 @@
+/**
+ * @file entityModel.c
+ * @brief Grid movement core: decision points, wall collision (incl. wall-break rules)
+ *        and the player-controlled step with tunnel wrap and screen clamping.
+ */
 #include "model.h"
 
 const int DROW[5] = { 0, -1, +1,  0,  0 };  /* DIR_NONE, UP, DOWN, LEFT, RIGHT */
@@ -27,6 +32,15 @@ bool entity_is_at_decision_point(const Entity *entity) {
 #define TUNNEL_LEFT_COL   5    /* solid cols 0..5   flanking the left tunnel  */
 #define TUNNEL_RIGHT_COL 22    /* solid cols 22..27 flanking the right tunnel */
 
+/**
+ * @brief Whether a wall tile must stay solid even while WALL_BREAK is active.
+ *
+ * Guards the structural walls (outer border, ghost-house shell, side-tunnel flanks)
+ * that aren't marked in the map data, so Pacman can't phase out of the playfield.
+ * @param row Tile row of the wall.
+ * @param col Tile column of the wall.
+ * @return true if the wall is unbreakable.
+ */
 static bool wall_is_unbreakable(int row, int col) {
     if (row == MAZE_TOP_ROW || row == MAZE_BOTTOM_ROW || col == 0 || col == MAP_COLS - 1)
         return true;                                        /* outer maze border */

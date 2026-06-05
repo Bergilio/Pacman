@@ -1,3 +1,11 @@
+/**
+ * @file gameModel.c
+ * @brief Host-authority per-frame game logic: ghost collisions, pellet/power-pellet
+ *        eating, wall breaking and win detection.
+ *
+ * model_game_update() is the entry point, run only on the host/single-player/local-2P;
+ * the serial client receives all of this as authoritative state instead.
+ */
 #include "model.h"
 
 bool model_pacman_ghost_collision(const Entity *ghost) {
@@ -8,7 +16,7 @@ bool model_pacman_ghost_collision(const Entity *ghost) {
              ghost->y + PAC_SIZE - margin <= model.pacman.y + margin);
 }
 
-/* Extra bookkeeping when the player-controlled Blinky is the ghost eaten. */
+/** @brief Extra bookkeeping when the player-controlled Blinky is the ghost eaten. */
 static void blinky_eaten(void) {
     model.serial.blinky_eaten = true;
     /* Cooldown only matters over serial (bridges the round-trip until the client
@@ -23,7 +31,7 @@ static void blinky_eaten(void) {
     }
 }
 
-/* Pacman vs ghosts: eat scared ghosts (host-authority) or lose a life. */
+/** @brief Pacman vs ghosts: eat scared ghosts (host-authority) or lose a life. */
 static void handle_ghost_collisions(void) {
     if (model.serial.blinky_eat_cooldown > 0) model.serial.blinky_eat_cooldown--;
 
@@ -61,9 +69,15 @@ static void handle_ghost_collisions(void) {
     }
 }
 
-/* Pacman eats pellets / power pellets and breaks walls, and declares a win when
- * the board is clear.  Host-authority only — the client's map arrives via deltas
- * and its win/lose via SERIAL_WIN/LOSE. */
+/**
+ * @brief Resolve the tile under Pacman: eat pellets/power pellets, break walls, score.
+ *
+ * Host-authority only — the client's map arrives via deltas and its win/lose via
+ * SERIAL_WIN/LOSE. Decrementing pellets_remaining to 0 is what the controller reads as a win.
+ * @param pac_row Pacman's row.
+ * @param pac_col Pacman's column.
+ * @param cell The tile character currently under Pacman.
+ */
 static void handle_pellets(int pac_row, int pac_col, char cell) {
     if (cell == '.') {
         model_set_tile(pac_row, pac_col, ' ');

@@ -3,9 +3,10 @@
 
 #include <lcom/lcf.h>
 
-/*
- * Collectible fruits — single source of truth.
- * ---------------------------------------------------------------------------
+/**
+ * @file fruits.h
+ * @brief Collectible fruits — single source of truth.
+ *
  * Each fruit is an {active, used} pair in GameModel.fruits[], with a matching
  * const descriptor in fruit_table[] (score threshold to appear, board cell,
  * points, and the bit it occupies in the serial STATE fruit_vis byte).
@@ -18,6 +19,8 @@
  *
  * Enum order is the fruit_vis bit order and the view's sprite-array order.
  */
+
+/** @brief Fruit identifiers; enum order is the serial fruit_vis bit and sprite-array order. */
 typedef enum {
     FRUIT_CHERRY = 0,
     FRUIT_STRAWBERRY,
@@ -27,16 +30,18 @@ typedef enum {
     FRUIT_COUNT
 } FruitId;
 
+/** @brief Live per-fruit state stored in GameModel.fruits[]. */
 typedef struct {
-    bool active;   /* sprite currently on the board, waiting to be eaten */
-    bool used;     /* already collected this game (never reappears) */
+    bool active;   /**< Sprite currently on the board, waiting to be eaten. */
+    bool used;     /**< Already collected this game (never reappears). */
 } Fruit;
 
+/** @brief Constant per-fruit descriptor (the immutable half), one per FruitId. */
 typedef struct {
-    int      threshold;   /* score at which the fruit appears */
-    int      row, col;    /* board cell it sits on */
-    int      points;      /* score awarded on pickup */
-    uint8_t  serial_bit;  /* bit in the STATE fruit_vis byte */
+    int      threshold;   /**< Score at which the fruit appears. */
+    int      row, col;    /**< Board cell it sits on. */
+    int      points;      /**< Score awarded on pickup. */
+    uint8_t  serial_bit;  /**< Bit in the serial STATE fruit_vis byte. */
 } FruitDesc;
 
 /* Board cell and score threshold for each fruit, in FruitId order. */
@@ -60,13 +65,27 @@ typedef struct {
 #define GALAXIAN_COL              21
 #define GALAXIAN_SCORE_THRESHOLD  2250
 
+/** @brief The constant descriptor table, indexed by FruitId. Defined in fruitModel.c. */
 extern const FruitDesc fruit_table[FRUIT_COUNT];
 
+/**
+ * @brief Whether a fruit's sprite is currently on the board.
+ * @param id The fruit to query.
+ * @return true if active.
+ */
 bool fruit_active(FruitId id);
-void fruits_clear_all(void);   /* reset all fruits (new game / init) */
 
-/* Host-authority game tick: spawn fruits at their threshold, and on pickup award
- * points and fire the fruit's effect.  pac_row/pac_col is Pacman's current cell. */
+/** @brief Reset all fruits to inactive/unused (new game / init). */
+void fruits_clear_all(void);
+
+/**
+ * @brief Host-authority game tick: spawn fruits at their score threshold and resolve pickups.
+ *
+ * On pickup it awards points and fires the fruit's irregular effect (cherry → speed,
+ * apple → extra life, galaxian → invis + scatter).
+ * @param pac_row Pacman's current row.
+ * @param pac_col Pacman's current column.
+ */
 void fruits_update(int pac_row, int pac_col);
 
 #endif

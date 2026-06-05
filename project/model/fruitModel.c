@@ -1,3 +1,10 @@
+/**
+ * @file fruitModel.c
+ * @brief Collectible-fruit logic: the descriptor table, spawn/pickup tick and pickup effects.
+ *
+ * The uniform spawn/pickup/scoring loop is data-driven from fruit_table[] (see fruits.h);
+ * only on_fruit_picked() stays a switch, because each fruit's consequence is irregular.
+ */
 #include "model.h"
 
 /* Descriptor table — one row per FruitId.  Thresholds, cells and points stay as
@@ -21,8 +28,10 @@ void fruits_clear_all(void) {
     }
 }
 
-/* The consequence of eating each fruit — irregular, so it stays an explicit
- * switch rather than data in the fruit table. */
+/**
+ * @brief Apply the irregular consequence of eating a fruit (the part not in the table).
+ * @param id The fruit that was picked up.
+ */
 static void on_fruit_picked(FruitId id) {
     switch (id) {
         case FRUIT_CHERRY:     effect_start(EFF_SPEED);      break;

@@ -1,3 +1,10 @@
+/**
+ * @file effectModel.c
+ * @brief Timed-effect state machine: the descriptor table plus query/mutate/tick helpers.
+ *
+ * All operations loop over model.effects[] and effect_table[] (see effects.h) so adding
+ * an effect is one enum value + one table row, with no per-effect code elsewhere.
+ */
 #include "model.h"
 
 /* Descriptor table — one row per EffectId, in enum (HUD-stacking) order.

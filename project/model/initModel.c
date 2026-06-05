@@ -1,7 +1,12 @@
+/**
+ * @file initModel.c
+ * @brief Defines the global model and the init / new-game / reset-positions routines.
+ */
 #include "model.h"
 #include "sprites/map.h"
 #include <string.h>
 
+/** @brief The single global game model instance (declared extern in model.h). */
 GameModel model;
 
 void model_init(void) {
