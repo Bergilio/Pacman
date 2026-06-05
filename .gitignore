@@ -15,9 +15,6 @@ io_experiment
 trace.txt
 output.txt
 
-# Documentação gerada (Doxygen)
-project/doc/
-
 # Editor
 .vscode/
 .minix-src/

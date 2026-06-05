@@ -1,0 +1,22 @@
+var searchData=
+[
+  ['galaxian_5fcol_0',['GALAXIAN_COL',['../fruits_8h.html#aa67a70c5c6224888e9ad24ec630ae95c',1,'fruits.h']]],
+  ['galaxian_5frow_1',['GALAXIAN_ROW',['../fruits_8h.html#a13ebbae3001fda5f9bbab9a3cdd40b1d',1,'fruits.h']]],
+  ['galaxian_5fscore_5fthreshold_2',['GALAXIAN_SCORE_THRESHOLD',['../fruits_8h.html#a3d665f93d25fd20e0b534e445453b043',1,'fruits.h']]],
+  ['ghost_5fchase_5fframes_3',['GHOST_CHASE_FRAMES',['../ghost_8h.html#af9940462adc016121c15d8f971e03562',1,'ghost.h']]],
+  ['ghost_5feat_5fscore_4',['GHOST_EAT_SCORE',['../ghost_8h.html#a9697e379724b99f07166fa5ad4a4bd3b',1,'ghost.h']]],
+  ['ghost_5fhouse_5fcol_5',['GHOST_HOUSE_COL',['../ghost_8h.html#ad0f328e6a5f07e71d2772574d900ae4d',1,'ghost.h']]],
+  ['ghost_5fhouse_5frow_6',['GHOST_HOUSE_ROW',['../ghost_8h.html#a1f01ce58934753c529d79442c8ebf5af',1,'ghost.h']]],
+  ['ghost_5frelease_5fstep_7',['GHOST_RELEASE_STEP',['../ghost_8h.html#aca375b873bd04b189f7223fae3d37e61',1,'ghost.h']]],
+  ['ghost_5fscatter_5fframes_8',['GHOST_SCATTER_FRAMES',['../ghost_8h.html#a9dc08531a656d489fbfc67a8993b2b39',1,'ghost.h']]],
+  ['grid_5fbtn_5fgap_9',['GRID_BTN_GAP',['../layout_8h.html#ac3dc51b288f233fee5385bc1ed6daec9',1,'layout.h']]],
+  ['grid_5fbtn_5fh_10',['GRID_BTN_H',['../layout_8h.html#ad90392c8d18026f067da5848127358a0',1,'layout.h']]],
+  ['grid_5fbtn_5fw_11',['GRID_BTN_W',['../layout_8h.html#acf40f325255805faa7815226f03d37d8',1,'layout.h']]],
+  ['grid_5fbtns_5fx_12',['GRID_BTNS_X',['../layout_8h.html#ae9c085d550784d4772d21ee913190e49',1,'layout.h']]],
+  ['grid_5flabel_5fgap_13',['GRID_LABEL_GAP',['../layout_8h.html#a4a578aef563fff95998edd25e19ff1c3',1,'layout.h']]],
+  ['grid_5flabel_5fw_14',['GRID_LABEL_W',['../layout_8h.html#a67cf8453a0df73e07c64a40224fe13ef',1,'layout.h']]],
+  ['grid_5fleft_15',['GRID_LEFT',['../layout_8h.html#aae75dc0831cee0b03f371b540e90b76f',1,'layout.h']]],
+  ['grid_5frow_5fstep_16',['GRID_ROW_STEP',['../layout_8h.html#aeb0b195f20af01d0154ca21de03eca52',1,'layout.h']]],
+  ['grid_5fstart_5fy_17',['GRID_START_Y',['../layout_8h.html#ad850c47eab433b2bc0d82cb2b4539cb2',1,'layout.h']]],
+  ['grid_5ftotal_5fw_18',['GRID_TOTAL_W',['../layout_8h.html#aa23686dfde3d75ade90b9446c9caeb72',1,'layout.h']]]
+];

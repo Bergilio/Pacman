@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['pac_5fcol_0',['pac_col',['../struct_serial_snapshot.html#a0ec29fa3a4a02b2bac5ca49fe34426a1',1,'SerialSnapshot']]],
+  ['pac_5frow_1',['pac_row',['../struct_serial_snapshot.html#a999c6c5df06c6ac0187e1a81fa845307',1,'SerialSnapshot']]],
+  ['packet_5fbuf_2',['packet_buf',['../serial_controller_8c.html#a1fc8fe45b52f4aaf7fae2a29ce8db0fc',1,'serialController.c']]],
+  ['packet_5fdir_3',['packet_dir',['../serial_controller_8c.html#ac31405cba7cf25325f0fc20fc11aa64e',1,'serialController.c']]],
+  ['packet_5featen_4',['packet_eaten',['../serial_controller_8c.html#a60565cbf672e10c192d3087590d837ef',1,'serialController.c']]],
+  ['packet_5fid_5',['packet_id',['../serial_controller_8c.html#aca838c5d90cd267745d485a9361e52e0',1,'serialController.c']]],
+  ['packet_5fpos_6',['packet_pos',['../serial_controller_8c.html#a23833a9c56b25e9dab876e603388f4ca',1,'serialController.c']]],
+  ['pacman_7',['pacman',['../struct_game_model.html#a586dcef75117fcb758d71bc95a44aa84',1,'GameModel']]],
+  ['pacman_5fclosed_5fxpm_8',['pacman_closed_xpm',['../pacman_8h.html#a857cfff9223ab1178512ef69c4bc67f0',1,'pacman.h']]],
+  ['pacman_5fdown_5fxpm_9',['pacman_down_xpm',['../pacman_8h.html#ae1a78575eff5456c056d4e9b8d90385d',1,'pacman.h']]],
+  ['pacman_5finvis_5fclosed_5fxpm_10',['pacman_invis_closed_xpm',['../pacman_8h.html#a282693379be367591f8f0387d289711b',1,'pacman.h']]],
+  ['pacman_5finvis_5fdown_5fxpm_11',['pacman_invis_down_xpm',['../pacman_8h.html#a0ddd75d47a3d473379bc8b07276543e0',1,'pacman.h']]],
+  ['pacman_5finvis_5fleft_5fxpm_12',['pacman_invis_left_xpm',['../pacman_8h.html#a176a2be727c17f40cd20d30be0292778',1,'pacman.h']]],
+  ['pacman_5finvis_5fright_5fxpm_13',['pacman_invis_right_xpm',['../pacman_8h.html#a0d077f8adf1feceae020f4f828e70d92',1,'pacman.h']]],
+  ['pacman_5finvis_5fup_5fxpm_14',['pacman_invis_up_xpm',['../pacman_8h.html#ae1bd376a3d63c77cd9ca4a43bd001b41',1,'pacman.h']]],
+  ['pacman_5fleft_5fxpm_15',['pacman_left_xpm',['../pacman_8h.html#abe20eb3e569f3d25c4c0d6ecfefd0fe2',1,'pacman.h']]],
+  ['pacman_5fright_5fxpm_16',['pacman_right_xpm',['../pacman_8h.html#a879dc6208d4386f565b4f40c1bab8f6a',1,'pacman.h']]],
+  ['pacman_5fup_5fxpm_17',['pacman_up_xpm',['../pacman_8h.html#ace26b9fdb9cff8bf3825d80c58a9301b',1,'pacman.h']]],
+  ['pause_5fselected_18',['pause_selected',['../struct_ui_state.html#a18a7cc44f3b14d7b13b5981b03e36701',1,'UiState']]],
+  ['peer_5fsilence_19',['peer_silence',['../struct_serial_state.html#ac112f6e11a797be4c27448b55a71613e',1,'SerialState']]],
+  ['pellet_5flarge_5fxpm_20',['pellet_large_xpm',['../items_8h.html#a8563a00781cd5cfde98b80db402719be',1,'items.h']]],
+  ['pellet_5fsmall_5fxpm_21',['pellet_small_xpm',['../items_8h.html#a08e3f4981031819e1aa0850c2c174183',1,'items.h']]],
+  ['pellets_5fremaining_22',['pellets_remaining',['../struct_game_model.html#ae7d9332ca80a568d5bed48c2c658bd22',1,'GameModel']]],
+  ['points_23',['points',['../struct_fruit_desc.html#a88d6f946ee4a3e384a4f456b155684d5',1,'FruitDesc']]]
+];

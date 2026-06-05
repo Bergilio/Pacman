@@ -6,21 +6,38 @@ CFLAGS += -pedantic -I. -Imodel -Iview -Icontroller -Iserial -I../lab1 -I../lab2
 
 RM = rm -f
 
-DPADD += ${LIBLCF} ../lab2/libtimer.a ../lab4/libmouse.a ../lab5/libgraphics.a ../lab3/libkbc.a
+DPADD += ${LIBLCF} ../lab2/libtimer.a ../lab3/libkbc.a ../lab4/libmouse.a ../lab5/libgraphics.a
 LDADD += serial.o rtc.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
          gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o \
-         -L../lab2 -ltimer -L../lab4 -lmouse -L../lab5 -lgraphics -L../lab3 -lkbc -llcf
+         -L../lab2 -ltimer -L../lab3 -lkbc -L../lab4 -lmouse -L../lab5 -lgraphics -llcf
 
 .include <minix.lcom.mk>
 
+# proj depends on the lab libraries, so a fresh clone (where the .a files don't
+# exist yet) builds them automatically via the recursive-make rules below before
+# linking — no need to `make` each lab by hand first.
 ${PROG}: serial.o rtc.o \
          initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
          view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o
+         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o \
+         ../lab2/libtimer.a ../lab3/libkbc.a ../lab4/libmouse.a ../lab5/libgraphics.a
+
+# Build each device library from its lab directory (only if it's missing).
+../lab2/libtimer.a:
+	cd ../lab2 && ${MAKE} lib
+
+../lab3/libkbc.a:
+	cd ../lab3 && ${MAKE} libkbc.a
+
+../lab4/libmouse.a:
+	cd ../lab4 && ${MAKE} libmouse.a
+
+../lab5/libgraphics.a:
+	cd ../lab5 && ${MAKE} libgraphics.a
 
 serial.o: serial/serial.c serial/serial.h serial/uart.h
 	${CC} ${CFLAGS} -c serial/serial.c -o serial.o
