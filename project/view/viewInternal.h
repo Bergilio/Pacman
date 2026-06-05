@@ -36,5 +36,6 @@ void render_win(void);
 void render_lose(void);
 void render_wait_rematch(void);
 void render_mp_setup(void);
+void render_leaderboard(void);
 
 #endif

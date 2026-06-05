@@ -8,19 +8,19 @@ RM = rm -f
 
 DPADD += ${LIBLCF}
 LDADD += graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         gameController.o mpSetupController.o serialController.o uiController.o \
+         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o \
          -llcf
 
 .include <minix.lcom.mk>
 
 ${PROG}: graphics.o kbc.o mouse.o timer.o serial.o \
-         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o \
-         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o \
+         initModel.o mapModel.o entityModel.o ghostModel.o gameModel.o effectModel.o fruitModel.o serialModel.o leaderboardModel.o \
+         view.o gameView.o menuView.o pauseView.o settingsView.o endView.o mpSetupView.o leaderboardView.o \
          controller.o menuController.o pauseController.o settingsController.o endController.o \
-         gameController.o mpSetupController.o serialController.o uiController.o
+         gameController.o mpSetupController.o serialController.o uiController.o leaderboardController.o
 
 graphics.o: graphics/graphics.c graphics/graphics.h
 	${CC} ${CFLAGS} -c graphics/graphics.c -o graphics.o
@@ -109,3 +109,12 @@ gameController.o: controller/gameController.c controller/controller.h controller
 
 mpSetupController.o: controller/mpSetupController.c controller/controllerInternal.h model/model.h
 	${CC} ${CFLAGS} -c controller/mpSetupController.c -o mpSetupController.o
+
+leaderboardModel.o: model/leaderboardModel.c model/model.h
+	${CC} ${CFLAGS} -c model/leaderboardModel.c -o leaderboardModel.o
+
+leaderboardView.o: view/leaderboardView.c view/viewInternal.h
+	${CC} ${CFLAGS} -c view/leaderboardView.c -o leaderboardView.o
+
+leaderboardController.o: controller/leaderboardController.c controller/controllerInternal.h model/model.h
+	${CC} ${CFLAGS} -c controller/leaderboardController.c -o leaderboardController.o

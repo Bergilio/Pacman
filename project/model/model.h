@@ -32,6 +32,14 @@ typedef enum {
     MODE_SERIAL,     /* two machines over the serial line */
 } GameMode;
 
+#define LEADERBOARD_MAX 10
+
+typedef struct {
+    char name[10];  /* "USER-10\0" */
+    int  score;
+    char date[9];   /* "DD-MM-YY\0" */
+} LeaderEntry;
+
 typedef struct {
     Entity pacman;
     Entity ghosts[GHOST_COUNT];        /* indexed by GhostId (ghost.h), in lockstep with ghost_table */
@@ -47,6 +55,9 @@ typedef struct {
     UiState ui;
     SettingsState settings;
     SerialState serial;
+    LeaderEntry  lb[LEADERBOARD_MAX];
+    int          lb_count;
+    int          lb_next_user;
 } GameModel;
 
 extern GameModel model;
@@ -69,6 +80,9 @@ static inline bool blinky_is_player_controlled(void) {
     return model.mode == MODE_LOCAL_2P || model.mode == MODE_SERIAL;
 }
 
+
+void leaderboard_load(void);
+void leaderboard_insert(int score);
 
 void model_init(void);
 void model_start_game(void);

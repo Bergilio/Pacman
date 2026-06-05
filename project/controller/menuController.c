@@ -19,10 +19,13 @@ static void activate_menu_option(void) {
             ui_enter_mp_setup();
             break;
         case MENU_SETTINGS:
-            ui_enter_settings(); 
+            ui_enter_settings();
             break;
-        case MENU_EXIT:         
-            exit_game = true;              
+        case MENU_LEADERBOARD:
+            ui_enter_leaderboard();
+            break;
+        case MENU_EXIT:
+            exit_game = true;
             break;
         default:                                               
             break;

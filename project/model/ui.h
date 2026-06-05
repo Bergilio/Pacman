@@ -11,7 +11,8 @@ typedef enum {
     STATE_WIN,
     STATE_LOSE,
     STATE_MP_SETUP,
-    STATE_WAIT_REMATCH
+    STATE_WAIT_REMATCH,
+    STATE_LEADERBOARD
 } GameState;
 
 typedef enum {
@@ -19,6 +20,7 @@ typedef enum {
     MENU_MULTIPLAYER,
     MENU_SERIAL,
     MENU_SETTINGS,
+    MENU_LEADERBOARD,
     MENU_EXIT,
     MENU_OPTION_COUNT
 } MenuOption;

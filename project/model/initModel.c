@@ -26,6 +26,9 @@ void model_init(void) {
     model_reset_positions();
     memcpy(model.map, initial_map, sizeof(initial_map));
     model_count_pellets();
+    model.lb_count = 0;
+    model.lb_next_user = 1;
+    leaderboard_load();
 }
 
 void model_start_game(void) {
